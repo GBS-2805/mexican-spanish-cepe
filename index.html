@@ -724,12 +724,12 @@ function drawPairs(){
     const i=+tile.dataset.pt, t=P.tiles[i];
     if(t.done||t.open) return;
     t.open=true; P.moves++;
-    if(P.open.length===1){ P.open.push(i); }
-    else{
-      const j=P.open.pop(); const a=P.tiles[j];
-      if(a.k===t.k){ a.done=t.done=true; P.found++; }
-      else{ P.lock=true; const aOpen=a, tOpen=t; setTimeout(()=>{ aOpen.open=false; tOpen.open=false; P.lock=false; drawPairs(); },800); }
+    if(P.open.length===1){
+      const j=P.open[0], a=P.tiles[j];
+      if(a.k===t.k){ a.done=t.done=true; P.found++; P.open=[]; }
+      else{ P.lock=true; P.open=[]; setTimeout(()=>{ a.open=false; t.open=false; P.lock=false; drawPairs(); },800); }
     }
+    else{ P.open=[i]; }
     drawPairs();
     if(P.found===6){
       setTimeout(()=>{
