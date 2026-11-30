@@ -174,6 +174,9 @@
   .lvhead{color:var(--text); font-weight:800; font-size:15px; margin:16px 0 2px;}
   .cathead{display:flex; align-items:center; gap:8px; color:var(--muted); font-weight:800; font-size:13px; margin:12px 0 6px;}
   .allpill{margin-left:auto; color:var(--dim); font-size:11.5px; font-weight:800; border:1px solid var(--line); border-radius:999px; padding:2px 10px; cursor:pointer;}
+  #gpills{display:flex; gap:10px; margin:0 0 14px;}
+  #gpills .allpill{margin-left:0; font-size:12px; padding:4px 14px;}
+  #gpills .allpill:hover{color:var(--accent); border-color:var(--accent);}
   .bubbles{display:flex; flex-wrap:wrap; gap:8px;}
   .bubble{border:1px solid var(--line); background:var(--card2); color:var(--muted); border-radius:999px; padding:7px 13px; font-weight:700; font-size:13.5px; cursor:pointer; user-select:none; transition:transform .15s var(--ease), background .2s, color .2s, border-color .2s;}
   .bubble:active{transform:scale(.94);}
@@ -217,21 +220,21 @@
       <p class="sub">CEPE Básico 1–4 · A1 – A2</p>
       <p class="desc">First words — greetings, food, markets, getting around.</p>
       <div class="progress"><div class="fill" data-bandfill="beginner"></div></div>
-      <p class="meta" data-bandmeta="beginner">0/64 words known · 8 categories</p>
+      <p class="meta" data-bandmeta="beginner">0 words known</p>
     </div>
     <div class="card" data-band="intermediate">
       <h2>INTERMEDIATE <span class="arrow">→</span></h2>
       <p class="sub">CEPE Intermedio 1–3 · B1 – B2</p>
       <p class="desc">Real conversations — travel, work, stories, slang.</p>
       <div class="progress"><div class="fill" data-bandfill="intermediate"></div></div>
-      <p class="meta" data-bandmeta="intermediate">0/64 words known · 8 categories</p>
+      <p class="meta" data-bandmeta="intermediate">0 words known</p>
     </div>
     <div class="card" data-band="experto">
       <h2>EXPERT <span class="arrow">→</span></h2>
       <p class="sub">CEPE Superior · C1 – C2</p>
       <p class="desc">Near-native — proverbs, literature, debate, nuance.</p>
       <div class="progress"><div class="fill" data-bandfill="experto"></div></div>
-      <p class="meta" data-bandmeta="experto">0/64 words known · 8 categories</p>
+      <p class="meta" data-bandmeta="experto">0 words known</p>
     </div>
     <div class="card" style="cursor:default;">
       <h2><span class="iconchip">🎧</span> LISTENING <span class="arrow">→</span></h2>
@@ -272,6 +275,7 @@
   <!-- MIS PALABRAS -->
   <section class="view" id="view-palabras">
     <p class="sectionnote" id="picknote" style="margin:2px 0 12px;">Tap the words you already know. Your lessons build from these.</p>
+    <div id="gpills"><span class="allpill" id="gall">todas</span><span class="allpill" id="gnone">ninguna</span></div>
     <div id="picker"></div>
     <div class="pickbar"><button class="cta" id="pickapply">Empezar</button></div>
   </section>
@@ -303,75 +307,3108 @@
 <script>
 /* ================= DATA ================= */
 const CATS = {
-  basico1:[
-    ['Street food',[['el taco','taco'],['la quesadilla','cheese-filled folded tortilla'],['el elote','corn on the cob'],['el esquites','corn in a cup, mayo, lime and chile'],['el tamal','steamed corn-husk parcel'],['el agua de jamaica','hibiscus agua fresca']]],
-    ['Greetings & people',[['hola','hello'],['buenos días','good morning'],['buenas tardes','good afternoon'],['¿qué onda?','what\'s up (Mexican)'],['güey','dude — only with friends'],['el chavo / la chava','kid, guy or girl'],['mucho gusto','nice to meet you']]],
-    ['At the market',[['el mercado','market'],['el jitomate','red tomato (Mexican)'],['el aguacate','avocado'],['la cebolla','onion'],['¿a cómo es?','how much is it? (market register)']]],
-    ['Getting around Mexico City',[['el metro','subway'],['el camión','bus (Mexican)'],['la calle','street'],['la esquina','corner'],['¿cómo llego a…?','how do I get to…?']]],
-    ['Numbers, time & days',[['hoy','today'],['mañana','tomorrow'],['temprano','early'],['la semana','week'],['¿qué hora es?','what time is it?']]],
-    ['Family & home',[['la mamá','mom'],['el papá','dad'],['la casa','house'],['la hermana','sister'],['la abuela','grandma']]],
-    ['Nature & weather',[['la lluvia','rain'],['el sol','sun'],['hace calor','it\'s hot']]],
-    ['Daily routine',[['desayunar','to have breakfast'],['trabajar','to work']]]
+
+ "basico1": [
+  [
+   "Street food",
+   [
+    [
+     "el taco",
+     "taco"
+    ],
+    [
+     "la quesadilla",
+     "cheese-filled folded tortilla"
+    ],
+    [
+     "el elote",
+     "corn on the cob"
+    ],
+    [
+     "el esquites",
+     "corn in a cup, mayo, lime and chile"
+    ],
+    [
+     "el tamal",
+     "steamed corn-husk parcel"
+    ],
+    [
+     "el agua de jamaica",
+     "hibiscus agua fresca"
+    ],
+    [
+     "la tortilla",
+     "tortilla"
+    ],
+    [
+     "el guacamole",
+     "guacamole"
+    ],
+    [
+     "la tostada",
+     "toasted tortilla dish"
+    ],
+    [
+     "el churro",
+     "churro"
+    ]
+   ]
   ],
-  basico2:[
-    ['Street food',[['con todo','with everything — the topping line at the stand'],['la salsa','salsa'],['la propina','tip']]],
-    ['Greetings & people',[['disculpe','excuse me (polite)'],['hasta luego','see you later'],['¿cómo les va?','how\'s it going, to a group']]],
-    ['At the market',[['el cambio','change (money back)'],['¿me lo deja en…?','can you let it go at…? (soft bargaining)'],['la fruta','fruit']]],
-    ['Getting around Mexico City',[['el taxi','taxi'],['dar la vuelta','to go around, take a walk'],['¿a qué hora sale?','what time does it leave?']]],
-    ['Numbers, time & days',[['ahora','now'],['en un rato','in a while (Mexican)'],['la tarde','afternoon']]],
-    ['Family & home',[['el cuñado','brother-in-law'],['la vecina','neighbor (f.)']]],
-    ['Nature & weather',[['está fresco','it\'s chilly (Mexican register)']]],
-    ['Daily routine',[['echarse una siesta','to take a nap (Mexican)']]]
+  [
+   "Greetings & people",
+   [
+    [
+     "hola",
+     "hello"
+    ],
+    [
+     "buenos días",
+     "good morning"
+    ],
+    [
+     "buenas tardes",
+     "good afternoon"
+    ],
+    [
+     "¿qué onda?",
+     "what's up (Mexican)"
+    ],
+    [
+     "güey",
+     "dude — only with friends"
+    ],
+    [
+     "el chavo / la chava",
+     "kid, guy or girl"
+    ],
+    [
+     "mucho gusto",
+     "nice to meet you"
+    ],
+    [
+     "adiós",
+     "goodbye"
+    ],
+    [
+     "por favor",
+     "please"
+    ],
+    [
+     "gracias",
+     "thank you"
+    ],
+    [
+     "de nada",
+     "you are welcome"
+    ],
+    [
+     "perdón",
+     "sorry, excuse me"
+    ],
+    [
+     "la señora",
+     "ma’am, the lady"
+    ],
+    [
+     "el señor",
+     "sir, the gentleman"
+    ],
+    [
+     "¿cómo te llamas?",
+     "what is your name?"
+    ],
+    [
+     "me llamo",
+     "my name is"
+    ]
+   ]
   ],
-  basico34:[
-    ['Greetings & people',[['qué milagro','long time no see! (Mexican)'],['¡órale!','all-purpose Mexican: wow, ok, let\'s go']]],
-    ['At the market',[['la fonda','small home-style eatery']]],
-    ['Getting around Mexico City',[['todo derecho','straight ahead']]],
-    ['Family & home',[['los papás','the parents']]],
-    ['Nature & weather',[['lloviznar','to drizzle']]],
-    ['Daily routine',[['darse una vuelta','to swing by, take a spin']]]
+  [
+   "At the market",
+   [
+    [
+     "el mercado",
+     "market"
+    ],
+    [
+     "el jitomate",
+     "red tomato (Mexican)"
+    ],
+    [
+     "el aguacate",
+     "avocado"
+    ],
+    [
+     "la cebolla",
+     "onion"
+    ],
+    [
+     "¿a cómo es?",
+     "how much is it? (market register)"
+    ],
+    [
+     "el kilo",
+     "kilo"
+    ],
+    [
+     "la bolsa",
+     "bag"
+    ],
+    [
+     "el dinero",
+     "money"
+    ],
+    [
+     "caro",
+     "expensive"
+    ],
+    [
+     "barato",
+     "cheap"
+    ],
+    [
+     "el vendedor",
+     "vendor"
+    ]
+   ]
   ],
-  inter1:[
-    ['Mexican slang',[['chido','cool'],['la neta','honestly, the truth'],['padre','great (Mexican)'],['la chamba','job, work'],['no manches','no way! (mild)'],['a huevo','hell yes, for sure']]],
-    ['Regional food & eating out',[['la gordita','stuffed masa pocket'],['el pozole','hominy stew'],['el mole','mole sauce'],['los antojitos','street small dishes'],['la cantina','cantina']]],
-    ['Travel in Mexico',[['el pesero','microbus (CDMX)'],['la caseta','toll plaza'],['el pueblito','small town'],['¿a dónde me deja?','where are you dropping me?']]],
-    ['Work & study',[['la junta','meeting'],['el jefe','boss'],['la tarea','homework, task'],['echarle ganas','to put in effort (Mexican)']]],
-    ['Health & help',[['la gripe','the flu'],['doler','to hurt'],['el doctor','doctor'],['¿me ayuda?','can you help me?']]],
-    ['Fiestas & traditions',[['la piñata','piñata'],['el Día de Muertos','Day of the Dead'],['la posada','December posada'],['el mariachi','mariachi']]],
-    ['Telling stories',[['entonces','so, then'],['de repente','suddenly'],['resulta que','it turns out that']]],
-    ['Shopping & bargaining',[['el regateo','haggling'],['la ganga','bargain'],['la rebaja','markdown, sale']]]
+  [
+   "Getting around Mexico City",
+   [
+    [
+     "el metro",
+     "subway"
+    ],
+    [
+     "el camión",
+     "bus (Mexican)"
+    ],
+    [
+     "la calle",
+     "street"
+    ],
+    [
+     "la esquina",
+     "corner"
+    ],
+    [
+     "¿cómo llego a…?",
+     "how do I get to…?"
+    ],
+    [
+     "la bicicleta",
+     "bicycle"
+    ],
+    [
+     "el mapa",
+     "map"
+    ],
+    [
+     "cerca",
+     "near"
+    ],
+    [
+     "lejos",
+     "far"
+    ],
+    [
+     "aquí",
+     "here"
+    ],
+    [
+     "allá",
+     "over there"
+    ],
+    [
+     "a la derecha",
+     "to the right"
+    ],
+    [
+     "a la izquierda",
+     "to the left"
+    ]
+   ]
   ],
-  inter2:[
-    ['Mexican slang',[['al chile','straight up'],['chingón','badass (strong)'],['chafa','cheap, junky'],['me late','I\'m into it (Mexican)']]],
-    ['Regional food & eating out',[['la barbacoa','barbacoa'],['los chapulines','grasshoppers'],['el mezcal','mezcal'],['la michelada','beer with lime, chile and salt']]],
-    ['Travel in Mexico',[['la terminal','bus terminal'],['el guía','guide'],['la ruta','route']]],
-    ['Work & study',[['el contrato','contract'],['pedir un aumento','to ask for a raise'],['el horario','schedule']]],
-    ['Health & help',[['la receta','prescription'],['resfriado','with a cold'],['torcerse','to twist — torcerse el tobillo']]],
-    ['Fiestas & traditions',[['la ofrenda','Day of the Dead altar'],['el compadre','your kid\'s godfather; close friend']]],
-    ['Telling stories',[['mientras tanto','meanwhile'],['en cuanto','as soon as']]],
-    ['Shopping & bargaining',[['el tianguis','open-air street market — ir al tianguis']]]
+  [
+   "Numbers, time & days",
+   [
+    [
+     "hoy",
+     "today"
+    ],
+    [
+     "mañana",
+     "tomorrow"
+    ],
+    [
+     "temprano",
+     "early"
+    ],
+    [
+     "la semana",
+     "week"
+    ],
+    [
+     "¿qué hora es?",
+     "what time is it?"
+    ],
+    [
+     "uno",
+     "one"
+    ],
+    [
+     "dos",
+     "two"
+    ],
+    [
+     "tres",
+     "three"
+    ],
+    [
+     "cuatro",
+     "four"
+    ],
+    [
+     "cinco",
+     "five"
+    ],
+    [
+     "lunes",
+     "Monday"
+    ],
+    [
+     "domingo",
+     "Sunday"
+    ],
+    [
+     "el fin de semana",
+     "the weekend"
+    ],
+    [
+     "la noche",
+     "night"
+    ],
+    [
+     "el día",
+     "day"
+    ]
+   ]
   ],
-  inter3:[
-    ['Mexican slang',[['qué pedo','what\'s up (very familiar)'],['buena onda','good vibes, cool']]],
-    ['Regional food & eating out',[['la tlayuda','Oaxacan giant toasted tortilla']]],
-    ['Travel in Mexico',[['el pasaje','fare, ticket']]],
-    ['Work & study',[['el currículum','résumé']]],
-    ['Health & help',[['hincharse','to swell up']]],
-    ['Fiestas & traditions',[['el desfile','parade']]],
-    ['Telling stories',[['al rato','in a bit (Mexican)']]],
-    ['Shopping & bargaining',[['el remate','final markdown, clearance']]]
+  [
+   "Family & home",
+   [
+    [
+     "la mamá",
+     "mom"
+    ],
+    [
+     "el papá",
+     "dad"
+    ],
+    [
+     "la casa",
+     "house"
+    ],
+    [
+     "la hermana",
+     "sister"
+    ],
+    [
+     "la abuela",
+     "grandma"
+    ],
+    [
+     "el hermano",
+     "brother"
+    ],
+    [
+     "el tío",
+     "uncle"
+    ],
+    [
+     "la tía",
+     "aunt"
+    ],
+    [
+     "el primo",
+     "cousin"
+    ],
+    [
+     "el hijo",
+     "son"
+    ],
+    [
+     "la hija",
+     "daughter"
+    ],
+    [
+     "el esposo",
+     "husband"
+    ],
+    [
+     "la esposa",
+     "wife"
+    ],
+    [
+     "el abuelo",
+     "grandfather"
+    ]
+   ]
   ],
-  superior:[
-    ['Refranes & idioms',[['a caballo regalado no se le mira el dentado','don\'t look a gift horse in the mouth (Mexican)'],['ponerle mucha crema a sus tacos','to think too highly of yourself (Mexican)'],['camarón que se duerme se lo lleva la corriente','the current carries off the shrimp that sleeps'],['más vale pájaro en mano que ciento volando','a bird in hand beats a hundred in flight'],['el que mucho abarca poco aprieta','grasp all, lose all'],['borrón y cuenta nueva','clean slate'],['dar gato por liebre','to pass off a fake'],['la tanda','rotating savings circle']]],
-    ['Literature & poetry',[['la prosa','prose'],['el verso','verse'],['la estrofa','stanza'],['la añoranza','longing'],['la sequía','drought'],['la madrugada','the wee hours, early morning'],['el cuento','short story'],['el caudal','flow, volume (Rulfo register)']]],
-    ['History & debate',[['el régimen','regime'],['el porfiriato','the Porfiriato'],['el mestizaje','racial and cultural mixing'],['la Revolución','the Revolution'],['el reclamo','grievance, claim'],['la huelga','strike'],['el decreto','decree'],['el movimiento','the movement']]],
-    ['Mexican art & cinema',[['el muralismo','muralism'],['la épica','the epic'],['el retrato','portrait'],['la caricatura','caricature'],['el melodrama','melodrama'],['el vestuario','costume design'],['la trama','plot'],['el guion','script']]],
-    ['Formal & academic Spanish',[['sin embargo','however'],['no obstante','nevertheless'],['por consiguiente','therefore'],['cabe señalar','it bears noting'],['el concepto','concept'],['el enfoque','approach'],['el marco','framework'],['la premisa','premise']]],
-    ['Humour, irony & register',[['la burla','mockery'],['el sarcasmo','sarcasm'],['la ironía','irony'],['la chanza','joke, prank'],['la pulla','zinger'],['la ocurrencia','quip'],['el vivo','sharp operator'],['el desparpajo','unflappable polish']]],
-    ['Regional voices',[['chilango','Mexico City native'],['norteño','northerner'],['pocho','Mexican-American Spanish'],['costeño','coastal person (from the coast)'],['la jerga','slang'],['el acento','accent'],['la entonación','intonation'],['el apodo','nickname (apodo culture)']]],
-    ['Professional negotiation',[['la contraparte','counterpart'],['cerrar el trato','to close the deal'],['el margen','margin, room'],['la concesión','concession'],['la contrapropuesta','counteroffer'],['el acuerdo','agreement'],['la plática','the talk (Mexican)'],['el seguimiento','follow-up']]]
+  [
+   "Nature & weather",
+   [
+    [
+     "la lluvia",
+     "rain"
+    ],
+    [
+     "el sol",
+     "sun"
+    ],
+    [
+     "hace calor",
+     "it's hot"
+    ],
+    [
+     "hace frío",
+     "it is cold"
+    ],
+    [
+     "el viento",
+     "wind"
+    ],
+    [
+     "la nube",
+     "cloud"
+    ],
+    [
+     "el cielo",
+     "sky"
+    ],
+    [
+     "el árbol",
+     "tree"
+    ],
+    [
+     "la flor",
+     "flower"
+    ],
+    [
+     "el parque",
+     "park"
+    ],
+    [
+     "el lago",
+     "lake"
+    ]
+   ]
+  ],
+  [
+   "Daily routine",
+   [
+    [
+     "desayunar",
+     "to have breakfast"
+    ],
+    [
+     "trabajar",
+     "to work"
+    ],
+    [
+     "comer",
+     "to eat"
+    ],
+    [
+     "cenar",
+     "to have dinner"
+    ],
+    [
+     "dormir",
+     "to sleep"
+    ],
+    [
+     "levantarse",
+     "to get up"
+    ],
+    [
+     "bañarse",
+     "to shower"
+    ],
+    [
+     "estudiar",
+     "to study"
+    ],
+    [
+     "leer",
+     "to read"
+    ],
+    [
+     "comprar",
+     "to buy"
+    ],
+    [
+     "caminar",
+     "to walk"
+    ]
+   ]
+  ],
+  [
+   "Core verbs",
+   [
+    [
+     "ser",
+     "to be (permanent)"
+    ],
+    [
+     "estar",
+     "to be (place, mood)"
+    ],
+    [
+     "ir",
+     "to go"
+    ],
+    [
+     "tener",
+     "to have"
+    ],
+    [
+     "hacer",
+     "to do, to make"
+    ],
+    [
+     "ver",
+     "to see"
+    ],
+    [
+     "venir",
+     "to come"
+    ],
+    [
+     "decir",
+     "to say"
+    ],
+    [
+     "dar",
+     "to give"
+    ],
+    [
+     "saber",
+     "to know"
+    ]
+   ]
+  ],
+  [
+   "Food & drink",
+   [
+    [
+     "el agua",
+     "water"
+    ],
+    [
+     "la leche",
+     "milk"
+    ],
+    [
+     "el pan",
+     "bread"
+    ],
+    [
+     "el queso",
+     "cheese"
+    ],
+    [
+     "la carne",
+     "meat"
+    ],
+    [
+     "el pollo",
+     "chicken"
+    ],
+    [
+     "el huevo",
+     "egg"
+    ],
+    [
+     "el jugo",
+     "juice"
+    ],
+    [
+     "la sopa",
+     "soup"
+    ],
+    [
+     "el arroz",
+     "rice"
+    ],
+    [
+     "el café",
+     "coffee"
+    ],
+    [
+     "el té",
+     "tea"
+    ],
+    [
+     "la manzana",
+     "apple"
+    ],
+    [
+     "el plátano",
+     "banana"
+    ],
+    [
+     "la naranja",
+     "orange"
+    ],
+    [
+     "la fresa",
+     "strawberry"
+    ]
+   ]
+  ],
+  [
+   "Home objects",
+   [
+    [
+     "la mesa",
+     "table"
+    ],
+    [
+     "la silla",
+     "chair"
+    ],
+    [
+     "la cama",
+     "bed"
+    ],
+    [
+     "la puerta",
+     "door"
+    ],
+    [
+     "la ventana",
+     "window"
+    ],
+    [
+     "la llave",
+     "key"
+    ],
+    [
+     "el libro",
+     "book"
+    ],
+    [
+     "el teléfono",
+     "phone"
+    ],
+    [
+     "el baño",
+     "bathroom"
+    ],
+    [
+     "la cocina",
+     "kitchen"
+    ]
+   ]
+  ],
+  [
+   "Clothes & body",
+   [
+    [
+     "la ropa",
+     "clothes"
+    ],
+    [
+     "la camisa",
+     "shirt"
+    ],
+    [
+     "los pantalones",
+     "pants"
+    ],
+    [
+     "los zapatos",
+     "shoes"
+    ],
+    [
+     "el suéter",
+     "sweater"
+    ],
+    [
+     "la mano",
+     "hand"
+    ],
+    [
+     "la cabeza",
+     "head"
+    ],
+    [
+     "el pelo",
+     "hair"
+    ],
+    [
+     "los ojos",
+     "eyes"
+    ],
+    [
+     "el estómago",
+     "stomach"
+    ]
+   ]
   ]
+ ],
+ "basico2": [
+  [
+   "Street food",
+   [
+    [
+     "con todo",
+     "with everything — the topping line at the stand"
+    ],
+    [
+     "la salsa",
+     "salsa"
+    ],
+    [
+     "la propina",
+     "tip"
+    ],
+    [
+     "el chile",
+     "chile pepper"
+    ],
+    [
+     "el limón",
+     "lime"
+    ],
+    [
+     "la sal",
+     "salt"
+    ],
+    [
+     "el caldo",
+     "broth, soup"
+    ],
+    [
+     "la ensalada",
+     "salad"
+    ],
+    [
+     "el postre",
+     "dessert"
+    ]
+   ]
+  ],
+  [
+   "Greetings & people",
+   [
+    [
+     "disculpe",
+     "excuse me (polite)"
+    ],
+    [
+     "hasta luego",
+     "see you later"
+    ],
+    [
+     "¿cómo les va?",
+     "how's it going, to a group"
+    ],
+    [
+     "¿cómo estás?",
+     "how are you?"
+    ],
+    [
+     "nos vemos",
+     "see you"
+    ],
+    [
+     "con permiso",
+     "excuse me (passing by)"
+    ],
+    [
+     "el saludo",
+     "greeting"
+    ],
+    [
+     "¡salud!",
+     "bless you · cheers"
+    ]
+   ]
+  ],
+  [
+   "At the market",
+   [
+    [
+     "el cambio",
+     "change (money back)"
+    ],
+    [
+     "¿me lo deja en…?",
+     "can you let it go at…? (soft bargaining)"
+    ],
+    [
+     "la fruta",
+     "fruit"
+    ],
+    [
+     "la verdura",
+     "vegetable"
+    ],
+    [
+     "el pescado",
+     "fish"
+    ],
+    [
+     "la docena",
+     "dozen"
+    ],
+    [
+     "el precio",
+     "price"
+    ],
+    [
+     "el billete",
+     "banknote"
+    ],
+    [
+     "la moneda",
+     "coin"
+    ]
+   ]
+  ],
+  [
+   "Getting around Mexico City",
+   [
+    [
+     "el taxi",
+     "taxi"
+    ],
+    [
+     "dar la vuelta",
+     "to go around, take a walk"
+    ],
+    [
+     "¿a qué hora sale?",
+     "what time does it leave?"
+    ],
+    [
+     "la estación",
+     "station"
+    ],
+    [
+     "el andén",
+     "platform"
+    ],
+    [
+     "transbordar",
+     "to transfer (lines)"
+    ],
+    [
+     "bajarse",
+     "to get off"
+    ],
+    [
+     "subirse",
+     "to get on"
+    ],
+    [
+     "la tarjeta",
+     "card"
+    ]
+   ]
+  ],
+  [
+   "Numbers, time & days",
+   [
+    [
+     "ahora",
+     "now"
+    ],
+    [
+     "en un rato",
+     "in a while (Mexican)"
+    ],
+    [
+     "la tarde",
+     "afternoon"
+    ],
+    [
+     "el mes",
+     "month"
+    ],
+    [
+     "el año",
+     "year"
+    ],
+    [
+     "ayer",
+     "yesterday"
+    ],
+    [
+     "la hora",
+     "hour"
+    ],
+    [
+     "el minuto",
+     "minute"
+    ]
+   ]
+  ],
+  [
+   "Family & home",
+   [
+    [
+     "el cuñado",
+     "brother-in-law"
+    ],
+    [
+     "la vecina",
+     "neighbor (f.)"
+    ],
+    [
+     "el sobrino",
+     "nephew"
+    ],
+    [
+     "la sobrina",
+     "niece"
+    ],
+    [
+     "los suegros",
+     "the in-laws"
+    ],
+    [
+     "el bebé",
+     "baby"
+    ],
+    [
+     "el nieto",
+     "grandson"
+    ],
+    [
+     "la nieta",
+     "granddaughter"
+    ]
+   ]
+  ],
+  [
+   "Nature & weather",
+   [
+    [
+     "está fresco",
+     "it's chilly (Mexican register)"
+    ],
+    [
+     "la playa",
+     "beach"
+    ],
+    [
+     "la montaña",
+     "mountain"
+    ],
+    [
+     "el río",
+     "river"
+    ],
+    [
+     "llover",
+     "to rain"
+    ],
+    [
+     "nevar",
+     "to snow"
+    ],
+    [
+     "el trueno",
+     "thunder"
+    ]
+   ]
+  ],
+  [
+   "Daily routine",
+   [
+    [
+     "echarse una siesta",
+     "to take a nap (Mexican)"
+    ],
+    [
+     "lavarse los dientes",
+     "to brush your teeth"
+    ],
+    [
+     "vestirse",
+     "to get dressed"
+    ],
+    [
+     "acostarse",
+     "to go to bed"
+    ],
+    [
+     "despertarse",
+     "to wake up"
+    ],
+    [
+     "peinarse",
+     "to comb your hair"
+    ],
+    [
+     "descansar",
+     "to rest"
+    ]
+   ]
+  ],
+  [
+   "Verbs you use daily",
+   [
+    [
+     "hablar",
+     "to speak"
+    ],
+    [
+     "escuchar",
+     "to listen"
+    ],
+    [
+     "entender",
+     "to understand"
+    ],
+    [
+     "recordar",
+     "to remember"
+    ],
+    [
+     "olvidar",
+     "to forget"
+    ],
+    [
+     "escribir",
+     "to write"
+    ],
+    [
+     "pensar",
+     "to think"
+    ],
+    [
+     "querer",
+     "to want"
+    ],
+    [
+     "poder",
+     "to be able"
+    ],
+    [
+     "deber",
+     "to have to, to owe"
+    ]
+   ]
+  ],
+  [
+   "Feelings",
+   [
+    [
+     "feliz",
+     "happy"
+    ],
+    [
+     "triste",
+     "sad"
+    ],
+    [
+     "cansado",
+     "tired"
+    ],
+    [
+     "enojado",
+     "angry"
+    ],
+    [
+     "hambriento",
+     "hungry"
+    ],
+    [
+     "sediento",
+     "thirsty"
+    ],
+    [
+     "nervioso",
+     "nervous"
+    ],
+    [
+     "tranquilo",
+     "calm"
+    ],
+    [
+     "preocupado",
+     "worried"
+    ],
+    [
+     "sorprendido",
+     "surprised"
+    ]
+   ]
+  ],
+  [
+   "Describing things",
+   [
+    [
+     "grande",
+     "big"
+    ],
+    [
+     "pequeño",
+     "small"
+    ],
+    [
+     "nuevo",
+     "new"
+    ],
+    [
+     "viejo",
+     "old"
+    ],
+    [
+     "bonito",
+     "pretty"
+    ],
+    [
+     "feo",
+     "ugly"
+    ],
+    [
+     "fácil",
+     "easy"
+    ],
+    [
+     "difícil",
+     "hard"
+    ],
+    [
+     "limpio",
+     "clean"
+    ],
+    [
+     "sucio",
+     "dirty"
+    ]
+   ]
+  ]
+ ],
+ "basico34": [
+  [
+   "Greetings & people",
+   [
+    [
+     "qué milagro",
+     "long time no see! (Mexican)"
+    ],
+    [
+     "¡órale!",
+     "all-purpose Mexican: wow, ok, let's go"
+    ],
+    [
+     "¡qué bueno!",
+     "that is great"
+    ],
+    [
+     "¡qué pena!",
+     "what a shame"
+    ],
+    [
+     "disculpar",
+     "to excuse, to pardon"
+    ],
+    [
+     "el abrazo",
+     "hug"
+    ],
+    [
+     "la despedida",
+     "farewell"
+    ],
+    [
+     "¡ánimo!",
+     "come on, you got this"
+    ]
+   ]
+  ],
+  [
+   "At the market",
+   [
+    [
+     "la fonda",
+     "small home-style eatery"
+    ],
+    [
+     "el mandado",
+     "the groceries (errand)"
+    ],
+    [
+     "hacer el mandado",
+     "to do the grocery run"
+    ],
+    [
+     "la despensa",
+     "pantry"
+    ]
+   ]
+  ],
+  [
+   "Getting around Mexico City",
+   [
+    [
+     "todo derecho",
+     "straight ahead"
+    ],
+    [
+     "la banqueta",
+     "sidewalk"
+    ],
+    [
+     "la avenida",
+     "avenue"
+    ],
+    [
+     "el semáforo",
+     "traffic light"
+    ],
+    [
+     "el crucero",
+     "crosswalk"
+    ]
+   ]
+  ],
+  [
+   "Family & home",
+   [
+    [
+     "los papás",
+     "the parents"
+    ],
+    [
+     "la cuñada",
+     "sister-in-law"
+    ],
+    [
+     "el suegro",
+     "father-in-law"
+    ],
+    [
+     "la suegra",
+     "mother-in-law"
+    ],
+    [
+     "mudarse",
+     "to move (house)"
+    ],
+    [
+     "criar",
+     "to raise"
+    ],
+    [
+     "pelearse",
+     "to fight"
+    ],
+    [
+     "reconciliarse",
+     "to make up"
+    ]
+   ]
+  ],
+  [
+   "Nature & weather",
+   [
+    [
+     "lloviznar",
+     "to drizzle"
+    ],
+    [
+     "el arcoíris",
+     "rainbow"
+    ],
+    [
+     "la neblina",
+     "fog"
+    ],
+    [
+     "granizar",
+     "to hail"
+    ],
+    [
+     "nublado",
+     "cloudy"
+    ],
+    [
+     "despejado",
+     "clear"
+    ]
+   ]
+  ],
+  [
+   "Daily routine",
+   [
+    [
+     "darse una vuelta",
+     "to swing by, take a spin"
+    ],
+    [
+     "acostumbrarse",
+     "to get used to"
+    ],
+    [
+     "madrugar",
+     "to get up very early"
+    ],
+    [
+     "desvelarse",
+     "to stay up all night"
+    ],
+    [
+     "distraerse",
+     "to get distracted"
+    ]
+   ]
+  ],
+  [
+   "Restaurant & café",
+   [
+    [
+     "la carta",
+     "menu"
+    ],
+    [
+     "el mesero",
+     "waiter"
+    ],
+    [
+     "la cuenta",
+     "bill"
+    ],
+    [
+     "pedir",
+     "to order"
+    ],
+    [
+     "el vaso",
+     "glass"
+    ],
+    [
+     "la taza",
+     "cup"
+    ],
+    [
+     "la cuchara",
+     "spoon"
+    ],
+    [
+     "el tenedor",
+     "fork"
+    ],
+    [
+     "el cuchillo",
+     "knife"
+    ],
+    [
+     "la servilleta",
+     "napkin"
+    ]
+   ]
+  ],
+  [
+   "Weather & seasons",
+   [
+    [
+     "la primavera",
+     "spring"
+    ],
+    [
+     "el verano",
+     "summer"
+    ],
+    [
+     "el otoño",
+     "fall"
+    ],
+    [
+     "el invierno",
+     "winter"
+    ],
+    [
+     "la temporada",
+     "season"
+    ],
+    [
+     "hacer viento",
+     "to be windy"
+    ]
+   ]
+  ],
+  [
+   "Getting sick",
+   [
+    [
+     "la fiebre",
+     "fever"
+    ],
+    [
+     "la tos",
+     "cough"
+    ],
+    [
+     "el dolor de cabeza",
+     "headache"
+    ],
+    [
+     "la pastilla",
+     "pill"
+    ],
+    [
+     "la inyección",
+     "shot"
+    ],
+    [
+     "el jarabe",
+     "syrup"
+    ],
+    [
+     "enfermarse",
+     "to get sick"
+    ],
+    [
+     "curarse",
+     "to get well"
+    ]
+   ]
+  ]
+ ],
+ "inter1": [
+  [
+   "Mexican slang",
+   [
+    [
+     "chido",
+     "cool"
+    ],
+    [
+     "la neta",
+     "honestly, the truth"
+    ],
+    [
+     "padre",
+     "great (Mexican)"
+    ],
+    [
+     "la chamba",
+     "job, work"
+    ],
+    [
+     "no manches",
+     "no way! (mild)"
+    ],
+    [
+     "a huevo",
+     "hell yes, for sure"
+    ],
+    [
+     "la chela",
+     "beer (Mexican)"
+    ],
+    [
+     "chambelear",
+     "to work (slang)"
+    ],
+    [
+     "ni modos",
+     "oh well, nothing to do"
+    ],
+    [
+     "a todo dar",
+     "great, top-notch"
+    ]
+   ]
+  ],
+  [
+   "Regional food & eating out",
+   [
+    [
+     "la gordita",
+     "stuffed masa pocket"
+    ],
+    [
+     "el pozole",
+     "hominy stew"
+    ],
+    [
+     "el mole",
+     "mole sauce"
+    ],
+    [
+     "los antojitos",
+     "street small dishes"
+    ],
+    [
+     "la cantina",
+     "cantina"
+    ],
+    [
+     "la cochinita pibil",
+     "Yucatán slow-roasted pork"
+    ],
+    [
+     "los chilaquiles",
+     "chilaquiles"
+    ],
+    [
+     "las enchiladas",
+     "enchiladas"
+    ],
+    [
+     "chiles en nogada",
+     "poblanos in walnut sauce"
+    ],
+    [
+     "el aguachile",
+     "spicy lime seafood"
+    ]
+   ]
+  ],
+  [
+   "Travel in Mexico",
+   [
+    [
+     "el pesero",
+     "microbus (CDMX)"
+    ],
+    [
+     "la caseta",
+     "toll plaza"
+    ],
+    [
+     "el pueblito",
+     "small town"
+    ],
+    [
+     "¿a dónde me deja?",
+     "where are you dropping me?"
+    ],
+    [
+     "el turista",
+     "tourist"
+    ],
+    [
+     "la excursión",
+     "day trip"
+    ],
+    [
+     "hospedarse",
+     "to stay (lodging)"
+    ],
+    [
+     "el equipaje",
+     "luggage"
+    ],
+    [
+     "la aduana",
+     "customs"
+    ]
+   ]
+  ],
+  [
+   "Work & study",
+   [
+    [
+     "la junta",
+     "meeting"
+    ],
+    [
+     "el jefe",
+     "boss"
+    ],
+    [
+     "la tarea",
+     "homework, task"
+    ],
+    [
+     "echarle ganas",
+     "to put in effort (Mexican)"
+    ],
+    [
+     "el salario",
+     "salary"
+    ],
+    [
+     "la nómina",
+     "payroll"
+    ],
+    [
+     "el puesto",
+     "position, job"
+    ],
+    [
+     "renunciar",
+     "to quit"
+    ],
+    [
+     "la capacitación",
+     "training"
+    ]
+   ]
+  ],
+  [
+   "Health & help",
+   [
+    [
+     "la gripe",
+     "the flu"
+    ],
+    [
+     "doler",
+     "to hurt"
+    ],
+    [
+     "el doctor",
+     "doctor"
+    ],
+    [
+     "¿me ayuda?",
+     "can you help me?"
+    ],
+    [
+     "la cita",
+     "appointment"
+    ],
+    [
+     "el seguro",
+     "insurance"
+    ],
+    [
+     "la clínica",
+     "clinic"
+    ],
+    [
+     "el síntoma",
+     "symptom"
+    ],
+    [
+     "marearse",
+     "to get dizzy"
+    ],
+    [
+     "recetar",
+     "to prescribe"
+    ]
+   ]
+  ],
+  [
+   "Fiestas & traditions",
+   [
+    [
+     "la piñata",
+     "piñata"
+    ],
+    [
+     "el Día de Muertos",
+     "Day of the Dead"
+    ],
+    [
+     "la posada",
+     "December posada"
+    ],
+    [
+     "el mariachi",
+     "mariachi"
+    ],
+    [
+     "el brindis",
+     "toast"
+    ],
+    [
+     "la mordida",
+     "the piñata bite"
+    ],
+    [
+     "las mañanitas",
+     "the birthday song"
+    ],
+    [
+     "el aguinaldo",
+     "year-end bonus"
+    ],
+    [
+     "la rosca de reyes",
+     "Kings’ ring cake"
+    ]
+   ]
+  ],
+  [
+   "Telling stories",
+   [
+    [
+     "entonces",
+     "so, then"
+    ],
+    [
+     "de repente",
+     "suddenly"
+    ],
+    [
+     "resulta que",
+     "it turns out that"
+    ],
+    [
+     "la anécdota",
+     "anecdote"
+    ],
+    [
+     "de niño",
+     "as a kid"
+    ],
+    [
+     "hace años",
+     "years ago"
+    ],
+    [
+     "al fin",
+     "in the end"
+    ],
+    [
+     "por fin",
+     "finally"
+    ]
+   ]
+  ],
+  [
+   "Shopping & bargaining",
+   [
+    [
+     "el regateo",
+     "haggling"
+    ],
+    [
+     "la ganga",
+     "bargain"
+    ],
+    [
+     "la rebaja",
+     "markdown, sale"
+    ],
+    [
+     "la oferta",
+     "offer, sale"
+    ],
+    [
+     "el descuento",
+     "discount"
+    ],
+    [
+     "el folleto",
+     "flyer"
+    ],
+    [
+     "pagar a plazos",
+     "to pay in installments"
+    ],
+    [
+     "el mostrador",
+     "counter"
+    ]
+   ]
+  ],
+  [
+   "City life",
+   [
+    [
+     "la colonia",
+     "neighborhood (district)"
+    ],
+    [
+     "el barrio",
+     "neighborhood"
+    ],
+    [
+     "el edificio",
+     "building"
+    ],
+    [
+     "la renta",
+     "rent"
+    ],
+    [
+     "el inquilino",
+     "tenant"
+    ],
+    [
+     "el ruido",
+     "noise"
+    ],
+    [
+     "la mudanza",
+     "move (relocation)"
+    ]
+   ]
+  ],
+  [
+   "Emotions",
+   [
+    [
+     "la alegría",
+     "joy"
+    ],
+    [
+     "la tristeza",
+     "sadness"
+    ],
+    [
+     "el enojo",
+     "anger"
+    ],
+    [
+     "la vergüenza",
+     "embarrassment"
+    ],
+    [
+     "el orgullo",
+     "pride"
+    ],
+    [
+     "el miedo",
+     "fear"
+    ],
+    [
+     "la sorpresa",
+     "surprise"
+    ],
+    [
+     "la esperanza",
+     "hope"
+    ],
+    [
+     "los celos",
+     "jealousy"
+    ],
+    [
+     "la confianza",
+     "trust"
+    ]
+   ]
+  ]
+ ],
+ "inter2": [
+  [
+   "Mexican slang",
+   [
+    [
+     "al chile",
+     "straight up"
+    ],
+    [
+     "chingón",
+     "badass (strong)"
+    ],
+    [
+     "chafa",
+     "cheap, junky"
+    ],
+    [
+     "me late",
+     "I'm into it (Mexican)"
+    ],
+    [
+     "el chisme",
+     "gossip"
+    ],
+    [
+     "chismear",
+     "to gossip"
+    ],
+    [
+     "el morro",
+     "guy (slang)"
+    ],
+    [
+     "la morra",
+     "girl (slang)"
+    ],
+    [
+     "caer bien",
+     "to like someone"
+    ],
+    [
+     "caer gordo",
+     "to rub someone the wrong way"
+    ]
+   ]
+  ],
+  [
+   "Regional food & eating out",
+   [
+    [
+     "la barbacoa",
+     "barbacoa"
+    ],
+    [
+     "los chapulines",
+     "grasshoppers"
+    ],
+    [
+     "el mezcal",
+     "mezcal"
+    ],
+    [
+     "la michelada",
+     "beer with lime, chile and salt"
+    ],
+    [
+     "el pulque",
+     "pulque"
+    ],
+    [
+     "el tepache",
+     "fermented pineapple drink"
+    ],
+    [
+     "el mole de olla",
+     "beef and vegetable mole stew"
+    ]
+   ]
+  ],
+  [
+   "Travel in Mexico",
+   [
+    [
+     "la terminal",
+     "bus terminal"
+    ],
+    [
+     "el guía",
+     "guide"
+    ],
+    [
+     "la ruta",
+     "route"
+    ],
+    [
+     "el balneario",
+     "swimming resort"
+    ],
+    [
+     "la hacienda",
+     "hacienda"
+    ],
+    [
+     "el pueblo mágico",
+     "“magical town”"
+    ],
+    [
+     "acampar",
+     "to camp"
+    ],
+    [
+     "el hospedaje",
+     "lodging"
+    ]
+   ]
+  ],
+  [
+   "Work & study",
+   [
+    [
+     "el contrato",
+     "contract"
+    ],
+    [
+     "pedir un aumento",
+     "to ask for a raise"
+    ],
+    [
+     "el horario",
+     "schedule"
+    ],
+    [
+     "la prestación",
+     "job benefit"
+    ],
+    [
+     "el desempeño",
+     "performance"
+    ]
+   ]
+  ],
+  [
+   "Health & help",
+   [
+    [
+     "la receta",
+     "prescription"
+    ],
+    [
+     "resfriado",
+     "with a cold"
+    ],
+    [
+     "torcerse",
+     "to twist — torcerse el tobillo"
+    ],
+    [
+     "la consulta",
+     "doctor’s visit"
+    ],
+    [
+     "el diagnóstico",
+     "diagnosis"
+    ],
+    [
+     "el tratamiento",
+     "treatment"
+    ],
+    [
+     "la emergencia",
+     "emergency"
+    ],
+    [
+     "el yeso",
+     "cast"
+    ],
+    [
+     "fracturarse",
+     "to fracture"
+    ]
+   ]
+  ],
+  [
+   "Fiestas & traditions",
+   [
+    [
+     "la ofrenda",
+     "Day of the Dead altar"
+    ],
+    [
+     "el compadre",
+     "your kid's godfather; close friend"
+    ],
+    [
+     "el pan de muerto",
+     "Day of the Dead bread"
+    ],
+    [
+     "la calaverita",
+     "skull verse or candy"
+    ],
+    [
+     "el papel picado",
+     "cut-paper banners"
+    ]
+   ]
+  ],
+  [
+   "Telling stories",
+   [
+    [
+     "mientras tanto",
+     "meanwhile"
+    ],
+    [
+     "en cuanto",
+     "as soon as"
+    ],
+    [
+     "al parecer",
+     "apparently"
+    ],
+    [
+     "por lo visto",
+     "it would seem"
+    ],
+    [
+     "a fin de cuentas",
+     "all things considered"
+    ],
+    [
+     "en resumen",
+     "in short"
+    ]
+   ]
+  ],
+  [
+   "Shopping & bargaining",
+   [
+    [
+     "el tianguis",
+     "open-air street market — ir al tianguis"
+    ],
+    [
+     "regatear",
+     "to haggle"
+    ],
+    [
+     "la tienda de segunda",
+     "secondhand shop"
+    ],
+    [
+     "el mercado de pulgas",
+     "flea market"
+    ]
+   ]
+  ],
+  [
+   "Money & paperwork",
+   [
+    [
+     "el ahorro",
+     "savings"
+    ],
+    [
+     "la deuda",
+     "debt"
+    ],
+    [
+     "el préstamo",
+     "loan"
+    ],
+    [
+     "la factura",
+     "invoice"
+    ],
+    [
+     "el impuesto",
+     "tax"
+    ],
+    [
+     "el recibo",
+     "receipt"
+    ],
+    [
+     "el trámite",
+     "paperwork errand"
+    ],
+    [
+     "la firma",
+     "signature"
+    ],
+    [
+     "el sello",
+     "stamp"
+    ],
+    [
+     "el formato",
+     "form"
+    ]
+   ]
+  ],
+  [
+   "Animals & nature",
+   [
+    [
+     "el venado",
+     "deer"
+    ],
+    [
+     "el águila",
+     "eagle"
+    ],
+    [
+     "la víbora",
+     "snake"
+    ],
+    [
+     "el coyote",
+     "coyote"
+    ],
+    [
+     "el tlacuache",
+     "opossum"
+    ],
+    [
+     "el zorrillo",
+     "skunk"
+    ],
+    [
+     "el ajolote",
+     "axolotl"
+    ],
+    [
+     "la ardilla",
+     "squirrel"
+    ],
+    [
+     "el colibrí",
+     "hummingbird"
+    ],
+    [
+     "el zopilote",
+     "vulture"
+    ]
+   ]
+  ],
+  [
+   "Tricky verbs",
+   [
+    [
+     "importar",
+     "to matter (like gustar)"
+    ],
+    [
+     "encantar",
+     "to love (like gustar)"
+    ],
+    [
+     "faltar",
+     "to be missing"
+    ],
+    [
+     "quedar",
+     "to be left"
+    ],
+    [
+     "sobrar",
+     "to be extra"
+    ],
+    [
+     "molestar",
+     "to bother"
+    ],
+    [
+     "parecer",
+     "to seem"
+    ],
+    [
+     "resultar",
+     "to turn out"
+    ]
+   ]
+  ]
+ ],
+ "inter3": [
+  [
+   "Mexican slang",
+   [
+    [
+     "qué pedo",
+     "what's up (very familiar)"
+    ],
+    [
+     "buena onda",
+     "good vibes, cool"
+    ],
+    [
+     "mamón",
+     "snobby, full of it"
+    ],
+    [
+     "la friega",
+     "a hassle"
+    ],
+    [
+     "el desmadre",
+     "mess, chaos (vulgar)"
+    ]
+   ]
+  ],
+  [
+   "Regional food & eating out",
+   [
+    [
+     "la tlayuda",
+     "Oaxacan giant toasted tortilla"
+    ],
+    [
+     "el mole negro",
+     "Oaxacan black mole"
+    ],
+    [
+     "la cecina",
+     "salted dried beef"
+    ],
+    [
+     "el quesillo",
+     "Oaxacan string cheese"
+    ],
+    [
+     "el tejate",
+     "Oaxacan cacao-corn drink"
+    ]
+   ]
+  ],
+  [
+   "Travel in Mexico",
+   [
+    [
+     "el pasaje",
+     "fare, ticket"
+    ],
+    [
+     "el peaje",
+     "toll"
+    ],
+    [
+     "la desviación",
+     "detour"
+    ],
+    [
+     "el bloqueo",
+     "roadblock"
+    ],
+    [
+     "el retén",
+     "checkpoint"
+    ]
+   ]
+  ],
+  [
+   "Work & study",
+   [
+    [
+     "el currículum",
+     "résumé"
+    ],
+    [
+     "la entrevista",
+     "interview"
+    ],
+    [
+     "el ascenso",
+     "promotion"
+    ],
+    [
+     "el despido",
+     "firing"
+    ],
+    [
+     "la liquidación",
+     "severance"
+    ],
+    [
+     "la contratación",
+     "hiring"
+    ]
+   ]
+  ],
+  [
+   "Health & help",
+   [
+    [
+     "hincharse",
+     "to swell up"
+    ],
+    [
+     "la fractura",
+     "fracture"
+    ],
+    [
+     "el esguince",
+     "sprain"
+    ],
+    [
+     "la cirugía",
+     "surgery"
+    ],
+    [
+     "la sala de urgencias",
+     "emergency room"
+    ]
+   ]
+  ],
+  [
+   "Fiestas & traditions",
+   [
+    [
+     "el desfile",
+     "parade"
+    ],
+    [
+     "la verbena",
+     "street fair"
+    ],
+    [
+     "la kermés",
+     "charity fair"
+    ],
+    [
+     "el castillo",
+     "fireworks castle"
+    ]
+   ]
+  ],
+  [
+   "Telling stories",
+   [
+    [
+     "al rato",
+     "in a bit (Mexican)"
+    ],
+    [
+     "más tarde",
+     "later on"
+    ],
+    [
+     "apenas",
+     "hardly, just now"
+    ],
+    [
+     "ya mero",
+     "almost (Mexican)"
+    ],
+    [
+     "en un dos por tres",
+     "in no time"
+    ]
+   ]
+  ],
+  [
+   "Shopping & bargaining",
+   [
+    [
+     "el remate",
+     "final markdown, clearance"
+    ],
+    [
+     "el vale",
+     "voucher"
+    ],
+    [
+     "la garantía",
+     "warranty"
+    ]
+   ]
+  ],
+  [
+   "Debate & opinions",
+   [
+    [
+     "discutir",
+     "to argue"
+    ],
+    [
+     "la discusión",
+     "argument"
+    ],
+    [
+     "el punto",
+     "point"
+    ],
+    [
+     "interrumpir",
+     "to interrupt"
+    ],
+    [
+     "cambiar de tema",
+     "to change the subject"
+    ],
+    [
+     "estar de acuerdo",
+     "to agree"
+    ],
+    [
+     "el desacuerdo",
+     "disagreement"
+    ],
+    [
+     "el argumento",
+     "argument (reasoning)"
+    ],
+    [
+     "llegar a un acuerdo",
+     "to reach an agreement"
+    ]
+   ]
+  ],
+  [
+   "Guessing & certainty",
+   [
+    [
+     "quizás",
+     "maybe"
+    ],
+    [
+     "seguramente",
+     "probably"
+    ],
+    [
+     "a lo mejor",
+     "possibly"
+    ],
+    [
+     "ojalá",
+     "let’s hope"
+    ],
+    [
+     "me late que",
+     "I have a feeling that"
+    ],
+    [
+     "debe de ser",
+     "it must be"
+    ],
+    [
+     "apuesto a que",
+     "I bet"
+    ]
+   ]
+  ]
+ ],
+ "superior": [
+  [
+   "Refranes & idioms",
+   [
+    [
+     "a caballo regalado no se le mira el dentado",
+     "don't look a gift horse in the mouth (Mexican)"
+    ],
+    [
+     "ponerle mucha crema a sus tacos",
+     "to think too highly of yourself (Mexican)"
+    ],
+    [
+     "camarón que se duerme se lo lleva la corriente",
+     "the current carries off the shrimp that sleeps"
+    ],
+    [
+     "más vale pájaro en mano que ciento volando",
+     "a bird in hand beats a hundred in flight"
+    ],
+    [
+     "el que mucho abarca poco aprieta",
+     "grasp all, lose all"
+    ],
+    [
+     "borrón y cuenta nueva",
+     "clean slate"
+    ],
+    [
+     "dar gato por liebre",
+     "to pass off a fake"
+    ],
+    [
+     "la tanda",
+     "rotating savings circle"
+    ],
+    [
+     "más vale tarde que nunca",
+     "better late than never"
+    ],
+    [
+     "no hay mal que por bien no venga",
+     "every cloud has a silver lining"
+    ],
+    [
+     "al mal tiempo buena cara",
+     "keep a stiff upper lip"
+    ],
+    [
+     "dar en el clavo",
+     "to hit the nail on the head"
+    ],
+    [
+     "tirar la casa por la ventana",
+     "to spare no expense"
+    ],
+    [
+     "estar entre la espada y la pared",
+     "between a rock and a hard place"
+    ]
+   ]
+  ],
+  [
+   "Literature & poetry",
+   [
+    [
+     "la prosa",
+     "prose"
+    ],
+    [
+     "el verso",
+     "verse"
+    ],
+    [
+     "la estrofa",
+     "stanza"
+    ],
+    [
+     "la añoranza",
+     "longing"
+    ],
+    [
+     "la sequía",
+     "drought"
+    ],
+    [
+     "la madrugada",
+     "the wee hours, early morning"
+    ],
+    [
+     "el cuento",
+     "short story"
+    ],
+    [
+     "el caudal",
+     "flow, volume (Rulfo register)"
+    ],
+    [
+     "la crítica",
+     "criticism"
+    ],
+    [
+     "la alegoría",
+     "allegory"
+    ],
+    [
+     "la metáfora",
+     "metaphor"
+    ],
+    [
+     "la sátira",
+     "satire"
+    ],
+    [
+     "el ensayo",
+     "essay"
+    ],
+    [
+     "el verso libre",
+     "free verse"
+    ],
+    [
+     "la rima",
+     "rhyme"
+    ],
+    [
+     "la novela corta",
+     "novella"
+    ]
+   ]
+  ],
+  [
+   "History & debate",
+   [
+    [
+     "el régimen",
+     "regime"
+    ],
+    [
+     "el porfiriato",
+     "the Porfiriato"
+    ],
+    [
+     "el mestizaje",
+     "racial and cultural mixing"
+    ],
+    [
+     "la Revolución",
+     "the Revolution"
+    ],
+    [
+     "el reclamo",
+     "grievance, claim"
+    ],
+    [
+     "la huelga",
+     "strike"
+    ],
+    [
+     "el decreto",
+     "decree"
+    ],
+    [
+     "el movimiento",
+     "the movement"
+    ],
+    [
+     "la conquista",
+     "the Conquest"
+    ],
+    [
+     "la Independencia",
+     "Independence"
+    ],
+    [
+     "el virreinato",
+     "viceroyalty"
+    ],
+    [
+     "la Reforma",
+     "the Reform era"
+    ],
+    [
+     "el nacionalismo",
+     "nationalism"
+    ],
+    [
+     "el levantamiento",
+     "uprising"
+    ]
+   ]
+  ],
+  [
+   "Mexican art & cinema",
+   [
+    [
+     "el muralismo",
+     "muralism"
+    ],
+    [
+     "la épica",
+     "the epic"
+    ],
+    [
+     "el retrato",
+     "portrait"
+    ],
+    [
+     "la caricatura",
+     "caricature"
+    ],
+    [
+     "el melodrama",
+     "melodrama"
+    ],
+    [
+     "el vestuario",
+     "costume design"
+    ],
+    [
+     "la trama",
+     "plot"
+    ],
+    [
+     "el guion",
+     "script"
+    ],
+    [
+     "el cine de oro",
+     "Golden Age cinema"
+    ],
+    [
+     "la filmografía",
+     "filmography"
+    ],
+    [
+     "el fotograma",
+     "film frame"
+    ],
+    [
+     "la reseña",
+     "review"
+    ],
+    [
+     "el montaje",
+     "editing"
+    ],
+    [
+     "el encuadre",
+     "framing"
+    ],
+    [
+     "el manifiesto",
+     "manifesto"
+    ],
+    [
+     "la vanguardia",
+     "avant-garde"
+    ]
+   ]
+  ],
+  [
+   "Formal & academic Spanish",
+   [
+    [
+     "sin embargo",
+     "however"
+    ],
+    [
+     "no obstante",
+     "nevertheless"
+    ],
+    [
+     "por consiguiente",
+     "therefore"
+    ],
+    [
+     "cabe señalar",
+     "it bears noting"
+    ],
+    [
+     "el concepto",
+     "concept"
+    ],
+    [
+     "el enfoque",
+     "approach"
+    ],
+    [
+     "el marco",
+     "framework"
+    ],
+    [
+     "la premisa",
+     "premise"
+    ],
+    [
+     "en suma",
+     "in sum"
+    ],
+    [
+     "dado que",
+     "given that"
+    ],
+    [
+     "en virtud de",
+     "by virtue of"
+    ],
+    [
+     "cabe destacar",
+     "it is worth highlighting"
+    ],
+    [
+     "a saber",
+     "namely"
+    ],
+    [
+     "es decir",
+     "that is"
+    ],
+    [
+     "en consecuencia",
+     "consequently"
+    ],
+    [
+     "al respecto",
+     "on the matter"
+    ]
+   ]
+  ],
+  [
+   "Humour, irony & register",
+   [
+    [
+     "la burla",
+     "mockery"
+    ],
+    [
+     "el sarcasmo",
+     "sarcasm"
+    ],
+    [
+     "la ironía",
+     "irony"
+    ],
+    [
+     "la chanza",
+     "joke, prank"
+    ],
+    [
+     "la pulla",
+     "zinger"
+    ],
+    [
+     "la ocurrencia",
+     "quip"
+    ],
+    [
+     "el vivo",
+     "sharp operator"
+    ],
+    [
+     "el desparpajo",
+     "unflappable polish"
+    ],
+    [
+     "el chiste",
+     "joke"
+    ],
+    [
+     "la broma",
+     "prank"
+    ],
+    [
+     "el albur",
+     "double-entendre wordplay"
+    ],
+    [
+     "el chascarrillo",
+     "funny anecdote"
+    ],
+    [
+     "mordaz",
+     "cutting (wit)"
+    ],
+    [
+     "el doble sentido",
+     "double meaning"
+    ]
+   ]
+  ],
+  [
+   "Regional voices",
+   [
+    [
+     "chilango",
+     "Mexico City native"
+    ],
+    [
+     "norteño",
+     "northerner"
+    ],
+    [
+     "pocho",
+     "Mexican-American Spanish"
+    ],
+    [
+     "costeño",
+     "coastal person (from the coast)"
+    ],
+    [
+     "la jerga",
+     "slang"
+    ],
+    [
+     "el acento",
+     "accent"
+    ],
+    [
+     "la entonación",
+     "intonation"
+    ],
+    [
+     "el apodo",
+     "nickname (apodo culture)"
+    ],
+    [
+     "el tapatío",
+     "from Guadalajara"
+    ],
+    [
+     "el regiomontano",
+     "from Monterrey"
+    ],
+    [
+     "el yucateco",
+     "from Yucatán"
+    ],
+    [
+     "el fresa",
+     "preppy, posh (register)"
+    ],
+    [
+     "el naco",
+     "low-class (offensive register)"
+    ]
+   ]
+  ],
+  [
+   "Professional negotiation",
+   [
+    [
+     "la contraparte",
+     "counterpart"
+    ],
+    [
+     "cerrar el trato",
+     "to close the deal"
+    ],
+    [
+     "el margen",
+     "margin, room"
+    ],
+    [
+     "la concesión",
+     "concession"
+    ],
+    [
+     "la contrapropuesta",
+     "counteroffer"
+    ],
+    [
+     "el acuerdo",
+     "agreement"
+    ],
+    [
+     "la plática",
+     "the talk (Mexican)"
+    ],
+    [
+     "el seguimiento",
+     "follow-up"
+    ],
+    [
+     "la cláusula",
+     "clause"
+    ],
+    [
+     "el convenio",
+     "agreement"
+    ],
+    [
+     "la fianza",
+     "bond"
+    ],
+    [
+     "el plazo",
+     "deadline"
+    ],
+    [
+     "la prórroga",
+     "extension"
+    ],
+    [
+     "el litigio",
+     "litigation"
+    ]
+   ]
+  ],
+  [
+   "Science & technology",
+   [
+    [
+     "el hallazgo",
+     "finding"
+    ],
+    [
+     "la investigación",
+     "research"
+    ],
+    [
+     "el desarrollo",
+     "development"
+    ],
+    [
+     "el avance",
+     "advance"
+    ],
+    [
+     "el reto",
+     "challenge"
+    ],
+    [
+     "el ensayo clínico",
+     "clinical trial"
+    ],
+    [
+     "la energía renovable",
+     "renewable energy"
+    ],
+    [
+     "el algoritmo",
+     "algorithm"
+    ],
+    [
+     "la inteligencia artificial",
+     "artificial intelligence"
+    ]
+   ]
+  ],
+  [
+   "Law & government",
+   [
+    [
+     "la ley",
+     "law"
+    ],
+    [
+     "el juicio",
+     "trial"
+    ],
+    [
+     "la demanda",
+     "lawsuit"
+    ],
+    [
+     "el fallo",
+     "ruling"
+    ],
+    [
+     "la constitución",
+     "constitution"
+    ],
+    [
+     "el congreso",
+     "congress"
+    ],
+    [
+     "el senado",
+     "senate"
+    ],
+    [
+     "el amparo",
+     "injunction (Mexican legal protection)"
+    ],
+    [
+     "la custodia",
+     "custody"
+    ]
+   ]
+  ],
+  [
+   "Medicine in depth",
+   [
+    [
+     "el padecimiento",
+     "ailment"
+    ],
+    [
+     "el pronóstico",
+     "prognosis"
+    ],
+    [
+     "el trasplante",
+     "transplant"
+    ],
+    [
+     "la rehabilitación",
+     "rehab"
+    ],
+    [
+     "el consentimiento",
+     "consent"
+    ],
+    [
+     "la patología",
+     "pathology"
+    ]
+   ]
+  ],
+  [
+   "Kitchen & heritage",
+   [
+    [
+     "el nixtamal",
+     "nixtamalized corn"
+    ],
+    [
+     "la masa",
+     "dough"
+    ],
+    [
+     "el comal",
+     "comal griddle"
+    ],
+    [
+     "el metate",
+     "grinding stone"
+    ],
+    [
+     "el recado",
+     "Yucatecan spice paste"
+    ],
+    [
+     "el adobo",
+     "adobo marinade"
+    ],
+    [
+     "el pipián",
+     "pipián seed sauce"
+    ],
+    [
+     "la manteca",
+     "lard"
+    ]
+   ]
+  ]
+ ]
+
 };
+const BAND_TOTALS={};for(const k in CATS){BAND_TOTALS[k]=CATS[k].reduce((a,c)=>a+c[1].length,0);}
+const TOTAL_WORDS=Object.values(BAND_TOTALS).reduce((a,b)=>a+b,0);
 
 const LEVELS = {
   basico1:{band:'beginner', name:'CEPE Básico 1', mc:'≈ A1', listening:'En el taxi', songs:'Las Mañanitas · La Cucaracha', nbuilt:'words · listening'},
@@ -825,6 +3862,8 @@ function renderPicker(){
     applyPicker();
     if(wasSplash){ goTab('hoy'); } else { renderPicker(); }
   };
+  document.getElementById('gall').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[p[0]]=2;}));save();paintPickbar();renderPicker();};
+  document.getElementById('gnone').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[p[0]]=0;}));save();paintPickbar();renderPicker();};
   P.querySelectorAll('.bubble').forEach(bb=>bb.onclick=()=>{ bb.classList.toggle('on'); paintPickbar(); });
   P.querySelectorAll('[data-all]').forEach(ap=>ap.onclick=()=>{
     const parts=ap.dataset.all.split('|'); const lv=parts[0], ci=+parts[1];
@@ -873,12 +3912,12 @@ function paintProgress(){
   });
   document.querySelectorAll('[data-bandmeta]').forEach(m=>{
     const band=m.dataset.bandmeta;
-    m.textContent=`${bandKnown(band)}/64 words known · 8 categories`;
+    m.textContent=`${bandKnown(band)}/${BAND_TOTALS[band]} words known · ${CATS[band].length} categories`;
   });
   const tk=totalKnown(); document.getElementById('todaymeta').textContent=(tk===1?'1 word':tk+' words')+' known';
-  document.getElementById('todayfill').style.width=Math.round(totalKnown()/192*100)+'%';
+  document.getElementById('todayfill').style.width=Math.round(totalKnown()/TOTAL_WORDS*100)+'%';
   const tp=document.getElementById('todaypick');
-  if(tp){ const p=dailyPick(); tp.textContent=p?('Today’s pick: '+CATS[p[0]][p[1]][0]+' · '+LEVELS[p[0]].name):'All 192 known — pick anything in Aprender'; }
+  if(tp){ const p=dailyPick(); tp.textContent=p?('Today’s pick: '+CATS[p[0]][p[1]][0]+' · '+LEVELS[p[0]].name):'All '+TOTAL_WORDS+' known — pick anything in Aprender'; }
 }
 
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.tab)));
