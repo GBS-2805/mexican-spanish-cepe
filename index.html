@@ -48,7 +48,7 @@
     display:flex; align-items:center; justify-content:center;
     border:2px solid var(--line);
   }
-  main{padding-bottom:120px;}
+  main{padding-bottom:200px;}
   .view{display:none;}
   .view.active{display:block; animation:rise .28s var(--ease) both;}
   @keyframes rise{from{opacity:0; transform:translateY(24px);} to{opacity:1; transform:translateY(0);}}
@@ -181,7 +181,7 @@
   .bubble{border:1px solid var(--line); background:var(--card2); color:var(--muted); border-radius:999px; padding:7px 13px; font-weight:700; font-size:13.5px; cursor:pointer; user-select:none; transition:transform .15s var(--ease), background .2s, color .2s, border-color .2s;}
   .bubble:active{transform:scale(.94);}
   .bubble.on{background:var(--accent); border-color:var(--accent); color:#1A0D05;}
-  .pickbar{position:sticky; bottom:88px; z-index:6; padding:10px 0 2px; background:var(--bar);}
+  .pickbar{position:fixed; left:0; right:0; bottom:calc(81px + env(safe-area-inset-bottom)); max-width:480px; margin:0 auto; z-index:6; padding:10px 16px 2px; background:var(--bar);}
   .ctx{text-align:center; color:var(--dim); font-size:13px; font-weight:600; margin:2px 0 10px;}
 </style>
 </head>
@@ -3489,6 +3489,35 @@ const GRAM = {
     ['Para diciembre ya ___ terminado el proyecto.','habría','habré','Hindsight hypothesis: habría. Habré is a plain future.'],
     ['Si nos lo hubieras dicho, te ___ ayudado.','habríamos','hubiéramos','The consequence clause takes habríamos.'],
     ['___ sido imposible sin tu ayuda.','Habría','Habrá','Looking back on what almost wasn\'t: Habría.']
+  'b1-1':{lv:'basico1', t:'Ser or estar', x:'Es says what something is. Est\u00e1 says how or where it is. One word flips the meaning.', d:[
+    ['La sopa ___ caliente.','est\u00e1','es','How it is right now takes est\u00e1. Es would make the heat permanent.'],
+    ['Mi abuela ___ de Oaxaca.','es','est\u00e1','Origin takes ser: es de Oaxaca.'],
+    ['El mercado ___ en la esquina.','est\u00e1','es','Location of a place takes est\u00e1.']
+  ]},
+  'b1-2':{lv:'basico1', t:'El, la, los, las', x:'Every noun has a gender and the article follows it, even when the word looks masculine.', d:[
+    ['___ agua est\u00e1 fr\u00eda.','El','La','Agua is feminine, but a stressed a- takes el: el agua fr\u00eda.'],
+    ['___ tortillas est\u00e1n listas.','Las','Los','La tortilla is feminine, so the plural is las.'],
+    ['Me gusta ___ quesadilla.','la','el','Quesadilla ends in -illa: feminine, la.']
+  ]},
+  'b1-3':{lv:'basico1', t:'Hay or est\u00e1', x:'Hay says something exists. Est\u00e1 says where it is. Existence first, location second.', d:[
+    ['___ dos tamales en la mesa.','Hay','Est\u00e1n','Counting things that exist takes hay.'],
+    ['El tamal ___ en la mesa.','est\u00e1','hay','A known thing and its place: est\u00e1.'],
+    ['\u00bf___ una farmacia por aqu\u00ed?','Hay','Est\u00e1','Asking whether one exists takes hay.']
+  ]},
+  'b1-4':{lv:'basico1', t:'Questions carry accents', x:'Question words wear an accent. The accent is what makes the sentence a question.', d:[
+    ['\u00bf___ hora es?','Qu\u00e9','Que','The question word is qu\u00e9, with the accent.'],
+    ['\u00bf___ est\u00e1 el metro?','D\u00f3nde','Donde','A question takes d\u00f3nde. Donde without the accent belongs inside a statement.'],
+    ['\u00bf___ cuesta el kilo?','Cu\u00e1nto','Cuanto','How much is cu\u00e1nto, with the accent.']
+  ]},
+  'b34-1':{lv:'basico34', t:'What happened: the preterite', x:'One finished event takes the preterite. The imperfect paints habits and background.', d:[
+    ['Ayer ___ tacos en el centro.','com\u00ed','com\u00eda','One finished meal: com\u00ed. Com\u00eda suggests it used to happen.'],
+    ['Anoche ___ una pel\u00edcula.','vi','ve\u00eda','A complete viewing: vi.'],
+    ['Viv\u00ed dos a\u00f1os en Guadalajara y ___ al mercado los domingos.','iba','fui','A repeated habit takes iba. One single trip would be fui.']
+  ]},
+  'b34-2':{lv:'basico34', t:'Lo, la, los, las', x:'The object pronoun copies the thing it replaces. Le is for to and for, never for it.', d:[
+    ['\u00bfViste a Lupita? S\u00ed, ___ vi en el mercado.','la','le','Lupita as the object: la vi.'],
+    ['El pozole, \u00bfya ___ probaste?','lo','le','Pozole is masculine: lo probaste.'],
+    ['\u00bf___ escribiste? A mi primo, s\u00ed.','le','lo','Writing to someone takes le.']
   ]}
 };
 
@@ -3496,6 +3525,18 @@ const GRAM = {
 let S = {w:{}, g:[]};
 try{ S = JSON.parse(localStorage.getItem('cepe')||'null') || S; }catch(e){}
 function save(){ localStorage.setItem('cepe', JSON.stringify(S)); }
+function touchStreak(){
+  const d=new Date();
+  const key=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+  if(S.lastDay===key) return;
+  let streak=1;
+  if(S.lastDay){
+    const p=S.lastDay.split('-').map(Number);
+    const a=new Date(p[0],p[1],p[2]).getTime(), b=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+    if(Math.round((b-a)/86400000)===1) streak=(S.streak||1)+1;
+  }
+  S.streak=streak; S.lastDay=key;
+}
 function isKnown(key){ return (S.w[key]||0) >= 2; }
 function bandKnown(band){
   let n=0;
@@ -3581,8 +3622,8 @@ function renderLevel(lv){
 let ses=null;
 function renderLesson(lv,ci,extra){
   const [cat,ws]=CATS[lv][ci];
-  const all=(extra&&extra.length)?extra.concat(ws):ws;
-  ses={lv,ci,cat,ws:all,i:0,known:0,missed:0,revealed:false};
+  const items=ws.map(w=>({t:w,lv:lv})).concat((extra||[]).map(e=>({t:e[0],lv:e[1]})));
+  ses={lv,ci,cat,ws:items,i:0,known:0,missed:0,revealed:false};
   drawWord(); goDyn();
 }
 function drawWord(){
@@ -3598,8 +3639,10 @@ function drawWord(){
     bindRows(root);
     return;
   }
-  const [word,gloss,note]=ses.ws[ses.i];
-  const ck=ses.lv+'|'+word;
+  const item=ses.ws[ses.i];
+  const [word,gloss,note]=item.t;
+  const wl=item.lv;
+  const ck=wl+'|'+word;
   let ctxHtml='';
   if(!isKnown(ck)){
     const pool=[];
@@ -3632,13 +3675,14 @@ function drawWord(){
   });
   document.getElementById('btnknow').onclick=(ev)=>{
     ev.stopPropagation();
-    const k=ses.lv+'|'+word; S.w[k]=Math.min(2,(S.w[k]||0)+1);
+    touchStreak();
+    const k=wl+'|'+word; S.w[k]=Math.min(2,(S.w[k]||0)+1);
     if(S.w[k]>=2) ses.known++; else ses.missed++;
     ses.i++; ses.revealed=false; save(); paintProgress(); drawWord();
   };
   document.getElementById('btnagain').onclick=(ev)=>{
     ev.stopPropagation();
-    S.w[ses.lv+'|'+word]=0; ses.missed++; ses.ws=ses.ws.concat([ses.ws[ses.i]]); ses.i++; ses.revealed=false; save(); drawWord();
+    touchStreak(); S.w[wl+'|'+word]=0; ses.missed++; ses.ws=ses.ws.concat([ses.ws[ses.i]]); ses.i++; ses.revealed=false; save(); drawWord();
   };
   bindRows(root);
 }
@@ -3653,7 +3697,7 @@ function renderGrammar(id){
 function drawDrill(){
   const root=document.getElementById('view-dyn');
   if(gs.i>=gs.g.d.length){
-    if(!S.g.includes(gs.id)){ S.g.push(gs.id); save(); }
+    if(!S.g.includes(gs.id)){ S.g.push(gs.id); touchStreak(); save(); }
     root.innerHTML=`<button class="backbtn" data-back="level:${gs.g.lv}">← ${LEVELS[gs.g.lv].name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${gs.ok}/${gs.g.d.length}</div>
     <p class="desc" style="margin-top:10px;">Drills done — the unit is marked. One or two words make it proper.</p></div>
@@ -3831,7 +3875,7 @@ function startDaily(){
   const [lv,ci]=p;
   const pool=[];
   for(const b of ['beginner','intermediate','experto']) for(const l2 of BANDS[b].levels) CATS[l2].forEach(([c2,ws2])=>{
-    if(!(l2===lv && c2===CATS[lv][ci][0])) ws2.forEach(w=>{ if(isKnown(l2+'|'+w[0])) pool.push(w); });
+    if(!(l2===lv && c2===CATS[lv][ci][0])) ws2.forEach(w=>{ if(isKnown(l2+'|'+w[0])) pool.push([w,l2]); });
   });
   renderLesson(lv,ci,shuffle(pool.slice()).slice(0,2));
 }
@@ -3922,6 +3966,7 @@ function paintProgress(){
     m.textContent=`${bandKnown(band)}/${BAND_TOTALS[band]} words known · ${BAND_CATS[band]} categories`;
   });
   const tk=totalKnown(); document.getElementById('todaymeta').textContent=(tk===1?'1 word':tk+' words')+' known';
+  const sc=document.getElementById('streakchip'); if(sc) sc.textContent='day '+(S.streak||1);
   document.getElementById('todayfill').style.width=Math.round(totalKnown()/TOTAL_WORDS*100)+'%';
   const tp=document.getElementById('todaypick');
   if(tp){ const p=dailyPick(); tp.textContent=p?('Today’s pick: '+CATS[p[0]][p[1]][0]+' · '+LEVELS[p[0]].name):'All '+TOTAL_WORDS+' known — pick anything in Aprender'; }
@@ -3936,7 +3981,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=16;
+<script>const APP_VER=17;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
