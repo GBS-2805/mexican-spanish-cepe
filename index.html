@@ -3407,8 +3407,7 @@ const CATS = {
  ]
 
 };
-const BAND_TOTALS={};for(const k in CATS){BAND_TOTALS[k]=CATS[k].reduce((a,c)=>a+c[1].length,0);}
-const TOTAL_WORDS=Object.values(BAND_TOTALS).reduce((a,b)=>a+b,0);
+
 
 const LEVELS = {
   basico1:{band:'beginner', name:'CEPE Básico 1', mc:'≈ A1', listening:'En el taxi', songs:'Las Mañanitas · La Cucaracha', nbuilt:'words · listening'},
@@ -3425,6 +3424,9 @@ const BANDS = {
   intermediate:{title:'INTERMEDIATE', sub:'CEPE Intermedio 1–3 · B1 – B2', desc:'Real conversations — travel, work, stories, slang.', levels:['inter1','inter2','inter3']},
   experto:{title:'EXPERT', sub:'CEPE Superior · C1 – C2', desc:'Near-native — proverbs, literature, debate, nuance.', levels:['superior']}
 };
+const BAND_TOTALS={};for(const b in BANDS){BAND_TOTALS[b]=BANDS[b].levels.reduce((a,lv)=>a+CATS[lv].reduce((x,c)=>x+c[1].length,0),0);}
+const BAND_CATS={};for(const b in BANDS){BAND_CATS[b]=BANDS[b].levels.reduce((a,lv)=>a+CATS[lv].length,0);}
+const TOTAL_WORDS=Object.values(BAND_TOTALS).reduce((a,b)=>a+b,0);
 
 /* grammar units: [id, title, lesson, drills[sentence, proper, improper, why]] */
 const GRAM = {
@@ -3912,7 +3914,7 @@ function paintProgress(){
   });
   document.querySelectorAll('[data-bandmeta]').forEach(m=>{
     const band=m.dataset.bandmeta;
-    m.textContent=`${bandKnown(band)}/${BAND_TOTALS[band]} words known · ${CATS[band].length} categories`;
+    m.textContent=`${bandKnown(band)}/${BAND_TOTALS[band]} words known · ${BAND_CATS[band]} categories`;
   });
   const tk=totalKnown(); document.getElementById('todaymeta').textContent=(tk===1?'1 word':tk+' words')+' known';
   document.getElementById('todayfill').style.width=Math.round(totalKnown()/TOTAL_WORDS*100)+'%';
