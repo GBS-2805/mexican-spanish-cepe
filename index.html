@@ -709,6 +709,7 @@ function renderPairs(){
   const tiles=shuffle(picks.flatMap((w,i)=>[{w,k:i,side:'w',open:false,done:false},{w,k:i,side:'m',open:false,done:false}]));
   G.pairs={tiles,open:[],found:0,moves:0,lock:false};
   drawPairs();
+  goDyn();
 }
 function drawPairs(){
   const P=G.pairs, root=document.getElementById('view-dyn');
