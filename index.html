@@ -3864,8 +3864,8 @@ function renderPicker(){
     applyPicker();
     if(wasSplash){ goTab('hoy'); } else { renderPicker(); }
   };
-  document.getElementById('gall').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[p[0]]=2;}));save();paintPickbar();renderPicker();};
-  document.getElementById('gnone').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[p[0]]=0;}));save();paintPickbar();renderPicker();};
+  document.getElementById('gall').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[lv+'|'+p[0]]=2;}));save();paintPickbar();renderPicker();};
+  document.getElementById('gnone').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[lv+'|'+p[0]]=0;}));save();paintPickbar();renderPicker();};
   P.querySelectorAll('.bubble').forEach(bb=>bb.onclick=()=>{ bb.classList.toggle('on'); paintPickbar(); });
   P.querySelectorAll('[data-all]').forEach(ap=>ap.onclick=()=>{
     const parts=ap.dataset.all.split('|'); const lv=parts[0], ci=+parts[1];
