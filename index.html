@@ -582,7 +582,7 @@ function drawWord(){
   };
   document.getElementById('btnagain').onclick=(ev)=>{
     ev.stopPropagation();
-    S.w[ses.lv+'|'+word]=0; ses.missed++; ses.i++; ses.revealed=false; save(); drawWord();
+    S.w[ses.lv+'|'+word]=0; ses.missed++; ses.ws=ses.ws.concat([ses.ws[ses.i]]); ses.i++; ses.revealed=false; save(); drawWord();
   };
   bindRows(root);
 }
