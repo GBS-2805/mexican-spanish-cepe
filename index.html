@@ -84,6 +84,16 @@
   .sectionlabel{font-size:22px; font-weight:800; margin:18px 0 4px;}
   .sectionnote{color:var(--muted); font-size:14.5px; margin:0 0 14px; line-height:1.4;}
   .linkrow{color:var(--accent); font-weight:800; font-size:16px; margin-top:8px;}
+  .lotgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0 4px;}
+  .lotcell{background:#242019; border:1px solid #3A352C; border-radius:12px; min-height:66px; display:flex; align-items:center; justify-content:center; text-align:center; padding:6px; font-size:13.5px; line-height:1.25; cursor:pointer;}
+  .lotcell.on{background:var(--accent); color:#1A0D05; font-weight:800; border-color:var(--accent);}
+  .lotcell.no{animation:lotshake .4s;}
+  @keyframes lotshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .pgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0 4px;}
+  .ptile{background:#242019; border:1px solid #3A352C; border-radius:12px; min-height:66px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6px; font-size:13px; line-height:1.25; cursor:pointer;}
+  .ptile.open{background:#3A352C;}
+  .ptile.done{background:var(--accent); color:#1A0D05; font-weight:800; border-color:var(--accent); cursor:default;}
+  .psub{font-size:10px; opacity:.65; margin-top:3px; letter-spacing:.06em; text-transform:uppercase;}
   .empty{color:var(--muted); text-align:center; padding:40px 10px; line-height:1.5;}
   .song{font-family:'Fraunces', Georgia, serif; font-size:24px;}
   .chip{
@@ -234,20 +244,18 @@
   <section class="view" id="view-jugar">
     <div class="sectionlabel">Songs · Canciones</div>
     <p class="sectionnote">Folk tunes in your own voice when you record them.</p>
-    <div class="card"><h2 class="song">Las Mañanitas <span class="arrow">→</span></h2><span class="chip">A1 · Beginner</span><p class="desc" style="margin-top:10px;">The birthday song every Mexican knows by heart.</p><p class="meta">Not started</p></div>
-    <div class="card"><h2 class="song">La Cucaracha <span class="arrow">→</span></h2><span class="chip">A1 · Beginner</span><p class="desc" style="margin-top:10px;">The famous folk tune — one cockroach, one missing leg.</p><p class="meta">Not started</p></div>
-    <div class="card"><h2 class="song">Cielito Lindo <span class="arrow">→</span></h2><span class="chip">A2 · Beginner</span><p class="desc" style="margin-top:10px;">Ay, ay, ay, ay — canta y no llores.</p><p class="meta">Not started</p></div>
+    <div class="card" data-song="Las Mañanitas"><h2 class="song">Las Mañanitas <span class="arrow">→</span></h2><span class="chip">A1 · Beginner</span><p class="desc" style="margin-top:10px;">The birthday song every Mexican knows by heart.</p><p class="meta">Not started</p></div>
+    <div class="card" data-song="La Cucaracha"><h2 class="song">La Cucaracha <span class="arrow">→</span></h2><span class="chip">A1 · Beginner</span><p class="desc" style="margin-top:10px;">The famous folk tune — one cockroach, one missing leg.</p><p class="meta">Not started</p></div>
+    <div class="card" data-song="Cielito Lindo"><h2 class="song">Cielito Lindo <span class="arrow">→</span></h2><span class="chip">A2 · Beginner</span><p class="desc" style="margin-top:10px;">Ay, ay, ay, ay — canta y no llores.</p><p class="meta">Not started</p></div>
     <div class="sectionlabel">Games · Juegos</div>
     <p class="sectionnote">Light practice — games only: no CEPE progress affected.</p>
     <div class="card">
       <h2>Lotería</h2>
       <p class="desc">Mark your tabla — four in a line wins.</p>
-      <div class="smallrow" style="color:var(--muted); font-weight:700; font-size:14.5px; margin:6px 0;">Principiante: not played yet</div>
-      <div class="smallrow" style="color:var(--muted); font-weight:700; font-size:14.5px; margin:6px 0;">Intermedio: not played yet</div>
-      <div class="smallrow" style="color:var(--muted); font-weight:700; font-size:14.5px; margin:6px 0;">Experto: not played yet</div>
-      <button class="cta" style="margin-top:14px;">Play Lotería — choose level</button>
+      <div id="lotstats"><div class="smallrow" style="color:var(--muted); font-weight:700; font-size:14.5px; margin:6px 0;">Principiante: not played yet</div><div class="smallrow" style="color:var(--muted); font-weight:700; font-size:14.5px; margin:6px 0;">Intermedio: not played yet</div><div class="smallrow" style="color:var(--muted); font-weight:700; font-size:14.5px; margin:6px 0;">Experto: not played yet</div></div>
+      <button class="cta" id="loteriabtn" style="margin-top:14px;">Play Lotería — choose level</button>
     </div>
-    <div class="card"><h2>Match Pairs</h2><p class="desc">Word and meaning, face down. Find the pairs.</p><p class="meta">Not played yet</p></div>
+    <div class="card" id="pairscard"><h2>Match Pairs <span class="arrow">→</span></h2><p class="desc">Word and meaning, face down. Find the pairs.</p><p class="meta" id="pairsbest">Not played yet</p></div>
   </section>
 
   <!-- MIS PALABRAS -->
@@ -465,7 +473,7 @@ function goTab(id){
   dynOpen=false;
   show(id);
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
-  if(id==='hoy'||id==='aprender'||id==='palabras') paintProgress();
+  if(id==='hoy'||id==='aprender'||id==='palabras') paintProgress(); if(id==='jugar') paintGames();
 }
 function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab==='aprender')); }
 
@@ -624,6 +632,132 @@ function drawDrill(){
   bindRows(root);
 }
 
+/* ================= GAMES ================= */
+const G={};
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function bandWords(band){ const out=[]; BANDS[band].levels.forEach(lv=>CATS[lv].forEach(([c,ws])=>ws.forEach(w=>out.push(w)))); return out; }
+function lotWins(b){ try{ return JSON.parse(localStorage.getItem('cepe_lot_'+b)||'[]').length; }catch(e){ return 0; } }
+function paintGames(){
+  const ls=document.getElementById('lotstats');
+  if(ls) ['beginner','intermediate','experto'].forEach((b,i)=>{ const n=lotWins(b); ls.children[i].textContent=`${['Principiante','Intermedio','Experto'][i]}: ${n?n+(n===1?' win':' wins'):'not played yet'}`; });
+  const pb=document.getElementById('pairsbest');
+  if(pb){ const best=localStorage.getItem('cepe_pairs_best'); pb.textContent=best?`Best: ${best} taps`:'Not played yet'; }
+}
+function renderLoteriaPicker(){
+  const root=document.getElementById('view-dyn');
+  root.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+  <div class="card" style="cursor:default;"><h2>Elige tu tabla</h2>
+  <p class="desc">The call shows a meaning — find the word on your tabla. Four in a line wins.</p></div>
+  ${[['beginner','Principiante','A1 – A2'],['intermediate','Intermedio','B1 – B2'],['experto','Experto','C1 – C2']].map(([b,n,sub])=>`
+  <div class="card" data-lotband="${b}"><h2>${n} <span class="arrow">→</span></h2><p class="sub">${sub}</p>
+  <p class="meta">${lotWins(b)} ${lotWins(b)===1?'win':'wins'} so far</p></div>`).join('')}`;
+  bindRows(root);
+  root.querySelectorAll('[data-lotband]').forEach(c=>c.onclick=()=>renderLoteria(c.dataset.lotband));
+  goDyn();
+}
+function renderLoteria(band){
+  const cells=shuffle(bandWords(band).slice()).slice(0,16).map((w,i)=>({w,marked:false,i}));
+  G.lot={band,cells,bag:shuffle([...Array(16).keys()]),marks:0,misses:0,done:false};
+  drawLot();
+}
+function drawLot(){
+  const L=G.lot, root=document.getElementById('view-dyn');
+  let guard=0;
+  do{ if(L.bag.length===0) L.bag=shuffle([...Array(16).keys()]); L.ci=L.bag.pop(); guard++; }while(L.cells[L.ci].marked && guard<64);
+  const cw=L.cells[L.ci].w;
+  root.innerHTML=`<button class="backbtn" data-back="lotpick">← Elige tu tabla</button>
+  <div class="card" style="cursor:default;"><div class="sectionlabel" style="margin:0;">La carta</div>
+  <div class="big" style="margin:6px 0 2px;">${esc(cw[1])}</div>
+  <p class="desc">Tap the word on your tabla.</p>
+  <div class="lotgrid">${L.cells.map((c,i)=>`<div class="lotcell${c.marked?' on':''}" data-lc="${i}">${esc(c.w[0])}</div>`).join('')}</div>
+  <p class="meta" id="lotmeta">${L.marks} marks · ${L.misses} misses</p></div>`;
+  bindRows(root);
+  root.querySelectorAll('[data-lc]').forEach(cell=>cell.onclick=()=>{
+    if(L.done) return;
+    const i=+cell.dataset.lc;
+    if(i!==L.ci){ L.misses++; cell.classList.add('no'); setTimeout(()=>cell.classList.remove('no'),450); const m=document.getElementById('lotmeta'); if(m) m.textContent=`${L.marks} marks · ${L.misses} misses`; return; }
+    if(L.cells[i].marked) return;
+    L.cells[i].marked=true; L.marks++;
+    if(lotLine(L.cells)){
+      L.done=true;
+      try{ const wins=JSON.parse(localStorage.getItem('cepe_lot_'+L.band)||'[]'); wins.push({marks:L.marks,misses:L.misses}); localStorage.setItem('cepe_lot_'+L.band,JSON.stringify(wins)); }catch(e){}
+      setTimeout(()=>{
+        const r=document.getElementById('view-dyn');
+        r.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+        <div class="card" style="cursor:default;"><div class="summary"><div class="big">¡Lotería!</div>
+        <p class="desc" style="margin-top:10px;">${L.marks} marks · ${L.misses} misses. Four in a line.</p></div>
+        <button class="cta" id="lotagain">Otra tabla</button>
+        <button class="cta" id="lotdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+        bindRows(r);
+        document.getElementById('lotagain').onclick=()=>renderLoteriaPicker();
+        document.getElementById('lotdone').onclick=()=>goTab('jugar');
+      },700);
+    } else drawLot();
+  });
+}
+function lotLine(cells){
+  const lines=[];
+  for(let r=0;r<4;r++) lines.push([0,1,2,3].map(c=>r*4+c));
+  for(let c=0;c<4;c++) lines.push([0,1,2,3].map(r=>r*4+c));
+  lines.push([0,5,10,15],[3,6,9,12]);
+  return lines.some(l=>l.every(i=>cells[i].marked));
+}
+function renderPairs(){
+  const pool=[];
+  ['basico1','basico2'].forEach(lv=>CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{ if(w[0].length<=16 && w[1].length<=30) pool.push(w); })));
+  const picks=shuffle(pool.slice()).slice(0,6);
+  const tiles=shuffle(picks.flatMap((w,i)=>[{w,k:i,side:'w',open:false,done:false},{w,k:i,side:'m',open:false,done:false}]));
+  G.pairs={tiles,open:[],found:0,moves:0,lock:false};
+  drawPairs();
+}
+function drawPairs(){
+  const P=G.pairs, root=document.getElementById('view-dyn');
+  root.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+  <div class="card" style="cursor:default;"><h2>Match Pairs</h2>
+  <p class="desc">Word and meaning, face down.</p>
+  <div class="pgrid">${P.tiles.map((t,i)=>`<div class="ptile${t.open?' open':''}${t.done?' done':''}" data-pt="${i}">${(t.open||t.done)?esc(t.side==='w'?t.w[0]:t.w[1]):'?'}${(t.open&&!t.done)?`<span class="psub">${t.side==='w'?'palabra':'significado'}</span>`:''}</div>`).join('')}</div>
+  <p class="meta" id="pmeta">${P.found}/6 pairs · ${P.moves} taps</p></div>`;
+  bindRows(root);
+  root.querySelectorAll('[data-pt]').forEach(tile=>tile.onclick=()=>{
+    if(P.lock) return;
+    const i=+tile.dataset.pt, t=P.tiles[i];
+    if(t.done||t.open) return;
+    t.open=true; P.moves++;
+    if(P.open.length===1){ P.open.push(i); }
+    else{
+      const j=P.open.pop(); const a=P.tiles[j];
+      if(a.k===t.k){ a.done=t.done=true; P.found++; }
+      else{ P.lock=true; const aOpen=a, tOpen=t; setTimeout(()=>{ aOpen.open=false; tOpen.open=false; P.lock=false; drawPairs(); },800); }
+    }
+    drawPairs();
+    if(P.found===6){
+      setTimeout(()=>{
+        let best=0; try{ best=+(localStorage.getItem('cepe_pairs_best')||0); }catch(e){}
+        if(!best||P.moves<best){ best=P.moves; try{ localStorage.setItem('cepe_pairs_best',String(P.moves)); }catch(e){} }
+        const r=document.getElementById('view-dyn');
+        r.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+        <div class="card" style="cursor:default;"><div class="summary"><div class="big">Todas las parejas</div>
+        <p class="desc" style="margin-top:10px;">${P.moves} taps. Best: ${best}.</p></div>
+        <button class="cta" id="pairagain">Otra ronda</button>
+        <button class="cta" id="pairdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+        bindRows(r);
+        document.getElementById('pairagain').onclick=renderPairs;
+        document.getElementById('pairdone').onclick=()=>goTab('jugar');
+      },400);
+    }
+  });
+}
+function renderSong(name){
+  const root=document.getElementById('view-dyn');
+  root.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+  <div class="card" style="cursor:default;"><h2>${esc(name)}</h2>
+  <p class="desc">The words are ready. What's missing is a voice: the studio that records your own takes arrives with the next stage. The song waits for yours.</p>
+  <button class="cta" id="songback" style="margin-top:14px; background:#2B2823; color:var(--text);">Back to Jugar</button></div>`;
+  bindRows(root);
+  document.getElementById('songback').onclick=()=>goTab('jugar');
+  goDyn();
+}
+
 /* ================= BINDINGS ================= */
 function bindRows(root){
   root.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{
@@ -631,6 +765,8 @@ function bindRows(root){
     if(t==='aprender') goTab('aprender');
     else if(t.startsWith('band:')) renderBand(t.slice(5));
     else if(t.startsWith('level:')) renderLevel(t.slice(6));
+    else if(t==='jugar') goTab('jugar');
+    else if(t==='lotpick') renderLoteriaPicker();
   });
   root.querySelectorAll('[data-level]').forEach(r=>r.onclick=()=>renderLevel(r.dataset.level));
   root.querySelectorAll('[data-cat]').forEach(r=>r.onclick=()=>renderLesson(currentLv, +r.dataset.cat));
@@ -669,6 +805,9 @@ function paintProgress(){
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.tab)));
 document.querySelectorAll('#view-aprender [data-band]').forEach(r=>r.addEventListener('click',()=>renderBand(r.dataset.band)));
 document.getElementById('startcta').onclick=()=>{ goTab('aprender'); };
+document.getElementById('loteriabtn').onclick=renderLoteriaPicker;
+document.getElementById('pairscard').onclick=renderPairs;
+document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ paintProgress(); show('hoy'); }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js");}catch(e){}});}</script>
