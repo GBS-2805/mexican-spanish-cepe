@@ -539,6 +539,7 @@ function drawWord(){
     <button class="cta" id="donebtn" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
     document.getElementById('againbtn').onclick=()=>renderLesson(ses.lv,ses.ci);
     document.getElementById('donebtn').onclick=()=>{ save(); paintProgress(); renderLevel(ses.lv); };
+    bindRows(root);
     return;
   }
   const [word,gloss,note]=ses.ws[ses.i];
@@ -575,6 +576,7 @@ function drawWord(){
     ev.stopPropagation();
     S.w[ses.lv+'|'+word]=0; ses.missed++; ses.i++; ses.revealed=false; save(); drawWord();
   };
+  bindRows(root);
 }
 
 /* ---- grammar drill ---- */
@@ -593,6 +595,7 @@ function drawDrill(){
     <p class="desc" style="margin-top:10px;">Drills done — the unit is marked. One or two words make it proper.</p></div>
     <button class="cta" id="gdone">Listo</button></div>`;
     document.getElementById('gdone').onclick=()=>{ paintProgress(); renderLevel(gs.g.lv); };
+    bindRows(root);
     return;
   }
   const [sent,a,b,why]=gs.g.d[gs.i];
@@ -618,6 +621,7 @@ function drawDrill(){
       setTimeout(()=>{ gs.locked=false; gs.i++; drawDrill(); }, ok?1400:2600);
     };
   });
+  bindRows(root);
 }
 
 /* ================= BINDINGS ================= */
