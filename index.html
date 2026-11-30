@@ -171,6 +171,15 @@
   @keyframes tabpop{0%{transform:translateY(6px) scale(.96);} 60%{transform:translateY(-1px) scale(1.02);} 100%{transform:translateY(0) scale(1);}}
   .summary{text-align:center; padding:30px 0 6px;}
   .summary .big{font-family:'Fraunces', Georgia, serif; font-size:34px; font-weight:700;}
+  .lvhead{color:var(--text); font-weight:800; font-size:15px; margin:16px 0 2px;}
+  .cathead{display:flex; align-items:center; gap:8px; color:var(--muted); font-weight:800; font-size:13px; margin:12px 0 6px;}
+  .allpill{margin-left:auto; color:var(--dim); font-size:11.5px; font-weight:800; border:1px solid var(--line); border-radius:999px; padding:2px 10px; cursor:pointer;}
+  .bubbles{display:flex; flex-wrap:wrap; gap:8px;}
+  .bubble{border:1px solid var(--line); background:var(--card2); color:var(--muted); border-radius:999px; padding:7px 13px; font-weight:700; font-size:13.5px; cursor:pointer; user-select:none; transition:transform .15s var(--ease), background .2s, color .2s, border-color .2s;}
+  .bubble:active{transform:scale(.94);}
+  .bubble.on{background:var(--accent); border-color:var(--accent); color:#1A0D05;}
+  .pickbar{position:sticky; bottom:88px; z-index:6; padding:10px 0 2px; background:var(--bar);}
+  .ctx{text-align:center; color:var(--dim); font-size:13px; font-weight:600; margin:2px 0 10px;}
 </style>
 </head>
 <body>
@@ -195,8 +204,10 @@
       <p class="desc">One lesson a day, one step at a time. Right twice = Known.</p>
       <div class="progress"><div class="fill" data-fill="0" id="todayfill"></div></div>
       <p class="meta" id="todaymeta">0 words known</p>
+      <p class="meta" id="todaypick" style="margin-top:8px;"></p>
     </div>
     <button class="cta" id="startcta">Empezar la lección</button>
+    <div class="linkrow" id="chooseany">elegir otra categoría →</div>
   </section>
 
   <!-- APRENDER -->
@@ -260,13 +271,9 @@
 
   <!-- MIS PALABRAS -->
   <section class="view" id="view-palabras">
-    <div class="card" style="cursor:default;">
-      <h2 style="font-size:24px;">Mis palabras</h2>
-      <p class="desc">Every word you've made Known, and the grammar units you've finished.</p>
-      <p class="meta" id="wordscount">0 known</p>
-    </div>
-    <div id="wordlist"></div>
-    <div class="empty" id="wordsempty">Nothing here yet.<br>Your first lesson plants the first words.</div>
+    <p class="sectionnote" id="picknote" style="margin:2px 0 12px;">Tap the words you already know. Your lessons build from these.</p>
+    <div id="picker"></div>
+    <div class="pickbar"><button class="cta" id="pickapply">Empezar</button></div>
   </section>
 
   <!-- DYNAMIC: band / level / lesson / grammar -->
@@ -472,6 +479,7 @@ function show(id){
 function goTab(id){
   dynOpen=false;
   show(id);
+  if(id==='palabras') renderPicker();
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
   if(id==='hoy'||id==='aprender'||id==='palabras') paintProgress(); if(id==='jugar') paintGames();
 }
@@ -532,9 +540,10 @@ function renderLevel(lv){
 
 /* ---- word lesson ---- */
 let ses=null;
-function renderLesson(lv,ci){
+function renderLesson(lv,ci,extra){
   const [cat,ws]=CATS[lv][ci];
-  ses={lv,ci,cat,ws,i:0,known:0,missed:0,revealed:false};
+  const all=(extra&&extra.length)?extra.concat(ws):ws;
+  ses={lv,ci,cat,ws:all,i:0,known:0,missed:0,revealed:false};
   drawWord(); goDyn();
 }
 function drawWord(){
@@ -551,11 +560,19 @@ function drawWord(){
     return;
   }
   const [word,gloss,note]=ses.ws[ses.i];
+  const ck=ses.lv+'|'+word;
+  let ctxHtml='';
+  if(!isKnown(ck)){
+    const pool=[];
+    for(const b of ['beginner','intermediate','experto']) for(const l2 of BANDS[b].levels) CATS[l2].forEach(([c2,ws2])=>ws2.forEach(w2=>{ if(isKnown(l2+'|'+w2[0]) && w2[0]!==word) pool.push(w2[0]); }));
+    if(pool.length) ctxHtml=`<p class="ctx">Ya sabes: ${shuffle(pool.slice()).slice(0,3).map(esc).join(' · ')}</p>`;
+  }
   root.innerHTML=`<button class="backbtn" data-back="level:${ses.lv}">← ${LEVELS[ses.lv].name}</button>
     <p class="sectionnote" style="text-align:center;">${ses.cat} · ${ses.i+1} of ${ses.ws.length}</p>
     <div class="card" style="cursor:default;">
       <div class="bigword">${esc(word)}</div>
       <div class="gloss" id="gloss" style="visibility:hidden;">${esc(gloss)}</div>
+      ${ctxHtml}
       ${note?`<div class="notecard" id="notecard" style="display:none;"><span class="tag">Mexican note</span>${esc(note)}</div>`:''}
       <div class="tapcue" id="tapcue">Toca para ver el significado</div>
       <div class="duo" id="duo" style="visibility:hidden;">
@@ -759,6 +776,71 @@ function renderSong(name){
   goDyn();
 }
 
+/* ================= WORD PICKER + DAILY ENGINE ================= */
+function dailyPick(){
+  const hasSel=b=>BANDS[b].levels.some(lv=>CATS[lv].some(([c,ws])=>ws.some(w=>isKnown(lv+'|'+w[0]))));
+  const order=['beginner','intermediate','experto'].slice().sort((a,b)=>(hasSel(b)?1:0)-(hasSel(a)?1:0));
+  for(const b of order) for(const lv of BANDS[b].levels){
+    const cs=CATS[lv];
+    for(let ci=0;ci<cs.length;ci++) if(cs[ci][1].some(w=>!isKnown(lv+'|'+w[0]))) return [lv,ci];
+  }
+  return null;
+}
+function startDaily(){
+  const p=dailyPick();
+  if(!p){ goTab('aprender'); return; }
+  const [lv,ci]=p;
+  const pool=[];
+  for(const b of ['beginner','intermediate','experto']) for(const l2 of BANDS[b].levels) CATS[l2].forEach(([c2,ws2])=>{
+    if(!(l2===lv && c2===CATS[lv][ci][0])) ws2.forEach(w=>{ if(isKnown(l2+'|'+w[0])) pool.push(w); });
+  });
+  renderLesson(lv,ci,shuffle(pool.slice()).slice(0,2));
+}
+function paintPickbar(){
+  const P=document.getElementById('picker'); if(!P) return;
+  const n=P.querySelectorAll('.bubble.on').length;
+  const btn=document.getElementById('pickapply');
+  btn.textContent=S.splashDone?('Guardar · '+n+' words'):('Empezar · '+n+' words');
+}
+function renderPicker(){
+  const P=document.getElementById('picker'); if(!P) return;
+  document.getElementById('picknote').textContent=S.splashDone
+    ? 'Update what you know. The app rebalances your lessons.'
+    : 'Tap the words you already know. Your lessons build from these.';
+  let h='';
+  for(const b of ['beginner','intermediate','experto']){
+    h+='<div class="sectionlabel">'+BANDS[b].title+'</div>';
+    for(const lv of BANDS[b].levels){
+      h+='<div class="lvhead">'+LEVELS[lv].name+' <span class="chip" style="font-size:11px;">'+LEVELS[lv].mc+'</span></div>';
+      CATS[lv].forEach(([c,ws],ci)=>{
+        h+='<div class="cathead">'+esc(c)+'<span class="allpill" data-all="'+lv+'|'+ci+'">todas</span></div><div class="bubbles">';
+        h+=ws.map(w=>{ const k=lv+'|'+w[0]; const on=isKnown(k); return '<span class="bubble'+(on?' on':'')+'" data-wk="'+k+'" data-was="'+(on?1:0)+'">'+esc(w[0])+'</span>'; }).join('');
+        h+='</div>';
+      });
+    }
+  }
+  P.innerHTML=h;
+  P.querySelectorAll('.bubble').forEach(bb=>bb.onclick=()=>{ bb.classList.toggle('on'); paintPickbar(); });
+  P.querySelectorAll('[data-all]').forEach(ap=>ap.onclick=()=>{
+    const parts=ap.dataset.all.split('|'); const lv=parts[0], ci=+parts[1];
+    const ws=CATS[lv][ci][1];
+    const allOn=ws.every(w=>isKnown(lv+'|'+w[0]));
+    ws.forEach(w=>{ const bb=P.querySelector('.bubble[data-wk="'+CSS.escape(lv+'|'+w[0])+'"]'); if(bb) bb.classList.toggle('on',!allOn); });
+    paintPickbar();
+  });
+  paintPickbar();
+}
+function applyPicker(){
+  const P=document.getElementById('picker');
+  const on={}; P.querySelectorAll('.bubble.on').forEach(bb=>on[bb.dataset.wk]=1);
+  for(const b of ['beginner','intermediate','experto']) for(const lv of BANDS[b].levels) CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{
+    const k=lv+'|'+w[0]; const bb=P.querySelector('.bubble[data-wk="'+CSS.escape(k)+'"]');
+    if(bb.classList.contains('on')) S.w[k]=2;
+    else if(bb.dataset.was==='1') S.w[k]=0;
+  }));
+  S.splashDone=true; save();
+}
+
 /* ================= BINDINGS ================= */
 function bindRows(root){
   root.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{
@@ -790,26 +872,18 @@ function paintProgress(){
   });
   document.getElementById('todaymeta').textContent=`${totalKnown()} words known`;
   document.getElementById('todayfill').style.width=Math.round(totalKnown()/192*100)+'%';
-  const wc=document.getElementById('wordscount');
-  wc.textContent=`${totalKnown()} known · ${S.g.length} grammar units done`;
-  const list=document.getElementById('wordlist'); list.innerHTML='';
-  const known=[];
-  for(const [band,bv] of Object.entries(BANDS)) bv.levels.forEach(lv=>CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{ if(isKnown(lv+'|'+w[0])) known.push([w,c]); })));
-  if(known.length){
-    document.getElementById('wordsempty').style.display='none';
-    known.slice(-60).reverse().forEach(([w,c])=>{
-      list.appendChild(el(`<div class="row" style="cursor:default;"><div><div class="rname">${esc(w[0])}</div><div class="rnote">${esc(c)}</div></div><div class="rmeta">${esc(w[1])}</div></div>`));
-    });
-  } else document.getElementById('wordsempty').style.display='';
+  const tp=document.getElementById('todaypick');
+  if(tp){ const p=dailyPick(); tp.textContent=p?('Today’s pick: '+CATS[p[0]][p[1]][0]+' · '+LEVELS[p[0]].name):'All 192 known — pick anything in Aprender'; }
 }
 
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.tab)));
 document.querySelectorAll('#view-aprender [data-band]').forEach(r=>r.addEventListener('click',()=>renderBand(r.dataset.band)));
-document.getElementById('startcta').onclick=()=>{ goTab('aprender'); };
+document.getElementById('startcta').onclick=startDaily;
+document.getElementById('chooseany').onclick=()=>goTab('aprender');
 document.getElementById('loteriabtn').onclick=renderLoteriaPicker;
 document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
-try{ paintProgress(); show('hoy'); }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
+try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js");}catch(e){}});}</script>
 </body>
