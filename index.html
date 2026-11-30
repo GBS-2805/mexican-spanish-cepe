@@ -556,8 +556,8 @@ function drawWord(){
     </div>`;
   document.getElementById('backbtnFix');
   const glossEl=document.getElementById('gloss');
-  root.querySelector('.card').addEventListener('click',()=>{
-    if(ses.revealed) return;
+  root.querySelector('.card').addEventListener('click',(ev)=>{
+    if(ses.revealed||ev.target.closest('button')) return;
     ses.revealed=true;
     glossEl.style.visibility='visible';
     glossEl.animate([{opacity:0, transform:'translateY(8px)'},{opacity:1, transform:'translateY(0)'}],{duration:220, easing:'cubic-bezier(.16,1,.3,1)', fill:'both'});
@@ -565,12 +565,14 @@ function drawWord(){
     document.getElementById('tapcue').style.display='none';
     document.getElementById('duo').style.visibility='visible';
   });
-  document.getElementById('btnknow').onclick=()=>{
+  document.getElementById('btnknow').onclick=(ev)=>{
+    ev.stopPropagation();
     const k=ses.lv+'|'+word; S.w[k]=Math.min(2,(S.w[k]||0)+1);
     if(S.w[k]>=2) ses.known++; else ses.missed++;
     ses.i++; ses.revealed=false; save(); paintProgress(); drawWord();
   };
-  document.getElementById('btnagain').onclick=()=>{
+  document.getElementById('btnagain').onclick=(ev)=>{
+    ev.stopPropagation();
     S.w[ses.lv+'|'+word]=0; ses.missed++; ses.i++; ses.revealed=false; save(); drawWord();
   };
 }
