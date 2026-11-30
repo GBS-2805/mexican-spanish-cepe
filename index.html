@@ -3840,6 +3840,11 @@ function paintPickbar(){
   const n=P.querySelectorAll('.bubble.on').length;
   const btn=document.getElementById('pickapply');
   btn.textContent=S.splashDone?('Guardar · '+(n===1?'1 word':n+' words')):('Empezar · '+(n===1?'1 word':n+' words'));
+  P.querySelectorAll('[data-all]').forEach(ap=>{
+    const parts=ap.dataset.all.split('|'); const lv=parts[0], ci=+parts[1];
+    const ws=CATS[lv][ci][1];
+    ap.textContent=ws.every(w=>isKnown(lv+'|'+w[0]))?'ninguna':'todas';
+  });
 }
 function renderPicker(){
   const P=document.getElementById('picker'); if(!P) return;
