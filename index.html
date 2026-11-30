@@ -875,7 +875,7 @@ function paintProgress(){
     const band=m.dataset.bandmeta;
     m.textContent=`${bandKnown(band)}/64 words known · 8 categories`;
   });
-  document.getElementById('todaymeta').textContent=`${totalKnown()} words known`;
+  const tk=totalKnown(); document.getElementById('todaymeta').textContent=(tk===1?'1 word':tk+' words')+' known';
   document.getElementById('todayfill').style.width=Math.round(totalKnown()/192*100)+'%';
   const tp=document.getElementById('todaypick');
   if(tp){ const p=dailyPick(); tp.textContent=p?('Today’s pick: '+CATS[p[0]][p[1]][0]+' · '+LEVELS[p[0]].name):'All 192 known — pick anything in Aprender'; }
