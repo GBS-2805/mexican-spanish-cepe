@@ -800,7 +800,7 @@ function paintPickbar(){
   const P=document.getElementById('picker'); if(!P) return;
   const n=P.querySelectorAll('.bubble.on').length;
   const btn=document.getElementById('pickapply');
-  btn.textContent=S.splashDone?('Guardar · '+n+' words'):('Empezar · '+n+' words');
+  btn.textContent=S.splashDone?('Guardar · '+(n===1?'1 word':n+' words')):('Empezar · '+(n===1?'1 word':n+' words'));
 }
 function renderPicker(){
   const P=document.getElementById('picker'); if(!P) return;
@@ -820,6 +820,11 @@ function renderPicker(){
     }
   }
   P.innerHTML=h;
+  document.getElementById('pickapply').onclick=()=>{
+    const wasSplash=!S.splashDone;
+    applyPicker();
+    if(wasSplash){ goTab('hoy'); } else { renderPicker(); }
+  };
   P.querySelectorAll('.bubble').forEach(bb=>bb.onclick=()=>{ bb.classList.toggle('on'); paintPickbar(); });
   P.querySelectorAll('[data-all]').forEach(ap=>ap.onclick=()=>{
     const parts=ap.dataset.all.split('|'); const lv=parts[0], ci=+parts[1];
