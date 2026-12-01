@@ -4152,6 +4152,7 @@ function applyPicker(){
 function bindRows(root){
   root.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{
     const t=b.dataset.back;
+    if(pushedAny){ history.back(); return; }
     if(t==='aprender') goTab('aprender');
     else if(t.startsWith('band:')) renderBand(t.slice(5));
     else if(t.startsWith('level:')) renderLevel(t.slice(6));
@@ -4167,6 +4168,41 @@ function bindRows(root){
 let currentLv=null;
 const _renderLevel=renderLevel;
 renderLevel=function(lv){ currentLv=lv; _renderLevel(lv); };
+
+/* ---- history: back button and swipe-back go one page back ---- */
+let pushedAny=false;
+const NAV_ORIG={band:renderBand,level:renderLevel,lesson:renderLesson,gram:renderGrammar,sent:renderSentences,lotpick:renderLoteriaPicker,lot:renderLoteria,pairs:renderPairs,song:renderSong,repaso:startRepaso,tab:goTab};
+function pushNav(token){ pushedAny=true; try{ history.pushState({t:token},''); }catch(e){} }
+renderBand=function(b){ pushNav('band:'+b); NAV_ORIG.band(b); };
+renderLevel=function(lv){ pushNav('level:'+lv); NAV_ORIG.level(lv); };
+renderLesson=function(lv,ci,extra){ pushNav('cat:'+lv+'|'+ci); NAV_ORIG.lesson(lv,ci,extra); };
+renderGrammar=function(id){ pushNav('gram:'+id); NAV_ORIG.gram(id); };
+renderSentences=function(lv){ pushNav('sent:'+lv); NAV_ORIG.sent(lv); };
+renderLoteriaPicker=function(){ pushNav('lotpick'); NAV_ORIG.lotp(); };
+renderLoteria=function(b){ pushNav('lot:'+b); NAV_ORIG.lot(b); };
+renderPairs=function(){ pushNav('pairs'); NAV_ORIG.pairs(); };
+renderSong=function(n){ pushNav('song:'+n); NAV_ORIG.song(n); };
+startRepaso=function(){ pushNav('repaso'); NAV_ORIG.repaso(); };
+goTab=function(id){ pushNav('tab:'+id); NAV_ORIG.tab(id); };
+function runToken(t){
+  if(t.startsWith('tab:')) NAV_ORIG.tab(t.slice(4));
+  else if(t.startsWith('band:')) NAV_ORIG.band(t.slice(5));
+  else if(t.startsWith('level:')) NAV_ORIG.level(t.slice(6));
+  else if(t.startsWith('cat:')){ const p=t.slice(4).split('|'); NAV_ORIG.lesson(p[0],+p[1]); }
+  else if(t.startsWith('gram:')) NAV_ORIG.gram(t.slice(5));
+  else if(t.startsWith('sent:')) NAV_ORIG.sent(t.slice(5));
+  else if(t==='lotpick') NAV_ORIG.lotp();
+  else if(t.startsWith('lot:')) NAV_ORIG.lot(t.slice(4));
+  else if(t==='pairs') NAV_ORIG.pairs();
+  else if(t.startsWith('song:')) NAV_ORIG.song(t.slice(5));
+  else if(t==='repaso') NAV_ORIG.repaso();
+  else NAV_ORIG.tab('hoy');
+}
+window.addEventListener('popstate',function(e){
+  const st=e.state;
+  if(!st||!st.t){ pushedAny=false; NAV_ORIG.tab(S.splashDone?'hoy':'palabras'); return; }
+  runToken(st.t);
+});
 
 /* ================= PROGRESS PAINT ================= */
 function paintProgress(){
@@ -4198,7 +4234,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=26;
+<script>const APP_VER=27;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
