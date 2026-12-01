@@ -3543,7 +3543,7 @@ function totalKnown(){ return ['beginner','intermediate','experto'].reduce((a,b)
 
 /* ================= NAV ================= */
 const views=['hoy','aprender','jugar','palabras'];
-let dynOpen=false;
+let dynOpen=false, dynFrom='aprender';
 function show(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   const v=document.getElementById('view-'+id);
@@ -3554,13 +3554,13 @@ function show(id){
 function goTab(id){
   const spw=document.getElementById('spwrap'); if(spw) spw.remove();
   if(window.stopSong&&songPlayer) stopSong();
-  dynOpen=false;
+  dynOpen=false; dynFrom=id;
   show(id);
   if(id==='palabras') renderPicker();
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
   if(id==='hoy'||id==='aprender'||id==='palabras') paintProgress(); if(id==='jugar') paintGames();
 }
-function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab==='aprender')); }
+function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===dynFrom)); }
 
 /* ================= RENDERERS ================= */
 function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
@@ -3767,12 +3767,12 @@ function drawLot(){
   <div class="big" style="margin:6px 0 2px;">${esc(cw[1])}</div>
   <p class="desc">Tap the word on your tabla.</p>
   <div class="lotgrid">${L.cells.map((c,i)=>`<div class="lotcell${c.marked?' on':''}" data-lc="${i}">${esc(c.w[0])}</div>`).join('')}</div>
-  <p class="meta" id="lotmeta">${L.marks} marks · ${L.misses} misses</p></div>`;
+  <p class="meta" id="lotmeta">${L.marks} ${L.marks===1?'mark':'marks'} · ${L.misses} ${L.misses===1?'miss':'misses'}</p></div>`;
   bindRows(root);
   root.querySelectorAll('[data-lc]').forEach(cell=>cell.onclick=()=>{
     if(L.done) return;
     const i=+cell.dataset.lc;
-    if(i!==L.ci){ L.misses++; cell.classList.add('no'); setTimeout(()=>cell.classList.remove('no'),450); const m=document.getElementById('lotmeta'); if(m) m.textContent=`${L.marks} marks · ${L.misses} misses`; return; }
+    if(i!==L.ci){ L.misses++; cell.classList.add('no'); setTimeout(()=>cell.classList.remove('no'),450); const m=document.getElementById('lotmeta'); if(m) m.textContent=`${L.marks} ${L.marks===1?'mark':'marks'} · ${L.misses} ${L.misses===1?'miss':'misses'}`; return; }
     if(L.cells[i].marked) return;
     L.cells[i].marked=true; L.marks++;
     if(lotLine(L.cells)){
@@ -3782,7 +3782,7 @@ function drawLot(){
         const r=document.getElementById('view-dyn');
         r.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
         <div class="card" style="cursor:default;"><div class="summary"><div class="big">¡Lotería!</div>
-        <p class="desc" style="margin-top:10px;">${L.marks} marks · ${L.misses} misses. Four in a line.</p></div>
+        <p class="desc" style="margin-top:10px;">${L.marks} ${L.marks===1?'mark':'marks'} · ${L.misses} ${L.misses===1?'miss':'misses'}. Four in a line.</p></div>
         <button class="cta" id="lotagain">Otra tabla</button>
         <button class="cta" id="lotdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
         bindRows(r);
@@ -4003,9 +4003,8 @@ function renderPicker(){
   }
   P.innerHTML=h;
   document.getElementById('pickapply').onclick=()=>{
-    const wasSplash=!S.splashDone;
     applyPicker();
-    if(wasSplash){ goTab('hoy'); } else { renderPicker(); }
+    goTab('hoy');
   };
   document.getElementById('gall').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[lv+'|'+p[0]]=2;}));save();paintPickbar();renderPicker();};
   document.getElementById('gnone').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[lv+'|'+p[0]]=0;}));save();paintPickbar();renderPicker();};
@@ -4079,7 +4078,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=23;
+<script>const APP_VER=24;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
