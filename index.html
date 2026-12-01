@@ -67,6 +67,9 @@
   .cta:active{transform:scale(.97); background:var(--accent-deep); color:var(--text);}
   .sectionlabel{font-size:22px; font-weight:800; margin:18px 0 4px;}
   .sectionnote{color:var(--muted); font-size:14.5px; margin:0 0 14px; line-height:1.4;}
+  .sessbar{height:3px; background:var(--line); border-radius:2px; overflow:hidden; margin:0 0 10px;}
+  .sessbar-fill{height:100%; background:var(--accent); border-radius:2px; width:0; transition:width .45s var(--ease);}
+  .sessstreak{color:var(--accent); font-size:12.5px; font-weight:700; letter-spacing:.06em; margin:0 0 10px; text-align:center; animation:settle .35s var(--ease);}
   .linkrow{color:var(--accent); font-weight:800; font-size:16px; margin-top:8px;}
   .lotgrid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0 6px;}
   .lotcell{background:var(--card2); border:1px solid var(--line); border-radius:14px; min-height:76px; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; font-size:14.5px; font-weight:600; line-height:1.3; cursor:pointer; overflow-wrap:break-word; min-width:0;}
@@ -190,6 +193,7 @@
   .fixword{color:var(--accent-deep); border-bottom:2px solid var(--accent-deep); font-weight:800;}
   .fixok{color:var(--accent); border-bottom:2px solid var(--accent); font-weight:800;}
   @media (prefers-reduced-motion: reduce){
+    .sessbar-fill{transition:none;} .sessstreak{animation:none;}
     *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;}
   }
 </style>
@@ -3832,7 +3836,7 @@ let ses=null;
 function renderLesson(lv,ci,extra){
   const [cat,ws]=CATS[lv][ci];
   const items=ws.map(w=>({t:w,lv:lv})).concat((extra||[]).map(e=>({t:e[0],lv:e[1]})));
-  ses={lv,ci,cat,ws:items,i:0,known:0,missed:0,revealed:false};
+  ses={lv,ci,cat,ws:items,i:0,known:0,missed:0,revealed:false,streak:0};
   drawWord(); goDyn();
 }
 function drawWord(){
@@ -3860,6 +3864,8 @@ function drawWord(){
   }
   root.innerHTML=`<button class="backbtn" data-back="level:${ses.lv}">← ${LEVELS[ses.lv].name}</button>
     <p class="sectionnote" style="text-align:center;">${ses.cat} · ${ses.i+1} of ${ses.ws.length}</p>
+    <div class="sessbar"><div class="sessbar-fill" style="width:${Math.min(100,Math.round(ses.i/ses.ws.length*100))}%"></div></div>
+    ${ses.streak>=2?`<p class="sessstreak">racha ×${ses.streak}</p>`:''}
     <div class="card" style="cursor:default;">
       <div class="bigword">${esc(word)}</div>
       <div class="gloss" id="gloss" style="visibility:hidden;">${esc(gloss)}</div>
@@ -3885,13 +3891,13 @@ function drawWord(){
   document.getElementById('btnknow').onclick=(ev)=>{
     ev.stopPropagation();
     touchStreak();
-    const k=wl+'|'+word; S.w[k]=Math.min(2,(S.w[k]||0)+1);
+    const k=wl+'|'+word; S.w[k]=Math.min(2,(S.w[k]||0)+1); ses.streak=(ses.streak||0)+1;
     if(S.w[k]>=2) ses.known++; else ses.missed++;
     srTick(k,true); ses.i++; ses.revealed=false; save(); paintProgress(); drawWord();
   };
   document.getElementById('btnagain').onclick=(ev)=>{
     ev.stopPropagation();
-    touchStreak(); S.w[wl+'|'+word]=0; srTick(wl+'|'+word,false); ses.missed++; ses.ws=ses.ws.concat([ses.ws[ses.i]]); ses.i++; ses.revealed=false; save(); drawWord();
+    touchStreak(); ses.streak=0; S.w[wl+'|'+word]=0; srTick(wl+'|'+word,false); ses.missed++; ses.ws=ses.ws.concat([ses.ws[ses.i]]); ses.i++; ses.revealed=false; save(); drawWord();
   };
   bindRows(root);
 }
@@ -4418,7 +4424,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 35;
+<script>const APP_VER = 36;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
