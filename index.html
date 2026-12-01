@@ -198,6 +198,7 @@
     </div>
     <button class="cta" id="startcta">Empezar la lección</button>
     <div class="linkrow" id="chooseany">elegir otra categoría →</div>
+    <div id="repslot"></div>
   </section>
 
   <!-- APRENDER -->
@@ -3521,6 +3522,17 @@ function touchStreak(){
   S.streak=streak; S.lastDay=key;
 }
 function isKnown(key){ return (S.w[key]||0) >= 2; }
+function todayISO(n){ const d=new Date(); if(n) d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function srTick(k,ok){ S.sr=S.sr||{}; const c=S.sr[k]||{s:0,d:todayISO(1)};
+  if(ok){ c.s=(c.s||0)+1; c.d=todayISO([1,3,7,14,30][Math.min(c.s,5)-1]); } else { c.s=0; c.d=todayISO(1); }
+  S.sr[k]=c; }
+function dueWords(){ S.sr=S.sr||{}; const t=todayISO(), out=[];
+  for(const lv in CATS) CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{ const k=lv+'|'+w[0]; if(isKnown(k)&&S.sr[k]&&S.sr[k].d<=t) out.push([w,lv]); }));
+  return out; }
+function startRepaso(){ const due=shuffle(dueWords().slice()).slice(0,10);
+  if(!due.length){ goTab('aprender'); return; }
+  ses={lv:due[0][1],ci:-1,cat:'Repaso',ws:due.map(e=>({t:e[0],lv:e[1]})),i:0,known:0,missed:0,revealed:false};
+  drawWord(); goDyn(); }
 function bandKnown(band){
   let n=0;
   for(const lv of BANDS[band].levels)
@@ -3619,7 +3631,7 @@ function drawWord(){
     <p class="desc" style="margin-top:10px;">${ses.known} known this pass · ${ses.missed} to revisit. Right twice = Known.</p></div>
     <button class="cta" id="againbtn">Otra vez</button>
     <button class="cta" id="donebtn" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
-    document.getElementById('againbtn').onclick=()=>renderLesson(ses.lv,ses.ci);
+    document.getElementById('againbtn').onclick=()=>ses.ci<0?startRepaso():renderLesson(ses.lv,ses.ci);
     document.getElementById('donebtn').onclick=()=>{ save(); paintProgress(); renderLevel(ses.lv); };
     bindRows(root);
     return;
@@ -3663,11 +3675,11 @@ function drawWord(){
     touchStreak();
     const k=wl+'|'+word; S.w[k]=Math.min(2,(S.w[k]||0)+1);
     if(S.w[k]>=2) ses.known++; else ses.missed++;
-    ses.i++; ses.revealed=false; save(); paintProgress(); drawWord();
+    srTick(k,true); ses.i++; ses.revealed=false; save(); paintProgress(); drawWord();
   };
   document.getElementById('btnagain').onclick=(ev)=>{
     ev.stopPropagation();
-    touchStreak(); S.w[wl+'|'+word]=0; ses.missed++; ses.ws=ses.ws.concat([ses.ws[ses.i]]); ses.i++; ses.revealed=false; save(); drawWord();
+    touchStreak(); S.w[wl+'|'+word]=0; srTick(wl+'|'+word,false); ses.missed++; ses.ws=ses.ws.concat([ses.ws[ses.i]]); ses.i++; ses.revealed=false; save(); drawWord();
   };
   bindRows(root);
 }
@@ -3957,7 +3969,9 @@ function startDaily(){
   for(const b of ['beginner','intermediate','experto']) for(const l2 of BANDS[b].levels) CATS[l2].forEach(([c2,ws2])=>{
     if(!(l2===lv && c2===CATS[lv][ci][0])) ws2.forEach(w=>{ if(isKnown(l2+'|'+w[0])) pool.push([w,l2]); });
   });
-  renderLesson(lv,ci,shuffle(pool.slice()).slice(0,2));
+  const due=shuffle(dueWords().slice()).filter(d=>d[1]!==lv).slice(0,2);
+  const rest=shuffle(pool.slice()).filter(p=>!due.some(d=>d[0][0]===p[0][0]));
+  renderLesson(lv,ci,due.concat(rest).slice(0,2));
 }
 function paintPickbar(){
   const P=document.getElementById('picker'); if(!P) return;
@@ -4010,8 +4024,8 @@ function applyPicker(){
   const on={}; P.querySelectorAll('.bubble.on').forEach(bb=>on[bb.dataset.wk]=1);
   for(const b of ['beginner','intermediate','experto']) for(const lv of BANDS[b].levels) CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{
     const k=lv+'|'+w[0]; const bb=P.querySelector('.bubble[data-wk="'+CSS.escape(k)+'"]');
-    if(bb.classList.contains('on')) S.w[k]=2;
-    else if(bb.dataset.was==='1') S.w[k]=0;
+    if(bb.classList.contains('on')){ S.w[k]=2; S.sr=S.sr||{}; S.sr[k]={s:1,d:todayISO(7)}; }
+    else if(bb.dataset.was==='1'){ S.w[k]=0; if(S.sr) delete S.sr[k]; }
   }));
   S.splashDone=true; save();
 }
@@ -4048,6 +4062,10 @@ function paintProgress(){
   const tk=totalKnown(); document.getElementById('todaymeta').textContent=(tk===1?'1 word':tk+' words')+' known';
   const sc=document.getElementById('streakchip'); if(sc) sc.textContent='day '+(S.streak||1);
   document.getElementById('todayfill').style.width=Math.round(totalKnown()/TOTAL_WORDS*100)+'%';
+  const rs=document.getElementById('repslot');
+  if(rs){ const due=dueWords();
+    rs.innerHTML=due.length>=3?'<div class="card" id="repocard" style="cursor:pointer; margin-top:10px;"><h2>Repaso <span class="arrow">→</span></h2><p class="desc">'+due.length+' words came back due today — a quick pass keeps them.</p></div>':'';
+    const rc=document.getElementById('repocard'); if(rc) rc.onclick=startRepaso; }
   const tp=document.getElementById('todaypick');
   if(tp){ const p=dailyPick(); tp.textContent=p?('Today’s pick: '+CATS[p[0]][p[1]][0]+' · '+LEVELS[p[0]].name):'All '+TOTAL_WORDS+' known — pick anything in Aprender'; }
 }
@@ -4061,7 +4079,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=22;
+<script>const APP_VER=23;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
