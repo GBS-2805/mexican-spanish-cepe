@@ -85,7 +85,7 @@
     border-radius:999px; padding:3px 10px; font-size:12.5px; font-weight:800; letter-spacing:.02em;
   }
 
-  .lyrics{margin-top:14px; border-top:1px solid var(--line);}
+  .spwrap{margin-top:14px;} .splabel{color:var(--muted);font-size:12.5px;margin:0 0 6px;} .spwrap iframe{border:0;width:100%;border-radius:12px;} .lyrics{margin-top:14px; border-top:1px solid var(--line);}
   .lyr{padding:12px 2px; border-bottom:1px solid var(--line); transition:background .2s var(--ease), padding .2s var(--ease);}
   .lyr p{margin:0;}
   .lyr .es{font-size:16.5px; font-weight:600; line-height:1.35;}
@@ -3544,6 +3544,7 @@ function show(id){
   window.scrollTo({top:0});
 }
 function goTab(id){
+  const spw=document.getElementById('spwrap'); if(spw) spw.remove();
   if(window.stopSong&&songPlayer) stopSong();
   dynOpen=false;
   show(id);
@@ -3838,7 +3839,7 @@ function drawPairs(){
 }
 /* ================= CANCIONES: letra + melodía ================= */
 const SONGS={
- 'Las Mañanitas':{bpm:100,root:43,lines:[
+ 'Las Mañanitas':{sp:'6sYTACBPcTb7W3qVfDzRQx',spa:'Pedro Infante',bpm:100,root:43,lines:[
   ['Estas son las mañanitas','These are the little mornings',[[62,.75],[62,.75],[67,1],[67,.75],[66,.75],[67,.75],[69,1.25]]],
   ['que cantaba el rey David','that King David used to sing',[[66,.75],[67,.75],[69,.75],[71,.75],[67,.75],[69,.75],[71,.75],[72,1.25]]],
   ['hoy por ser tu cumpleaños','and because today is your birthday',[[72,.75],[72,.75],[71,.75],[69,.75],[67,.75],[66,.75],[69,1.25]]],
@@ -3848,7 +3849,7 @@ const SONGS={
   ['ya los pajaritos cantan','the little birds are already singing',[[67,.75],[67,.75],[72,.75],[72,.75],[74,.75],[72,.75],[71,.75],[69,1.25]]],
   ['la luna ya se metió','and the moon has gone to bed',[[66,.75],[67,.75],[69,.75],[71,.75],[72,.75],[69,.75],[67,1.5]]]
  ]},
- 'La Cucaracha':{bpm:126,root:41,lines:[
+ 'La Cucaracha':{sp:'1gXM9ateITgkx8kwX074OB',spa:'Mariachi Vargas de Tecalitlán',bpm:126,root:41,lines:[
   ['La cucaracha','The cockroach',[[60,.5],[60,.5],[60,.5],[65,.5],[69,1.5]]],
   ['la cucaracha','the cockroach',[[60,.5],[60,.5],[60,.5],[65,.5],[69,1.5]]],
   ['ya no puede caminar','can’t walk anymore',[[65,.5],[65,.5],[64,.5],[64,.5],[62,.5],[62,1.5]]],
@@ -3856,7 +3857,7 @@ const SONGS={
   ['porque le falta','because it’s missing',[[60,.5],[60,.5],[60,.5],[64,.5],[67,1.5]]],
   ['la patita de atrás','the little back leg',[[72,.5],[74,.5],[72,.5],[70,.5],[69,.5],[67,.5],[65,1.5]]]
  ]},
- 'Cielito Lindo':{bpm:144,root:48,lines:[
+ 'Cielito Lindo':{sp:'4zBtiLEG08RHTbdW7wNr4I',spa:'Jorge Negrete',bpm:144,root:48,lines:[
   ['De la sierra morena','From the Sierra Morena',[[72,.75],[72,.75],[69,.5],[71,.5],[67,1.5]]],
   ['cielito lindo','my lovely little sky',[[72,.75],[72,.75],[69,.5],[71,.5],[67,1.5]]],
   ['vienen bajando','they come down',[[72,.5],[72,.5],[69,.5],[71,.5],[67,.5],[65,.5],[62,1.5]]],
@@ -3935,6 +3936,7 @@ function renderSong(name){
   <div class="card" style="cursor:default;"><h2>${esc(name)}</h2>
   <p class="desc" style="margin-top:8px;">La melodía suena aquí mismo. Cada verso lleva su inglés pequeño debajo; la línea naranja marca por dónde va.</p>
   <button class="cta" id="songplay" style="margin-top:12px;">Reproducir la melodía</button>
+  ${S.sp?`<div class="spwrap" id="spwrap"><p class="splabel">La versión de verdad · ${esc(S.spa)}</p><iframe src="https://open.spotify.com/embed/track/${S.sp}?theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>`:''}
   <div class="lyrics">${rowsHtml}</div></div>`;
   bindRows(root);
   document.getElementById('songplay').onclick=()=>{ songPlayer?stopSong():playSong(name); };
@@ -4063,7 +4065,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=20;
+<script>const APP_VER=21;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
