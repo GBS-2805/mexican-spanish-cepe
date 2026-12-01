@@ -3744,7 +3744,7 @@ function drawAssembly(){
 
 /* ---- fix-the-word drill ---- */
 const FIXX=[
- {lv:'basico1',c:'Greetings & people',en:'Hi, how are you?',bad:'Hola, ¿cómo eres?',bi:3,opts:['estás','eres','es'],n:'estás is for tú (a friend). está is for usted.'},
+ {lv:'basico1',c:'Greetings & people',en:'Hi, how are you?',bad:'Hola, ¿cómo eres?',bi:2,opts:['estás','eres','es'],n:'estás is for tú (a friend). está is for usted.'},
  {lv:'basico1',c:'Street food',en:'I want two tacos, please.',bad:'Quieres dos tacos, por favor.',bi:0,opts:['Quiero','Quieres','Querría'],n:'You are ordering for yourself: quiero. quieres asks the other person.'},
  {lv:'basico1',c:'At the market',en:'How much do the tomatoes cost?',bad:'¿Cuánto cuesta los jitomates?',bi:2,opts:['cuestan','cuesta','costó'],n:'Plural subject: cuestan. One tomato: cuesta.'},
  {lv:'basico1',c:'Getting around Mexico City',en:'The metro is close by.',bad:'El metro es cerca.',bi:2,opts:['está','es','será'],n:'Location takes está. es says what something is, está says where it is.'},
@@ -3766,7 +3766,7 @@ const FIXX=[
  {lv:'inter3',c:'Slang & expression',en:'I was left wanting to go to the party.',bad:'Me quedo con las ganas de ir a la fiesta.',bi:1,opts:['quedé','quedo','quedaba'],n:'quedarse con las ganas = to be left wanting. Preterite: it happened once.'},
  {lv:'inter3',c:'Food & drink',en:"That pozole needs more salt, don't you think?",bad:'Ese pozole necesitan más sal, ¿no crees?',bi:2,opts:['necesita','necesitan','necesitó']},
  {lv:'inter3',c:'Daily routine',en:"I'm really tired, but you have to push through.",bad:'Andas bien cansado, pero hay que echarle ganas.',bi:0,opts:['Ando','Andas','Anda'],n:'Ando = colloquial estoy. echarle ganas = to give it your all.'},
- {lv:'superior',c:'Debate & opinions',en:'The way I see it, the proposal is more viable than the last one.',bad:'A mi modo de ver, la propuesta es más viables que la anterior.',bi:7,opts:['viable','viables','viabilidad']},
+ {lv:'superior',c:'Debate & opinions',en:'The way I see it, the proposal is more viable than the last one.',bad:'A mi modo de ver, la propuesta es más viables que la anterior.',bi:9,opts:['viable','viables','viabilidad']},
  {lv:'superior',c:'Tricky verbs',en:'I hope it rains soon in the city.',bad:'Ojalá que llueve pronto en la ciudad.',bi:2,opts:['llueva','llueve','lloverá'],n:'Ojalá takes the subjunctive: llueva, never llueve.'},
  {lv:'superior',c:'Tricky verbs',en:"If I were you, I'd go early.",bad:'Si yo soy tú, iría temprano.',bi:2,opts:['fuera','soy','fui'],n:'Hypothetical: fuera (were) and iría (would go). fui is a real past event.'}
 ];
@@ -4329,7 +4329,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=30;
+<script>const APP_VER=31;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
