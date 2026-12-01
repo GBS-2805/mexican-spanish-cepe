@@ -14,10 +14,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#141210; --card:#1D1B18; --card2:#232019; --bar:#000000;
-    --text:#FAF6EF; --muted:#B8B2A8; --dim:#7E766B;
-    --accent:#F26A1B; --accent-deep:#B94811;
-    --line:#2A2722; --radius:20px; --margin:16px;
+    --ink:#000000; --card:#121212; --card2:#1A1A1A; --bar:#000000;
+    --text:#FFFFFF; --muted:#A6A6A6; --dim:#6E6E6E;
+    --accent:#F26A1B; --accent-deep:#B94811; --muertos:#E4007C; --muertos-deep:#A80059;
+    --line:#242424; --radius:20px; --margin:16px;
     --ease:cubic-bezier(.16,1,.3,1);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -53,7 +53,7 @@
   .card .desc{font-size:16px; line-height:1.45; margin:0 0 12px;}
   .card .meta{font-weight:800; font-size:15px; margin-top:10px;}
   .arrow{position:absolute; right:18px; top:20px; color:var(--muted);}
-  .progress{height:6px; border-radius:4px; background:#0D0C0A; overflow:hidden; margin:14px 0 8px;}
+  .progress{height:6px; border-radius:4px; background:#0A0A0A; overflow:hidden; margin:14px 0 8px;}
   .progress .fill{
     height:100%; width:0; background:var(--accent); border-radius:4px;
     transition:width .4s var(--ease);
@@ -61,7 +61,7 @@
   .iconchip{color:var(--accent); display:inline-flex; font-family:'Baloo 2',sans-serif; font-size:26px;}
   .cta{
     display:block; width:100%; border:0; border-radius:16px; padding:15px;
-    background:var(--accent); color:#1A0D05; font:inherit; font-weight:800; font-size:17px;
+    background:var(--accent); color:#0A0A0A; font:inherit; font-weight:800; font-size:17px;
     cursor:pointer; transition:transform .16s var(--ease), background .2s;
   }
   .cta:active{transform:scale(.97); background:var(--accent-deep); color:var(--text);}
@@ -73,14 +73,14 @@
   .linkrow{color:var(--accent); font-weight:800; font-size:16px; margin-top:8px;}
   .lotgrid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0 6px;}
   .lotcell{background:var(--card2); border:1px solid var(--line); border-radius:14px; min-height:76px; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; font-size:14.5px; font-weight:600; line-height:1.3; cursor:pointer; overflow-wrap:break-word; min-width:0;}
-  .lotcell.on{background:var(--accent); color:#1A0D05; font-weight:800; border-color:var(--accent-deep); box-shadow:0 2px 0 0 var(--accent-deep);}
+  .lotcell.on{background:var(--muertos); color:#0A0A0A; font-weight:800; border-color:var(--muertos-deep); box-shadow:0 2px 0 0 var(--muertos-deep);}
   .lotcell.no{animation:lotshake .4s; border-color:var(--accent-deep);}
   .lotcell.hint{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);}
   @keyframes lotshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   .pgrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0 6px;}
   .ptile{background:var(--card2); border:1px solid var(--line); border-radius:14px; min-height:76px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; font-size:14px; font-weight:600; line-height:1.3; cursor:pointer; color:var(--text);}
   .ptile.open{background:var(--card2); border-color:var(--accent);}
-  .ptile.done{background:var(--accent); color:#1A0D05; font-weight:800; border-color:var(--accent-deep); box-shadow:0 2px 0 0 var(--accent-deep); cursor:default;}
+  .ptile.done{background:var(--muertos); color:#0A0A0A; font-weight:800; border-color:var(--muertos-deep); box-shadow:0 2px 0 0 var(--muertos-deep); cursor:default;}
   .ptile.facedown{color:var(--dim); font-family:'Fraunces', Georgia, serif; font-size:22px; font-weight:500;}
   .psub{font-size:10px; opacity:.65; margin-top:3px; letter-spacing:.06em; text-transform:uppercase;}
   .empty{color:var(--muted); text-align:center; padding:40px 10px; line-height:1.5;}
@@ -98,7 +98,7 @@
   .lyr.on{background:var(--card2); padding:12px 10px; border-radius:10px;}
   .lyr.on .es{color:var(--accent);}
   .lyr.on .en{color:var(--muted);}
-  .cta.songstop{background:#2B2823; color:var(--text);}
+  .cta.songstop{background:#2A2A2A; color:var(--text);}
   .backbtn{
     display:inline-flex; align-items:center; gap:8px; background:none; border:0;
     color:var(--accent); font:inherit; font-weight:800; font-size:17px; padding:10px 0 14px; cursor:pointer;
@@ -114,7 +114,7 @@
   .row .rname{font-weight:800; font-size:16px;}
   .row .rnote{color:var(--muted); font-size:13px; font-weight:600;}
   .row .rmeta{color:var(--muted); font-size:13.5px; font-weight:800; white-space:nowrap;}
-  .row .rbar{height:4px; border-radius:3px; background:#0D0C0A; overflow:hidden; margin-top:6px;}
+  .row .rbar{height:4px; border-radius:3px; background:#0A0A0A; overflow:hidden; margin-top:6px;}
   .row .rbar div{height:100%; background:var(--accent); width:0; transition:width .4s var(--ease);}
   .bigword{
     font-family:'Fraunces', Georgia, serif; font-size:44px; font-weight:700;
@@ -132,8 +132,8 @@
     transition:transform .16s var(--ease);
   }
   .duo button:active{transform:scale(.96);}
-  .btn-again{background:#2B2823; color:var(--muted);}
-  .btn-know{background:var(--accent); color:#1A0D05;}
+  .btn-again{background:#2A2A2A; color:var(--muted);}
+  .btn-know{background:var(--accent); color:#0A0A0A;}
   .tapcue{text-align:center; color:var(--dim); font-weight:700; font-size:14px; margin-top:22px;}
   .sentence{font-size:21px; line-height:1.5; text-align:center; margin:18px 0 20px; font-weight:700;}
   .opts{display:flex; flex-direction:column; gap:10px;}
@@ -144,7 +144,7 @@
   }
   .opts button:active{transform:scale(.98);}
   .opts button.right{border-color:var(--accent); background:rgba(242,106,27,.16);}
-  .opts button.wrong{border-color:#5A2C22; opacity:.6; animation:shake .3s var(--ease);}
+  .opts button.wrong{border-color:#5A2A33; opacity:.6; animation:shake .3s var(--ease);}
   .row.locked{opacity:.55;}
   @keyframes shake{0%,100%{transform:translateX(0);} 30%{transform:translateX(-6px);} 60%{transform:translateX(5px);}}
   .why{color:var(--muted); font-size:14.5px; line-height:1.45; margin:14px 0 0;}
@@ -180,7 +180,7 @@
   .bubbles{display:flex; flex-wrap:wrap; gap:8px;}
   .bubble{border:1px solid var(--line); background:var(--card2); color:var(--muted); border-radius:999px; padding:7px 13px; font-weight:700; font-size:13.5px; cursor:pointer; user-select:none; transition:transform .15s var(--ease), background .2s, color .2s, border-color .2s;}
   .bubble:active{transform:scale(.94);}
-  .bubble.on{background:var(--accent); border-color:var(--accent); color:#1A0D05;}
+  .bubble.on{background:var(--accent); border-color:var(--accent); color:#0A0A0A;}
   .pickbar{position:fixed; left:0; right:0; bottom:calc(81px + env(safe-area-inset-bottom)); max-width:480px; margin:0 auto; z-index:6; padding:10px 16px 2px; background:var(--bar);}
   .ctx{text-align:center; color:var(--dim); font-size:13px; font-weight:600; margin:2px 0 10px;}
 .ansrow{min-height:52px;border:1px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-content:flex-start;}
@@ -204,7 +204,7 @@
 
 
 <main>
-<noscript><div style="background:#2B2823;border:1px solid #F26A1B;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#FAF6EF;font-size:14px;line-height:1.4;">This viewer is not running scripts. Open this file in Chrome (Files app, Open with, Chrome) and it comes alive.</div></noscript>
+<noscript><div style="background:#2A2A2A;border:1px solid #F26A1B;border-radius:14px;padding:12px 14px;margin:0 0 14px;color:#FFFFFF;font-size:14px;line-height:1.4;">This viewer is not running scripts. Open this file in Chrome (Files app, Open with, Chrome) and it comes alive.</div></noscript>
 
   <!-- HOY -->
   <section class="view active" id="view-hoy">
@@ -3528,6 +3528,7 @@ const GRAM = {
 let S = {w:{}, g:[]};
 try{ S = JSON.parse(localStorage.getItem('cepe')||'null') || S; }catch(e){}
 function save(){ localStorage.setItem('cepe', JSON.stringify(S)); }
+const buzz=p=>{try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 function touchStreak(){
   const d=new Date();
   const key=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
@@ -3692,7 +3693,7 @@ function drawAssembly(){
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses2.ok}/${ses2.list.length}</div>
     <p class="desc" style="margin-top:10px;">Frases armadas. The wrong words are the ones that sound almost right.</p></div>
     <button class="cta" id="againbtn">Otra vez</button>
-    <button class="cta" id="donebtn" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+    <button class="cta" id="donebtn" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
     document.getElementById('againbtn').onclick=()=>navRep('sent:'+ses2.lv,NAV_ORIG.sent,ses2.lv);
     document.getElementById('donebtn').onclick=()=>navRep('level:'+ses2.lv,NAV_ORIG.level,ses2.lv);
     bindRows(root);
@@ -3802,7 +3803,7 @@ function drawFix(){
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses3.ok}/${ses3.list.length}</div>
     <p class="desc" style="margin-top:10px;">Frases corregidas. One word decides if it's proper.</p></div>
     <button class="cta" id="fxagain">Otra vez</button>
-    <button class="cta" id="fxdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+    <button class="cta" id="fxdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
     document.getElementById('fxagain').onclick=()=>navRep('fix:'+ses3.lv,NAV_ORIG.fix,ses3.lv);
     document.getElementById('fxdone').onclick=()=>navRep('level:'+ses3.lv,NAV_ORIG.level,ses3.lv);
     bindRows(root);
@@ -3827,6 +3828,7 @@ function drawFix(){
       const good=btn.dataset.ok==='true';
       if(good){ btn.classList.add('right'); ses3.ok++; touchStreak(); mqHit('f:'+FIXX.indexOf(s)); }
       else { btn.classList.add('wrong'); const r=root.querySelector('#fixopts button[data-ok="true"]'); if(r) r.classList.add('right'); mqAdd('f:'+FIXX.indexOf(s)); }
+      buzz(good?12:[35,60,35]);
       document.getElementById('fixsent').innerHTML=fixWords(s,true);
       const nc=document.getElementById('fnotecard'); if(nc) nc.style.display='block';
       const nb=document.getElementById('fixnext'); nb.style.display='block';
@@ -3852,7 +3854,7 @@ function drawWord(){
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses.cat}</div>
     <p class="desc" style="margin-top:10px;">${ses.known} known this pass · ${ses.missed} to revisit. Right twice = Known.</p></div>
     <button class="cta" id="againbtn">Otra vez</button>
-    <button class="cta" id="donebtn" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+    <button class="cta" id="donebtn" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
     document.getElementById('againbtn').onclick=()=>ses.ci<0?navRep('repaso',NAV_ORIG.repaso):navRep('cat:'+ses.lv+'|'+ses.ci,NAV_ORIG.lesson,ses.lv,ses.ci);
     document.getElementById('donebtn').onclick=()=>{ save(); paintProgress(); navRep('level:'+ses.lv,NAV_ORIG.level,ses.lv); };
     bindRows(root);
@@ -3946,6 +3948,7 @@ function drawDrill(){
       const ok=btn.dataset.ok==='true';
       if(ok){ btn.classList.add('right'); gs.ok++; mqHit('g:'+gs.id+':'+gs.i); }
       else{ btn.classList.add('wrong'); root.querySelectorAll('.opts button').forEach(x=>{ if(x.dataset.ok==='true') x.classList.add('right'); }); mqAdd('g:'+gs.id+':'+gs.i); }
+      buzz(ok?12:[35,60,35]);
       document.getElementById('why').textContent=why;
       setTimeout(()=>{ gs.locked=false; gs.i++; drawDrill(); }, ok?1400:2600);
     };
@@ -4008,7 +4011,7 @@ function drawLot(){
         <div class="card" style="cursor:default;"><div class="summary"><div class="big">¡Lotería!</div>
         <p class="desc" style="margin-top:10px;">${L.marks} ${L.marks===1?'mark':'marks'} · ${L.misses} ${L.misses===1?'miss':'misses'}. Four in a line.</p></div>
         <button class="cta" id="lotagain">Otra tabla</button>
-        <button class="cta" id="lotdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+        <button class="cta" id="lotdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
         bindRows(r);
         document.getElementById('lotagain').onclick=()=>renderLoteriaPicker();
         document.getElementById('lotdone').onclick=()=>navRep('tab:jugar',NAV_ORIG.tab,'jugar');
@@ -4061,7 +4064,7 @@ function drawPairs(){
         <div class="card" style="cursor:default;"><div class="summary"><div class="big">Todas las parejas</div>
         <p class="desc" style="margin-top:10px;">${P.moves} taps. Best: ${best}.</p></div>
         <button class="cta" id="pairagain">Otra ronda</button>
-        <button class="cta" id="pairdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+        <button class="cta" id="pairdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
         bindRows(r);
         document.getElementById('pairagain').onclick=renderPairs;
         document.getElementById('pairdone').onclick=()=>navRep('tab:jugar',NAV_ORIG.tab,'jugar');
@@ -4318,10 +4321,10 @@ function drawCkpt(){
     const nextLv=LEVEL_ORDER[LEVEL_ORDER.indexOf(ck.lv)+1];
     if(pass){ S.ck=S.ck||{}; if(!S.ck[ck.lv]){ S.ck[ck.lv]=true; touchStreak(); } save(); }
     root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${L.name}</button>
-    <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ck.ok}/${ck.qs.length}</div>
+    <div class="card" style="cursor:default;"><div class="summary"><div class="big"${pass?' style="color:var(--muertos);"' ':''}>${ck.ok}/${ck.qs.length}</div>
     <p class="desc" style="margin-top:10px;">${pass?(nextLv?'Nivel pasado — '+LEVELS[nextLv].name+' unlocked.':'Nivel pasado. Superior is the last level.'):(ck.ok>=4?'Casi — pass mark is 5 of 6. The words stay yours; take it again anytime.':'Otra ronda — pass mark is 5 of 6. The words stay yours; take it again anytime.')}</p></div>
     ${pass?'':'<button class="cta" id="ckagain">Otra vez</button>'}
-    <button class="cta" id="ckdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+    <button class="cta" id="ckdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
     const ab=document.getElementById('ckagain'); if(ab) ab.onclick=()=>navRep('ckpt:'+ck.lv,NAV_ORIG.ckpt,ck.lv);
     document.getElementById('ckdone').onclick=()=>{ paintProgress(); navRep('level:'+ck.lv,NAV_ORIG.level,ck.lv); };
     bindRows(root); return;
@@ -4341,6 +4344,7 @@ function drawCkpt(){
       const good=btn.dataset.ok==='1';
       if(good){ btn.classList.add('right'); ck.ok++; touchStreak(); }
       else { btn.classList.add('wrong'); root.querySelectorAll('.opts button').forEach(x=>{ if(x.dataset.ok==='1') x.classList.add('right'); }); }
+      buzz(good?12:[35,60,35]);
       const nc=document.getElementById('ckwhy'); if(nc && w[2]) nc.style.display='block';
       setTimeout(()=>{ ck.locked=false; ck.i++; drawCkpt(); }, good?1100:2200);
     };
@@ -4418,6 +4422,7 @@ function renderReview(){
       let cleared=false;
       if(good){ btn.classList.add('right'); rq.ok++; mqHit(k); cleared=!((S.mq||{})[k]); }
       else { btn.classList.add('wrong'); const r=root.querySelector('.opts button[data-ok="1"]'); if(r) r.classList.add('right'); mqAdd(k); }
+      buzz(good?12:[35,60,35]);
       const w=document.getElementById('rqwhy');
       if(w){ w.textContent=good?(cleared?'Cleared — gone from the queue.':'Still yours — one more right clears it.'):'Comes back until you get it right twice.'; w.style.display='block'; }
       const nc=document.getElementById('fnotecard'); if(nc) nc.style.display='block';
@@ -4487,7 +4492,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 39;
+<script>const APP_VER = 40;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
