@@ -3693,8 +3693,8 @@ function drawAssembly(){
     <p class="desc" style="margin-top:10px;">Frases armadas. The wrong words are the ones that sound almost right.</p></div>
     <button class="cta" id="againbtn">Otra vez</button>
     <button class="cta" id="donebtn" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
-    document.getElementById('againbtn').onclick=()=>renderSentences(ses2.lv);
-    document.getElementById('donebtn').onclick=()=>renderLevel(ses2.lv);
+    document.getElementById('againbtn').onclick=()=>navRep('sent:'+ses2.lv,NAV_ORIG.sent,ses2.lv);
+    document.getElementById('donebtn').onclick=()=>navRep('level:'+ses2.lv,NAV_ORIG.level,ses2.lv);
     bindRows(root);
     return;
   }
@@ -3803,8 +3803,8 @@ function drawFix(){
     <p class="desc" style="margin-top:10px;">Frases corregidas. One word decides if it's proper.</p></div>
     <button class="cta" id="fxagain">Otra vez</button>
     <button class="cta" id="fxdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
-    document.getElementById('fxagain').onclick=()=>renderFix(ses3.lv);
-    document.getElementById('fxdone').onclick=()=>renderLevel(ses3.lv);
+    document.getElementById('fxagain').onclick=()=>navRep('fix:'+ses3.lv,NAV_ORIG.fix,ses3.lv);
+    document.getElementById('fxdone').onclick=()=>navRep('level:'+ses3.lv,NAV_ORIG.level,ses3.lv);
     bindRows(root);
     return;
   }
@@ -3853,8 +3853,8 @@ function drawWord(){
     <p class="desc" style="margin-top:10px;">${ses.known} known this pass · ${ses.missed} to revisit. Right twice = Known.</p></div>
     <button class="cta" id="againbtn">Otra vez</button>
     <button class="cta" id="donebtn" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
-    document.getElementById('againbtn').onclick=()=>ses.ci<0?startRepaso():renderLesson(ses.lv,ses.ci);
-    document.getElementById('donebtn').onclick=()=>{ save(); paintProgress(); renderLevel(ses.lv); };
+    document.getElementById('againbtn').onclick=()=>ses.ci<0?navRep('repaso',NAV_ORIG.repaso):navRep('cat:'+ses.lv+'|'+ses.ci,NAV_ORIG.lesson,ses.lv,ses.ci);
+    document.getElementById('donebtn').onclick=()=>{ save(); paintProgress(); navRep('level:'+ses.lv,NAV_ORIG.level,ses.lv); };
     bindRows(root);
     return;
   }
@@ -3923,7 +3923,7 @@ function drawDrill(){
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${gs.ok}/${gs.g.d.length}</div>
     <p class="desc" style="margin-top:10px;">Drills done — the unit is marked. One or two words make it proper.</p></div>
     <button class="cta" id="gdone">Listo</button></div>`;
-    document.getElementById('gdone').onclick=()=>{ paintProgress(); renderLevel(gs.g.lv); };
+    document.getElementById('gdone').onclick=()=>{ paintProgress(); navRep('level:'+gs.g.lv,NAV_ORIG.level,gs.g.lv); };
     bindRows(root);
     return;
   }
@@ -4011,7 +4011,7 @@ function drawLot(){
         <button class="cta" id="lotdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
         bindRows(r);
         document.getElementById('lotagain').onclick=()=>renderLoteriaPicker();
-        document.getElementById('lotdone').onclick=()=>goTab('jugar');
+        document.getElementById('lotdone').onclick=()=>navRep('tab:jugar',NAV_ORIG.tab,'jugar');
       },700);
     } else drawLot();
   });
@@ -4064,7 +4064,7 @@ function drawPairs(){
         <button class="cta" id="pairdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
         bindRows(r);
         document.getElementById('pairagain').onclick=renderPairs;
-        document.getElementById('pairdone').onclick=()=>goTab('jugar');
+        document.getElementById('pairdone').onclick=()=>navRep('tab:jugar',NAV_ORIG.tab,'jugar');
       },400);
     }
   });
@@ -4281,6 +4281,7 @@ renderLevel=function(lv){ currentLv=lv; _renderLevel(lv); };
 let pushedAny=false;
 const NAV_ORIG={band:renderBand,level:renderLevel,lesson:renderLesson,gram:renderGrammar,sent:renderSentences,fix:renderFix,lotpick:renderLoteriaPicker,lot:renderLoteria,pairs:renderPairs,song:renderSong,repaso:startRepaso,review:startReview,ckpt:renderCkpt,tab:goTab};
 function pushNav(token){ pushedAny=true; try{ history.pushState({t:token},''); }catch(e){} }
+function navRep(token,fn,a,b){ try{ history.replaceState({t:token},''); }catch(e){} fn(a,b); }
 renderBand=function(b){ pushNav('band:'+b); NAV_ORIG.band(b); };
 renderLevel=function(lv){ pushNav('level:'+lv); NAV_ORIG.level(lv); };
 renderLesson=function(lv,ci,extra){ pushNav('cat:'+lv+'|'+ci); NAV_ORIG.lesson(lv,ci,extra); };
@@ -4321,8 +4322,8 @@ function drawCkpt(){
     <p class="desc" style="margin-top:10px;">${pass?(nextLv?'Nivel pasado — '+LEVELS[nextLv].name+' unlocked.':'Nivel pasado. Superior is the last level.'):'Casi — 5 of 6 passes. The words stay yours; take it again anytime.'}</p></div>
     ${pass?'':'<button class="cta" id="ckagain">Otra vez</button>'}
     <button class="cta" id="ckdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
-    const ab=document.getElementById('ckagain'); if(ab) ab.onclick=()=>renderCkpt(ck.lv);
-    document.getElementById('ckdone').onclick=()=>{ paintProgress(); renderLevel(ck.lv); };
+    const ab=document.getElementById('ckagain'); if(ab) ab.onclick=()=>navRep('ckpt:'+ck.lv,NAV_ORIG.ckpt,ck.lv);
+    document.getElementById('ckdone').onclick=()=>{ paintProgress(); navRep('level:'+ck.lv,NAV_ORIG.level,ck.lv); };
     bindRows(root); return;
   }
   const w=ck.qs[ck.i];
@@ -4368,7 +4369,7 @@ function renderReview(){
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${rq.ok}/${rq.n}</div>
     <p class="desc" style="margin-top:10px;">${alive?alive+' left in the queue — they come back on the next pass.':'Queue clear. Missed drills come back until they are right twice.'}</p></div>
     <button class="cta" id="rqdone">Listo</button></div>`;
-    document.getElementById('rqdone').onclick=()=>{ rq=null; goTab('hoy'); };
+    document.getElementById('rqdone').onclick=()=>{ rq=null; navRep('tab:hoy',NAV_ORIG.tab,'hoy'); };
     bindRows(root); return;
   }
   const k=rq.list[rq.i];
@@ -4486,7 +4487,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 37;
+<script>const APP_VER = 38;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
