@@ -71,7 +71,8 @@
   .lotgrid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0 6px;}
   .lotcell{background:var(--card2); border:1px solid var(--line); border-radius:14px; min-height:76px; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; font-size:14.5px; font-weight:600; line-height:1.3; cursor:pointer; overflow-wrap:break-word; min-width:0;}
   .lotcell.on{background:var(--accent); color:#1A0D05; font-weight:800; border-color:var(--accent-deep); box-shadow:0 2px 0 0 var(--accent-deep);}
-  .lotcell.no{animation:lotshake .4s;}
+  .lotcell.no{animation:lotshake .4s; border-color:var(--accent-deep);}
+  .lotcell.hint{border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);}
   @keyframes lotshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   .pgrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0 6px;}
   .ptile{background:var(--card2); border:1px solid var(--line); border-radius:14px; min-height:76px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; font-size:14px; font-weight:600; line-height:1.3; cursor:pointer; color:var(--text);}
@@ -186,6 +187,9 @@
 .ansrow.good{border-color:var(--accent);border-style:solid;}
 .ansrow.bad{border-color:var(--accent-deep);border-style:solid;}
 .ansfb{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.5;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;}
+  }
 </style>
 </head>
 <body>
@@ -3710,7 +3714,7 @@ function drawAssembly(){
   function flash(good){
     ansrow.classList.remove('good','bad'); void ansrow.offsetWidth;
     ansrow.classList.add(good?'good':'bad');
-    if(!good) ansrow.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});
+    if(!good && !(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) ansrow.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});
     setTimeout(()=>ansrow.classList.remove('good','bad'),700);
   }
   btn.onclick=()=>{
@@ -3784,7 +3788,7 @@ function drawWord(){
     if(ses.revealed||ev.target.closest('button')) return;
     ses.revealed=true;
     glossEl.style.visibility='visible';
-    glossEl.animate([{opacity:0, transform:'translateY(8px)'},{opacity:1, transform:'translateY(0)'}],{duration:220, easing:'cubic-bezier(.16,1,.3,1)', fill:'both'});
+    if(!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)) glossEl.animate([{opacity:0, transform:'translateY(8px)'},{opacity:1, transform:'translateY(0)'}],{duration:220, easing:'cubic-bezier(.16,1,.3,1)', fill:'both'});
     const nc=document.getElementById('notecard'); if(nc) nc.style.display='block';
     document.getElementById('tapcue').style.display='none';
     document.getElementById('duo').style.visibility='visible';
@@ -3891,7 +3895,7 @@ function drawLot(){
   root.querySelectorAll('[data-lc]').forEach(cell=>cell.onclick=()=>{
     if(L.done) return;
     const i=+cell.dataset.lc;
-    if(i!==L.ci){ L.misses++; cell.classList.add('no'); setTimeout(()=>cell.classList.remove('no'),450); const m=document.getElementById('lotmeta'); if(m) m.textContent=`${L.marks} ${L.marks===1?'mark':'marks'} · ${L.misses} ${L.misses===1?'miss':'misses'}`; return; }
+    if(i!==L.ci){ L.misses++; cell.classList.add('no'); setTimeout(()=>cell.classList.remove('no'),450); const hc=root.querySelector('[data-lc="'+L.ci+'"]'); if(hc){ hc.classList.add('hint'); setTimeout(()=>hc.classList.remove('hint'),900); } const m=document.getElementById('lotmeta'); if(m) m.textContent=`${L.marks} ${L.marks===1?'mark':'marks'} · ${L.misses} ${L.misses===1?'miss':'misses'}`; return; }
     if(L.cells[i].marked) return;
     L.cells[i].marked=true; L.marks++;
     if(lotLine(L.cells)){
@@ -4234,7 +4238,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=27;
+<script>const APP_VER=28;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
