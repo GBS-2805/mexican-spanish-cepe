@@ -4319,7 +4319,7 @@ function drawCkpt(){
     if(pass){ S.ck=S.ck||{}; if(!S.ck[ck.lv]){ S.ck[ck.lv]=true; touchStreak(); } save(); }
     root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${L.name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ck.ok}/${ck.qs.length}</div>
-    <p class="desc" style="margin-top:10px;">${pass?(nextLv?'Nivel pasado — '+LEVELS[nextLv].name+' unlocked.':'Nivel pasado. Superior is the last level.'):'Casi — 5 of 6 passes. The words stay yours; take it again anytime.'}</p></div>
+    <p class="desc" style="margin-top:10px;">${pass?(nextLv?'Nivel pasado — '+LEVELS[nextLv].name+' unlocked.':'Nivel pasado. Superior is the last level.'):(ck.ok>=4?'Casi — pass mark is 5 of 6. The words stay yours; take it again anytime.':'Otra ronda — pass mark is 5 of 6. The words stay yours; take it again anytime.')}</p></div>
     ${pass?'':'<button class="cta" id="ckagain">Otra vez</button>'}
     <button class="cta" id="ckdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
     const ab=document.getElementById('ckagain'); if(ab) ab.onclick=()=>navRep('ckpt:'+ck.lv,NAV_ORIG.ckpt,ck.lv);
