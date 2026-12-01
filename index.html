@@ -178,6 +178,14 @@
   .bubble.on{background:var(--accent); border-color:var(--accent); color:#1A0D05;}
   .pickbar{position:fixed; left:0; right:0; bottom:calc(81px + env(safe-area-inset-bottom)); max-width:480px; margin:0 auto; z-index:6; padding:10px 16px 2px; background:var(--bar);}
   .ctx{text-align:center; color:var(--dim); font-size:13px; font-weight:600; margin:2px 0 10px;}
+.ansrow{min-height:52px;border:1px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-content:flex-start;}
+.ansph{color:var(--dim);font-size:13px;align-self:center;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:10px 16px;color:var(--text);font-size:14px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;}
+.chip:active{transform:scale(.95);}
+.ansrow.good{border-color:var(--accent);border-style:solid;}
+.ansrow.bad{border-color:var(--accent-deep);border-style:solid;}
+.ansfb{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.5;}
 </style>
 </head>
 <body>
@@ -3612,7 +3620,118 @@ function renderLevel(lv){
   } else {
     root.appendChild(el(`<div class="sectionlabel">Grammar · Gramática</div><p class="sectionnote">Grammar for this level: not yet.</p>`));
   }
+  const slist=SENT.filter(x=>x.lv===lv);
+  if(slist.length){
+    S.sx=S.sx||[];
+    root.appendChild(el(`<div class="sectionlabel">Sentences · Frases</div>`));
+    root.appendChild(el(`<p class="sectionnote">Build the sentence word by word — the wrong words are the ones that sound almost right.</p>`));
+    root.appendChild(el(`<div class="row" data-sent="${lv}"><div><div class="rname">Arma la frase</div><div class="rnote">${slist.length} sentences</div></div><div class="rmeta">${S.sx.includes(lv)?'done ✓':'open'}</div></div>`));
+  }
   bindRows(root); goDyn();
+}
+
+/* ---- sentence assembly ---- */
+const SENT=[
+ {lv:'basico1',c:'Greetings & people',en:'Hi, how are you?',es:'Hola, ¿cómo estás?',x:['eres','soy','es'],n:'estás is for tú (a friend). está is for usted.'},
+ {lv:'basico1',c:'Street food',en:'I want two tacos, please.',es:'Quiero dos tacos, por favor.',x:['quieres','queremos','querría']},
+ {lv:'basico1',c:'At the market',en:'How much do the tomatoes cost?',es:'¿Cuánto cuestan los jitomates?',x:['cuesta','costó','cuestan'],n:'Plural subject: cuestan. One tomato: cuesta.'},
+ {lv:'basico1',c:'Getting around Mexico City',en:'The metro is close by.',es:'El metro está cerca.',x:['es','son','será'],n:'Location takes está. es says what something is, está says where it is.'},
+ {lv:'basico2',c:'Restaurant & café',en:'The check, please.',es:'La cuenta, por favor.',x:['cuentas','cuenta','una']},
+ {lv:'basico2',c:'Family & home',en:'My sister lives in Guadalajara.',es:'Mi hermana vive en Guadalajara.',x:['viven','vivo','vive'],n:'One person lives: vive. They live: viven.'},
+ {lv:'basico2',c:'Daily routine',en:'I get up at seven.',es:'Me levanto a las siete.',x:['levanto','levanta','levantamos'],n:'Reflexive: me levanto. Plain levanto means "I lift something".'},
+ {lv:'basico2',c:'Numbers, time & days',en:"It's three thirty.",es:'Son las tres y media.',x:['Es','Somos','Era'],n:"Clock time takes son: son las tres. Only one o'clock: es la una."},
+ {lv:'basico34',c:'Nature & weather',en:"It's raining a lot today.",es:'Está lloviendo mucho hoy.',x:['Es','Hay','Llueve']},
+ {lv:'basico34',c:'Core verbs',en:'I like the mole.',es:'Me gusta el mole.',x:['gustan','gusto','gusta'],n:'The thing liked is the subject: el mole gusta. Two tacos: me gustan.'},
+ {lv:'basico34',c:'Core verbs',en:"I'm going to the market by bike.",es:'Voy al mercado en bici.',x:['Vas','Vamos','Va']},
+ {lv:'basico34',c:'Emotions',en:"I'm very tired today.",es:'Estoy muy cansado hoy.',x:['Soy','Es','Está'],n:'A state right now: estoy cansado. soy cansado would claim it as your nature.'},
+ {lv:'inter1',c:'Restaurant & café',en:'Could you bring me another agua de jamaica, please?',es:'¿Me trae otra agua de jamaica, por favor?',x:['traes','traigo','trai'],n:'¿Me trae...? is the polite Mexican way to order. traigo is what YOU bring.'},
+ {lv:'inter1',c:'Kitchen & heritage',en:'My grandmother used to nixtamalize the corn.',es:'Mi abuela nixtamalizaba el maíz.',x:['nixtamaliza','nixtamalizó','nixtamalizar'],n:'Repeated past: -aba. One finished event: nixtamalizó.'},
+ {lv:'inter1',c:'Money & paperwork',en:'I pay in cash; can you give me change?',es:'Pago en efectivo, ¿me da el cambio?',x:['doy','das','dé'],n:'¿Me da...? asks them to give. doy / das would be you giving.'},
+ {lv:'inter1',c:'Animals & nature',en:'The axolotl lives in the canals of Xochimilco.',es:'El ajolote vive en los canales de Xochimilco.',x:['viven','vivió','vive']},
+ {lv:'inter2',c:'Tricky verbs',en:"I've been studying Spanish for two years.",es:'Hace dos años que estudio español.',x:['estudié','estudie','estudiaba'],n:'Hace X que + present = still going. No perfect tense here.'},
+ {lv:'inter2',c:'Debate & opinions',en:"I don't agree with you.",es:'No estoy de acuerdo contigo.',x:['soy','está','eres'],n:'Agreement is a state: estar de acuerdo, never ser.'},
+ {lv:'inter2',c:'Slang & expression',en:'Honestly, this movie is really good.',es:'La neta, esta película está buenísima.',x:['buena','bueno','es'],n:'Two look-alikes: esta (this) has no accent, está (it is) does.'},
+ {lv:'inter3',c:'Slang & expression',en:'I was left wanting to go to the party.',es:'Me quedé con las ganas de ir a la fiesta.',x:['quedo','quedaba','quedarme'],n:'quedarse con las ganas = to be left wanting. Preterite: it happened once.'},
+ {lv:'inter3',c:'Food & drink',en:"That pozole needs more salt, don't you think?",es:'Ese pozole necesita más sal, ¿no crees?',x:['necesitan','necesitó','necesita']},
+ {lv:'inter3',c:'Daily routine',en:"I'm really tired, but you have to push through.",es:'Ando bien cansado, pero hay que echarle ganas.',x:['Anda','Andamos','ando'],n:'Ando = colloquial estoy. echarle ganas = to give it your all.'},
+ {lv:'superior',c:'Debate & opinions',en:'The way I see it, the proposal is more viable than the last one.',es:'A mi modo de ver, la propuesta es más viable que la anterior.',x:['viables','viabilidad','viable']},
+ {lv:'superior',c:'Tricky verbs',en:'I hope it rains soon in the city.',es:'Ojalá que llueva pronto en la ciudad.',x:['llueve','lloverá','llovería'],n:'Ojalá takes the subjunctive: llueva, never llueve.'},
+ {lv:'superior',c:'Tricky verbs',en:"If I were you, I'd go early.",es:'Si yo fuera tú, iría temprano.',x:['soy','fui','eres'],n:'Hypothetical: fuera (were) and iría (would go). fui is a real past event.'}
+];
+let ses2=null;
+function renderSentences(lv){
+  S.sx=S.sx||[];
+  ses2={lv,list:shuffle(SENT.filter(x=>x.lv===lv).slice()).slice(0,8),i:0,ok:0};
+  drawAssembly(); goDyn();
+}
+function drawAssembly(){
+  const root=document.getElementById('view-dyn');
+  if(ses2.i>=ses2.list.length){
+    if(!S.sx.includes(ses2.lv)){ S.sx.push(ses2.lv); touchStreak(); }
+    save();
+    root.innerHTML=`<button class="backbtn" data-back="level:${ses2.lv}">← ${LEVELS[ses2.lv].name}</button>
+    <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses2.ok}/${ses2.list.length}</div>
+    <p class="desc" style="margin-top:10px;">Frases armadas. The wrong words are the ones that sound almost right.</p></div>
+    <button class="cta" id="againbtn">Otra vez</button>
+    <button class="cta" id="donebtn" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+    document.getElementById('againbtn').onclick=()=>renderSentences(ses2.lv);
+    document.getElementById('donebtn').onclick=()=>renderLevel(ses2.lv);
+    bindRows(root);
+    return;
+  }
+  const s=ses2.list[ses2.i];
+  const strip=t=>t.replace(/[¿?¡!,.;:"'()\\-]/g,'');
+  const target=s.es.split(' ').map(strip).filter(t=>t);
+  const pool=target.concat((s.x||[]).map(strip));
+  const bank=shuffle(pool.filter((t,i)=>pool.indexOf(t)===i).slice());
+  let placed=[],tries=0,solved=false,won=false;
+  root.innerHTML=`<button class="backbtn" data-back="level:${ses2.lv}">← ${LEVELS[ses2.lv].name}</button>
+    <p class="sectionnote" style="text-align:center;">${esc(s.c)} · ${ses2.i+1} of ${ses2.list.length}</p>
+    <div class="card" style="cursor:default;">
+      <div class="bigword" style="font-size:24px;">${esc(s.en)}</div>
+      <div class="tapcue" style="margin-top:12px;">Di la frase en español — tap the words in order</div>
+      <div class="ansrow" id="ansrow"></div>
+      <div class="chips" id="bank"></div>
+      <div class="ansfb" id="ansfb"></div>
+      <div class="notecard" id="snotecard" style="display:none;"><span class="tag">Mexican note</span>${esc(s.n||'')}</div>
+      <button class="cta" id="checkbtn" style="margin-top:14px;">Revisar</button>
+    </div>`;
+  const ansrow=root.querySelector('#ansrow'),bankEl=root.querySelector('#bank'),
+        btn=root.querySelector('#checkbtn'),fb=root.querySelector('#ansfb'),nc=root.querySelector('#snotecard');
+  function paint(){
+    ansrow.innerHTML=placed.map(k=>`<span class="chip" data-k="${k}">${esc(bank[k])}</span>`).join('')||'<span class="ansph">toca las palabras…</span>';
+    bankEl.innerHTML=bank.map((t,k)=>placed.includes(k)?'':`<span class="chip" data-k="${k}">${esc(t)}</span>`).join('');
+    const move=ch=>{ if(solved) return; const k=+ch.dataset.k;
+      if(ch.closest('#ansrow')){ placed=placed.filter(j=>j!==k); } else { placed.push(k); }
+      paint(); };
+    ansrow.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>move(ch));
+    bankEl.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>move(ch));
+  }
+  function flash(good){
+    ansrow.classList.remove('good','bad'); void ansrow.offsetWidth;
+    ansrow.classList.add(good?'good':'bad');
+    if(!good) ansrow.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});
+    setTimeout(()=>ansrow.classList.remove('good','bad'),700);
+  }
+  btn.onclick=()=>{
+    if(solved){ if(won) ses2.ok++; touchStreak(); ses2.i++; save(); drawAssembly(); return; }
+    if(placed.length!==target.length){ flash(false); return; }
+    const built=placed.map(k=>bank[k]).join(' ');
+    if(built===target.join(' ')){
+      solved=true; won=true; flash(true); nc.style.display='block';
+      btn.textContent='¡Órale! Siguiente';
+    } else {
+      tries++;
+      if(tries>=2){
+        solved=true; nc.style.display='block';
+        fb.innerHTML='La frase correcta: <b>'+esc(s.es)+'</b>';
+        ansrow.classList.add('bad');
+        btn.textContent='Siguiente';
+      } else { flash(false); }
+    }
+  };
+  paint();
+  bindRows(root);
 }
 
 /* ---- word lesson ---- */
@@ -4042,6 +4161,7 @@ function bindRows(root){
   root.querySelectorAll('[data-level]').forEach(r=>r.onclick=()=>renderLevel(r.dataset.level));
   root.querySelectorAll('[data-cat]').forEach(r=>r.onclick=()=>renderLesson(currentLv, +r.dataset.cat));
   root.querySelectorAll('[data-gram]').forEach(r=>r.onclick=()=>renderGrammar(r.dataset.gram));
+  root.querySelectorAll('[data-sent]').forEach(r=>r.onclick=()=>renderSentences(r.dataset.sent));
   root.querySelectorAll('[data-band]').forEach(r=>r.onclick=()=>renderBand(r.dataset.band));
 }
 let currentLv=null;
@@ -4078,7 +4198,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=24;
+<script>const APP_VER=25;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
