@@ -187,6 +187,8 @@
 .ansrow.good{border-color:var(--accent);border-style:solid;}
 .ansrow.bad{border-color:var(--accent-deep);border-style:solid;}
 .ansfb{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.5;}
+  .fixword{color:var(--accent-deep); border-bottom:2px solid var(--accent-deep); font-weight:800;}
+  .fixok{color:var(--accent); border-bottom:2px solid var(--accent); font-weight:800;}
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;}
   }
@@ -3611,6 +3613,8 @@ function renderLevel(lv){
     root.appendChild(el(`<div class="sectionlabel">Sentences · Frases</div>`));
     root.appendChild(el(`<p class="sectionnote">Build the sentence word by word — the wrong words are the ones that sound almost right.</p>`));
     root.appendChild(el(`<div class="row" data-sent="${lv}"><div><div class="rname">Arma la frase</div><div class="rnote">${slist.length} sentences</div></div><div class="rmeta">${S.sx.includes(lv)?'done ✓':'open'}</div></div>`));
+    const fx2=FIXX.filter(x=>x.lv===lv);
+    root.appendChild(el(`<div class="row" data-fix="${lv}"><div><div class="rname">Corrige la frase</div><div class="rnote">Fix the one word that breaks it · ${fx2.length} drills</div></div><div class="rmeta">${S.fx&&S.fx.includes(lv)?'done ✓':'open'}</div></div>`));
   }
   root.appendChild(el(`<div class="sectionlabel">Words · Palabras</div>`));
   CATS[lv].forEach(([c,ws],i)=>{
@@ -3735,6 +3739,90 @@ function drawAssembly(){
     }
   };
   paint();
+  bindRows(root);
+}
+
+/* ---- fix-the-word drill ---- */
+const FIXX=[
+ {lv:'basico1',c:'Greetings & people',en:'Hi, how are you?',bad:'Hola, ¿cómo eres?',bi:3,opts:['estás','eres','es'],n:'estás is for tú (a friend). está is for usted.'},
+ {lv:'basico1',c:'Street food',en:'I want two tacos, please.',bad:'Quieres dos tacos, por favor.',bi:0,opts:['Quiero','Quieres','Querría'],n:'You are ordering for yourself: quiero. quieres asks the other person.'},
+ {lv:'basico1',c:'At the market',en:'How much do the tomatoes cost?',bad:'¿Cuánto cuesta los jitomates?',bi:2,opts:['cuestan','cuesta','costó'],n:'Plural subject: cuestan. One tomato: cuesta.'},
+ {lv:'basico1',c:'Getting around Mexico City',en:'The metro is close by.',bad:'El metro es cerca.',bi:2,opts:['está','es','será'],n:'Location takes está. es says what something is, está says where it is.'},
+ {lv:'basico2',c:'Restaurant & café',en:'The check, please.',bad:'La cuentas, por favor.',bi:1,opts:['cuenta','cuentas','cuentan'],n:'One check: la cuenta. cuentas is "you count".'},
+ {lv:'basico2',c:'Family & home',en:'My sister lives in Guadalajara.',bad:'Mi hermana viven en Guadalajara.',bi:2,opts:['vive','viven','vivo'],n:'One person lives: vive. They live: viven.'},
+ {lv:'basico2',c:'Daily routine',en:'I get up at seven.',bad:'Me levanta a las siete.',bi:1,opts:['levanto','levanta','levantan'],n:'Reflexive: me levanto. Plain levanto means "I lift something".'},
+ {lv:'basico2',c:'Numbers, time & days',en:"It's three thirty.",bad:'Es las tres y media.',bi:0,opts:['Son','Es','Era'],n:"Clock time takes son: son las tres. Only one o'clock: es la una."},
+ {lv:'basico34',c:'Nature & weather',en:"It's raining a lot today.",bad:'Es lloviendo mucho hoy.',bi:0,opts:['Está','Es','Hay']},
+ {lv:'basico34',c:'Core verbs',en:'I like the mole.',bad:'Me gusto el mole.',bi:1,opts:['gusta','gusto','gustan'],n:'The thing liked is the subject: el mole gusta. Two tacos: me gustan.'},
+ {lv:'basico34',c:'Core verbs',en:"I'm going to the market by bike.",bad:'Vas al mercado en bici.',bi:0,opts:['Voy','Vas','Vamos']},
+ {lv:'basico34',c:'Emotions',en:"I'm very tired today.",bad:'Soy muy cansado hoy.',bi:0,opts:['Estoy','Soy','Está'],n:'A state right now: estoy cansado. soy cansado would claim it as your nature.'},
+ {lv:'inter1',c:'Restaurant & café',en:'Could you bring me another agua de jamaica, please?',bad:'¿Me traigo otra agua de jamaica, por favor?',bi:1,opts:['trae','traigo','trai'],n:'¿Me trae...? is the polite Mexican way to order. traigo is what YOU bring.'},
+ {lv:'inter1',c:'Kitchen & heritage',en:'My grandmother used to nixtamalize the corn.',bad:'Mi abuela nixtamalizó el maíz.',bi:2,opts:['nixtamalizaba','nixtamalizó','nixtamaliza'],n:'Repeated past: -aba. One finished event: nixtamalizó.'},
+ {lv:'inter1',c:'Money & paperwork',en:'I pay in cash; can you give me change?',bad:'Pago en efectivo, ¿me doy el cambio?',bi:5,opts:['da','doy','das'],n:'¿Me da...? asks them to give. doy / das would be you giving.'},
+ {lv:'inter1',c:'Animals & nature',en:'The axolotl lives in the canals of Xochimilco.',bad:'El ajolote viven en los canales de Xochimilco.',bi:2,opts:['vive','viven','vivió']},
+ {lv:'inter2',c:'Tricky verbs',en:"I've been studying Spanish for two years.",bad:'Hace dos años que estudié español.',bi:4,opts:['estudio','estudié','estudiaba'],n:'Hace X que + present = still going. No perfect tense here.'},
+ {lv:'inter2',c:'Debate & opinions',en:"I don't agree with you.",bad:'No soy de acuerdo contigo.',bi:1,opts:['estoy','soy','está'],n:'Agreement is a state: estar de acuerdo, never ser.'},
+ {lv:'inter2',c:'Slang & expression',en:'Honestly, this movie is really good.',bad:'La neta, está película está buenísima.',bi:2,opts:['esta','está','estas'],n:'Two look-alikes: esta (this) has no accent, está (it is) does.'},
+ {lv:'inter3',c:'Slang & expression',en:'I was left wanting to go to the party.',bad:'Me quedo con las ganas de ir a la fiesta.',bi:1,opts:['quedé','quedo','quedaba'],n:'quedarse con las ganas = to be left wanting. Preterite: it happened once.'},
+ {lv:'inter3',c:'Food & drink',en:"That pozole needs more salt, don't you think?",bad:'Ese pozole necesitan más sal, ¿no crees?',bi:2,opts:['necesita','necesitan','necesitó']},
+ {lv:'inter3',c:'Daily routine',en:"I'm really tired, but you have to push through.",bad:'Andas bien cansado, pero hay que echarle ganas.',bi:0,opts:['Ando','Andas','Anda'],n:'Ando = colloquial estoy. echarle ganas = to give it your all.'},
+ {lv:'superior',c:'Debate & opinions',en:'The way I see it, the proposal is more viable than the last one.',bad:'A mi modo de ver, la propuesta es más viables que la anterior.',bi:7,opts:['viable','viables','viabilidad']},
+ {lv:'superior',c:'Tricky verbs',en:'I hope it rains soon in the city.',bad:'Ojalá que llueve pronto en la ciudad.',bi:2,opts:['llueva','llueve','lloverá'],n:'Ojalá takes the subjunctive: llueva, never llueve.'},
+ {lv:'superior',c:'Tricky verbs',en:"If I were you, I'd go early.",bad:'Si yo soy tú, iría temprano.',bi:2,opts:['fuera','soy','fui'],n:'Hypothetical: fuera (were) and iría (would go). fui is a real past event.'}
+];
+let ses3=null;
+function renderFix(lv){
+  S.fx=S.fx||[];
+  ses3={lv,list:shuffle(FIXX.filter(x=>x.lv===lv).slice()),i:0,ok:0};
+  drawFix(); goDyn();
+}
+function fixWords(s,ok){
+  return s.bad.split(' ').map((w,i)=>{
+    if(i!==s.bi) return esc(w);
+    return ok?('<span class="fixok">'+esc(s.opts[0])+'</span>'):('<span class="fixword">'+esc(w)+'</span>');
+  }).join(' ');
+}
+function drawFix(){
+  const root=document.getElementById('view-dyn');
+  if(ses3.i>=ses3.list.length){
+    if(!S.fx.includes(ses3.lv)){ S.fx.push(ses3.lv); touchStreak(); }
+    save();
+    root.innerHTML=`<button class="backbtn" data-back="level:${ses3.lv}">← ${LEVELS[ses3.lv].name}</button>
+    <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses3.ok}/${ses3.list.length}</div>
+    <p class="desc" style="margin-top:10px;">Frases corregidas. One word decides if it's proper.</p></div>
+    <button class="cta" id="fxagain">Otra vez</button>
+    <button class="cta" id="fxdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+    document.getElementById('fxagain').onclick=()=>renderFix(ses3.lv);
+    document.getElementById('fxdone').onclick=()=>renderLevel(ses3.lv);
+    bindRows(root);
+    return;
+  }
+  const s=ses3.list[ses3.i];
+  const opts=shuffle(s.opts.slice());
+  let solved=false;
+  root.innerHTML=`<button class="backbtn" data-back="level:${ses3.lv}">← ${LEVELS[ses3.lv].name}</button>
+    <p class="sectionnote" style="text-align:center;">${esc(s.c)} · ${ses3.i+1} of ${ses3.list.length}</p>
+    <div class="card" style="cursor:default;">
+      <div class="bigword" style="font-size:24px;" id="fixsent">${fixWords(s,false)}</div>
+      <p class="ctx">${esc(s.en)}</p>
+      <div class="tapcue" style="margin-top:6px;">Which word makes it proper?</div>
+      <div class="opts" id="fixopts">${opts.map(o=>'<button data-ok="'+(o===s.opts[0])+'">'+esc(o)+'</button>').join('')}</div>
+      <div class="notecard" id="fnotecard" style="display:none;"><span class="tag">Mexican note</span>${esc(s.n||'')}</div>
+      <button class="cta" id="fixnext" style="display:none; margin-top:14px;">Siguiente</button>
+    </div>`;
+  root.querySelectorAll('#fixopts button').forEach(btn=>{
+    btn.onclick=()=>{
+      if(solved) return; solved=true;
+      const good=btn.dataset.ok==='true';
+      if(good){ btn.classList.add('right'); ses3.ok++; touchStreak(); }
+      else { btn.classList.add('wrong'); const r=root.querySelector('#fixopts button[data-ok="true"]'); if(r) r.classList.add('right'); }
+      document.getElementById('fixsent').innerHTML=fixWords(s,true);
+      const nc=document.getElementById('fnotecard'); if(nc) nc.style.display='block';
+      const nb=document.getElementById('fixnext'); nb.style.display='block';
+      nb.textContent=good?'¡Órale! Siguiente':'Siguiente';
+      nb.onclick=()=>{ ses3.i++; save(); drawFix(); };
+    };
+  });
   bindRows(root);
 }
 
@@ -4167,6 +4255,7 @@ function bindRows(root){
   root.querySelectorAll('[data-cat]').forEach(r=>r.onclick=()=>renderLesson(currentLv, +r.dataset.cat));
   root.querySelectorAll('[data-gram]').forEach(r=>r.onclick=()=>renderGrammar(r.dataset.gram));
   root.querySelectorAll('[data-sent]').forEach(r=>r.onclick=()=>renderSentences(r.dataset.sent));
+  root.querySelectorAll('[data-fix]').forEach(r=>r.onclick=()=>renderFix(r.dataset.fix));
   root.querySelectorAll('[data-band]').forEach(r=>r.onclick=()=>renderBand(r.dataset.band));
 }
 let currentLv=null;
@@ -4175,13 +4264,14 @@ renderLevel=function(lv){ currentLv=lv; _renderLevel(lv); };
 
 /* ---- history: back button and swipe-back go one page back ---- */
 let pushedAny=false;
-const NAV_ORIG={band:renderBand,level:renderLevel,lesson:renderLesson,gram:renderGrammar,sent:renderSentences,lotpick:renderLoteriaPicker,lot:renderLoteria,pairs:renderPairs,song:renderSong,repaso:startRepaso,tab:goTab};
+const NAV_ORIG={band:renderBand,level:renderLevel,lesson:renderLesson,gram:renderGrammar,sent:renderSentences,fix:renderFix,lotpick:renderLoteriaPicker,lot:renderLoteria,pairs:renderPairs,song:renderSong,repaso:startRepaso,tab:goTab};
 function pushNav(token){ pushedAny=true; try{ history.pushState({t:token},''); }catch(e){} }
 renderBand=function(b){ pushNav('band:'+b); NAV_ORIG.band(b); };
 renderLevel=function(lv){ pushNav('level:'+lv); NAV_ORIG.level(lv); };
 renderLesson=function(lv,ci,extra){ pushNav('cat:'+lv+'|'+ci); NAV_ORIG.lesson(lv,ci,extra); };
 renderGrammar=function(id){ pushNav('gram:'+id); NAV_ORIG.gram(id); };
 renderSentences=function(lv){ pushNav('sent:'+lv); NAV_ORIG.sent(lv); };
+renderFix=function(lv){ pushNav('fix:'+lv); NAV_ORIG.fix(lv); };
 renderLoteriaPicker=function(){ pushNav('lotpick'); NAV_ORIG.lotpick(); };
 renderLoteria=function(b){ pushNav('lot:'+b); NAV_ORIG.lot(b); };
 renderPairs=function(){ pushNav('pairs'); NAV_ORIG.pairs(); };
@@ -4195,6 +4285,7 @@ function runToken(t){
   else if(t.startsWith('cat:')){ const p=t.slice(4).split('|'); NAV_ORIG.lesson(p[0],+p[1]); }
   else if(t.startsWith('gram:')) NAV_ORIG.gram(t.slice(5));
   else if(t.startsWith('sent:')) NAV_ORIG.sent(t.slice(5));
+  else if(t.startsWith('fix:')) NAV_ORIG.fix(t.slice(4));
   else if(t==='lotpick') NAV_ORIG.lotpick();
   else if(t.startsWith('lot:')) NAV_ORIG.lot(t.slice(4));
   else if(t==='pairs') NAV_ORIG.pairs();
@@ -4238,7 +4329,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=29;
+<script>const APP_VER=30;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
