@@ -212,7 +212,7 @@
     </div>
     <button class="cta" id="startcta">Empezar la lección</button>
     <div class="linkrow" id="chooseany">elegir otra categoría →</div>
-    <div id="repslot"></div>
+    <div id="repslot"></div><div id="mqslot"></div>
   </section>
 
   <!-- APRENDER -->
@@ -3675,9 +3675,10 @@ function renderSentences(lv){
 function drawAssembly(){
   const root=document.getElementById('view-dyn');
   if(ses2.i>=ses2.list.length){
+    if(ses2.review){ reviewAdvance(); return; }
     if(!S.sx.includes(ses2.lv)){ S.sx.push(ses2.lv); touchStreak(); }
     save();
-    root.innerHTML=`<button class="backbtn" data-back="level:${ses2.lv}">← ${LEVELS[ses2.lv].name}</button>
+    root.innerHTML=`<button class="backbtn" data-back="${ses2.review?'hoy':'level:'+ses2.lv}">← ${ses2.review?'Errores':LEVELS[ses2.lv].name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses2.ok}/${ses2.list.length}</div>
     <p class="desc" style="margin-top:10px;">Frases armadas. The wrong words are the ones that sound almost right.</p></div>
     <button class="cta" id="againbtn">Otra vez</button>
@@ -3693,7 +3694,7 @@ function drawAssembly(){
   const pool=target.concat((s.x||[]).map(strip));
   const bank=shuffle(pool.filter((t,i)=>pool.indexOf(t)===i).slice());
   let placed=[],tries=0,solved=false,won=false;
-  root.innerHTML=`<button class="backbtn" data-back="level:${ses2.lv}">← ${LEVELS[ses2.lv].name}</button>
+  root.innerHTML=`<button class="backbtn" data-back="${ses2.review?'hoy':'level:'+ses2.lv}">← ${ses2.review?'Errores':LEVELS[ses2.lv].name}</button>
     <p class="sectionnote" style="text-align:center;">${esc(s.c)} · ${ses2.i+1} of ${ses2.list.length}</p>
     <div class="card" style="cursor:default;">
       <div class="bigword" style="font-size:24px;">${esc(s.en)}</div>
@@ -3722,16 +3723,16 @@ function drawAssembly(){
     setTimeout(()=>ansrow.classList.remove('good','bad'),700);
   }
   btn.onclick=()=>{
-    if(solved){ if(won) ses2.ok++; touchStreak(); ses2.i++; save(); drawAssembly(); return; }
+    if(solved){ if(won){ ses2.ok++; mqHit('s:'+SENT.indexOf(s)); } touchStreak(); ses2.i++; save(); drawAssembly(); return; }
     if(placed.length!==target.length){ flash(false); return; }
     const built=placed.map(k=>bank[k]).join(' ');
     if(built===target.join(' ')){
-      solved=true; won=true; flash(true); nc.style.display='block';
+      solved=true; won=true; mqHit('s:'+SENT.indexOf(s)); flash(true); nc.style.display='block';
       btn.textContent='¡Órale! Siguiente';
     } else {
       tries++;
       if(tries>=2){
-        solved=true; nc.style.display='block';
+        solved=true; mqAdd('s:'+SENT.indexOf(s)); nc.style.display='block';
         fb.innerHTML='La frase correcta: <b>'+esc(s.es)+'</b>';
         ansrow.classList.add('bad');
         btn.textContent='Siguiente';
@@ -3814,8 +3815,8 @@ function drawFix(){
     btn.onclick=()=>{
       if(solved) return; solved=true;
       const good=btn.dataset.ok==='true';
-      if(good){ btn.classList.add('right'); ses3.ok++; touchStreak(); }
-      else { btn.classList.add('wrong'); const r=root.querySelector('#fixopts button[data-ok="true"]'); if(r) r.classList.add('right'); }
+      if(good){ btn.classList.add('right'); ses3.ok++; touchStreak(); mqHit('f:'+FIXX.indexOf(s)); }
+      else { btn.classList.add('wrong'); const r=root.querySelector('#fixopts button[data-ok="true"]'); if(r) r.classList.add('right'); mqAdd('f:'+FIXX.indexOf(s)); }
       document.getElementById('fixsent').innerHTML=fixWords(s,true);
       const nc=document.getElementById('fnotecard'); if(nc) nc.style.display='block';
       const nb=document.getElementById('fixnext'); nb.style.display='block';
@@ -3931,8 +3932,8 @@ function drawDrill(){
     btn.onclick=()=>{
       if(gs.locked) return; gs.locked=true;
       const ok=btn.dataset.ok==='true';
-      if(ok){ btn.classList.add('right'); gs.ok++; }
-      else{ btn.classList.add('wrong'); root.querySelectorAll('.opts button').forEach(x=>{ if(x.dataset.ok==='true') x.classList.add('right'); }); }
+      if(ok){ btn.classList.add('right'); gs.ok++; mqHit('g:'+gs.id+':'+gs.i); }
+      else{ btn.classList.add('wrong'); root.querySelectorAll('.opts button').forEach(x=>{ if(x.dataset.ok==='true') x.classList.add('right'); }); mqAdd('g:'+gs.id+':'+gs.i); }
       document.getElementById('why').textContent=why;
       setTimeout(()=>{ gs.locked=false; gs.i++; drawDrill(); }, ok?1400:2600);
     };
@@ -4246,6 +4247,7 @@ function bindRows(root){
     const t=b.dataset.back;
     if(pushedAny){ history.back(); return; }
     if(t==='aprender') goTab('aprender');
+    else if(t==='hoy') goTab('hoy');
     else if(t.startsWith('band:')) renderBand(t.slice(5));
     else if(t.startsWith('level:')) renderLevel(t.slice(6));
     else if(t==='jugar') goTab('jugar');
@@ -4264,7 +4266,7 @@ renderLevel=function(lv){ currentLv=lv; _renderLevel(lv); };
 
 /* ---- history: back button and swipe-back go one page back ---- */
 let pushedAny=false;
-const NAV_ORIG={band:renderBand,level:renderLevel,lesson:renderLesson,gram:renderGrammar,sent:renderSentences,fix:renderFix,lotpick:renderLoteriaPicker,lot:renderLoteria,pairs:renderPairs,song:renderSong,repaso:startRepaso,tab:goTab};
+const NAV_ORIG={band:renderBand,level:renderLevel,lesson:renderLesson,gram:renderGrammar,sent:renderSentences,fix:renderFix,lotpick:renderLoteriaPicker,lot:renderLoteria,pairs:renderPairs,song:renderSong,repaso:startRepaso,review:startReview,tab:goTab};
 function pushNav(token){ pushedAny=true; try{ history.pushState({t:token},''); }catch(e){} }
 renderBand=function(b){ pushNav('band:'+b); NAV_ORIG.band(b); };
 renderLevel=function(lv){ pushNav('level:'+lv); NAV_ORIG.level(lv); };
@@ -4278,6 +4280,86 @@ renderPairs=function(){ pushNav('pairs'); NAV_ORIG.pairs(); };
 renderSong=function(n){ pushNav('song:'+n); NAV_ORIG.song(n); };
 startRepaso=function(){ pushNav('repaso'); NAV_ORIG.repaso(); };
 goTab=function(id){ pushNav('tab:'+id); NAV_ORIG.tab(id); };
+/* ---- mistake queue ---- */
+S.mq=S.mq||{};
+function mqAdd(k){ S.mq=S.mq||{}; if(S.mq[k]) S.mq[k].streak=0; else S.mq[k]={streak:0}; save(); }
+function mqHit(k){ S.mq=S.mq||{}; const e=S.mq[k]; if(!e) return; e.streak=(e.streak||0)+1; if(e.streak>=2) delete S.mq[k]; save(); paintProgress(); }
+let rq=null;
+function startReview(){
+  const keys=shuffle(Object.keys(S.mq||{}));
+  if(!keys.length){ goTab('hoy'); return; }
+  rq={list:keys,i:0,ok:0,n:keys.length};
+  goDyn(); renderReview();
+}
+function reviewAdvance(){ if(rq) rq.i++; renderReview(); }
+function renderReview(){
+  if(!rq){ goTab('hoy'); return; }
+  const alive=Object.keys(S.mq||{}).length;
+  if(rq.i>=rq.list.length){
+    const root=document.getElementById('view-dyn');
+    root.innerHTML=`<button class="backbtn" data-back="hoy">← Hoy</button>
+    <div class="card" style="cursor:default;"><div class="summary"><div class="big">${rq.ok}/${rq.n}</div>
+    <p class="desc" style="margin-top:10px;">${alive?alive+' left in the queue — they come back on the next pass.':'Queue clear. Missed drills come back until they are right twice.'}</p></div>
+    <button class="cta" id="rqdone">Listo</button></div>`;
+    document.getElementById('rqdone').onclick=()=>{ rq=null; goTab('hoy'); };
+    bindRows(root); return;
+  }
+  const k=rq.list[rq.i];
+  if(!(S.mq||{})[k]){ rq.i++; renderReview(); return; }
+  const root=document.getElementById('view-dyn');
+  let head='';
+  if(k.startsWith('g:')){
+    const rest=k.slice(2), li=rest.lastIndexOf(':');
+    const g=GRAM[rest.slice(0,li)];
+    if(!g||!g.d[+rest.slice(li+1)]){ rq.i++; renderReview(); return; }
+    const [sent,a,b,why]=g.d[+rest.slice(li+1)];
+    head=`<p class="sectionnote" style="text-align:center;">${esc(g.t)} · mistake ${rq.i+1} of ${rq.n}</p>
+    <div class="card" style="cursor:default;">
+      <div class="lessonhead">${esc(g.t)}</div>
+      <div class="sentence">${esc(sent)}</div>
+      <div class="opts"><button data-ok="1">${esc(a)}</button><button data-ok="0">${esc(b)}</button></div>
+      <div class="why" id="rqwhy" style="display:none;"></div>
+      <button class="cta" id="rqnext" style="display:none; margin-top:14px;">Siguiente</button>
+    </div>`;
+  } else if(k.startsWith('f:')){
+    const s=FIXX[+k.slice(2)];
+    if(!s){ rq.i++; renderReview(); return; }
+    const opts=shuffle(s.opts.slice());
+    head=`<p class="sectionnote" style="text-align:center;">${esc(s.c)} · mistake ${rq.i+1} of ${rq.n}</p>
+    <div class="card" style="cursor:default;">
+      <div class="bigword" style="font-size:24px;" id="fixsent">${fixWords(s,false)}</div>
+      <p class="ctx">${esc(s.en)}</p>
+      <div class="tapcue" style="margin-top:6px;">Which word makes it proper?</div>
+      <div class="opts" id="fixopts">${opts.map(o=>'<button data-ok="'+(o===s.opts[0])+'">'+esc(o)+'</button>').join('')}</div>
+      <div class="notecard" id="fnotecard" style="display:none;"><span class="tag">Mexican note</span>${esc(s.n||'')}</div>
+      <button class="cta" id="rqnext" style="display:none; margin-top:14px;">Siguiente</button>
+    </div>`;
+  } else {
+    const s=SENT[+k.slice(2)];
+    if(!s){ rq.i++; renderReview(); return; }
+    ses2={list:[s], lv:s.lv, i:0, ok:0, review:true};
+    drawAssembly(); return;
+  }
+  root.innerHTML=`<button class="backbtn" data-back="hoy">← Hoy</button>`+head;
+  let done=false;
+  root.querySelectorAll('.opts button').forEach(btn=>{
+    btn.onclick=()=>{
+      if(done) return; done=true;
+      const good=btn.dataset.ok==='1';
+      if(good){ btn.classList.add('right'); rq.ok++; mqHit(k); }
+      else { btn.classList.add('wrong'); const r=root.querySelector('.opts button[data-ok="1"]'); if(r) r.classList.add('right'); mqAdd(k); }
+      const w=document.getElementById('rqwhy');
+      if(w){ w.textContent=good?'Still yours — one more right clears it.':'Comes back until you get it right twice.'; w.style.display='block'; }
+      const nc=document.getElementById('fnotecard'); if(nc) nc.style.display='block';
+      const nb=document.getElementById('rqnext'); nb.style.display='block';
+      nb.textContent=good?'¡Órale! Siguiente':'Siguiente';
+      nb.onclick=reviewAdvance;
+    };
+  });
+  bindRows(root);
+}
+const _startReview=startReview;
+startReview=function(){ pushNav('review'); _startReview(); };
 function runToken(t){
   if(t.startsWith('tab:')) NAV_ORIG.tab(t.slice(4));
   else if(t.startsWith('band:')) NAV_ORIG.band(t.slice(5));
@@ -4291,6 +4373,7 @@ function runToken(t){
   else if(t==='pairs') NAV_ORIG.pairs();
   else if(t.startsWith('song:')) NAV_ORIG.song(t.slice(5));
   else if(t==='repaso') NAV_ORIG.repaso();
+  else if(t==='review') NAV_ORIG.review();
   else NAV_ORIG.tab('hoy');
 }
 window.addEventListener('popstate',function(e){
@@ -4316,6 +4399,10 @@ function paintProgress(){
   if(rs){ const due=dueWords();
     rs.innerHTML=due.length>=3?'<div class="card" id="repocard" style="cursor:pointer; margin-top:10px;"><h2>Repaso <span class="arrow">→</span></h2><p class="desc">'+due.length+' words came back due today — a quick pass keeps them.</p></div>':'';
     const rc=document.getElementById('repocard'); if(rc) rc.onclick=startRepaso; }
+    const mc=document.getElementById('mqslot');
+    if(mc){ const mk=Object.keys(S.mq||{}).length;
+      mc.innerHTML=mk>0?'<div class="card" id="mqcard" style="cursor:pointer; margin-top:10px;"><h2>Errores <span class="arrow">→</span></h2><p class="desc">'+mk+' '+(mk===1?'drill':'drills')+' you missed. Right twice clears one.</p></div>':'';
+      const mqc=document.getElementById('mqcard'); if(mqc) mqc.onclick=startReview; }
   const tp=document.getElementById('todaypick');
   if(tp){ const p=dailyPick(); tp.textContent=p?('Today’s pick: '+CATS[p[0]][p[1]][0]+' · '+LEVELS[p[0]].name):'All '+TOTAL_WORDS+' known — pick anything in Aprender'; }
 }
@@ -4329,7 +4416,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=31;
+<script>const APP_VER=32;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
