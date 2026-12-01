@@ -4348,9 +4348,10 @@ function renderReview(){
       if(done) return; done=true;
       const good=btn.dataset.ok==='1';
       if(good){ btn.classList.add('right'); rq.ok++; mqHit(k); }
+      const cleared=good && !((S.mq||{})[k]);
       else { btn.classList.add('wrong'); const r=root.querySelector('.opts button[data-ok="1"]'); if(r) r.classList.add('right'); mqAdd(k); }
       const w=document.getElementById('rqwhy');
-      if(w){ w.textContent=good?'Still yours — one more right clears it.':'Comes back until you get it right twice.'; w.style.display='block'; }
+      if(w){ w.textContent=good?(cleared?'Cleared — gone from the queue.':'Still yours — one more right clears it.'):'Comes back until you get it right twice.'; w.style.display='block'; }
       const nc=document.getElementById('fnotecard'); if(nc) nc.style.display='block';
       const nb=document.getElementById('rqnext'); nb.style.display='block';
       nb.textContent=good?'¡Órale! Siguiente':'Siguiente';
@@ -4417,7 +4418,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 33;
+<script>const APP_VER = 34;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
