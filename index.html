@@ -84,6 +84,16 @@
     display:inline-block; background:rgba(242,106,27,.14); color:var(--accent);
     border-radius:999px; padding:3px 10px; font-size:12.5px; font-weight:800; letter-spacing:.02em;
   }
+
+  .lyrics{margin-top:14px; border-top:1px solid var(--line);}
+  .lyr{padding:12px 2px; border-bottom:1px solid var(--line); transition:background .2s var(--ease), padding .2s var(--ease);}
+  .lyr p{margin:0;}
+  .lyr .es{font-size:16.5px; font-weight:600; line-height:1.35;}
+  .lyr .en{font-size:12.5px; color:var(--dim); margin-top:3px;}
+  .lyr.on{background:var(--card2); padding:12px 10px; border-radius:10px;}
+  .lyr.on .es{color:var(--accent);}
+  .lyr.on .en{color:var(--muted);}
+  .cta.songstop{background:#2B2823; color:var(--text);}
   .backbtn{
     display:inline-flex; align-items:center; gap:8px; background:none; border:0;
     color:var(--accent); font:inherit; font-weight:800; font-size:17px; padding:10px 0 14px; cursor:pointer;
@@ -3534,6 +3544,7 @@ function show(id){
   window.scrollTo({top:0});
 }
 function goTab(id){
+  if(window.stopSong&&songPlayer) stopSong();
   dynOpen=false;
   show(id);
   if(id==='palabras') renderPicker();
@@ -3825,14 +3836,108 @@ function drawPairs(){
     }
   });
 }
+/* ================= CANCIONES: letra + melodía ================= */
+const SONGS={
+ 'Las Mañanitas':{bpm:100,root:43,lines:[
+  ['Estas son las mañanitas','These are the little mornings',[[62,.75],[62,.75],[67,1],[67,.75],[66,.75],[67,.75],[69,1.25]]],
+  ['que cantaba el rey David','that King David used to sing',[[66,.75],[67,.75],[69,.75],[71,.75],[67,.75],[69,.75],[71,.75],[72,1.25]]],
+  ['hoy por ser tu cumpleaños','and because today is your birthday',[[72,.75],[72,.75],[71,.75],[69,.75],[67,.75],[66,.75],[69,1.25]]],
+  ['te las cantamos a ti','we sing them to you',[[67,.75],[66,.75],[67,.75],[69,.75],[71,.75],[72,.75],[69,.75],[67,1.25]]],
+  ['Despierta, mi bien, despierta','Wake up, my dear, wake up',[[71,.75],[69,.75],[66,.75],[66,.75],[67,.75],[69,.75],[71,.75],[67,1.25]]],
+  ['mira que ya amaneció','look, the morning has broken',[[71,.75],[69,.75],[66,.75],[66,.75],[67,.75],[69,.75],[71,1.25]]],
+  ['ya los pajaritos cantan','the little birds are already singing',[[67,.75],[67,.75],[72,.75],[72,.75],[74,.75],[72,.75],[71,.75],[69,1.25]]],
+  ['la luna ya se metió','and the moon has gone to bed',[[66,.75],[67,.75],[69,.75],[71,.75],[72,.75],[69,.75],[67,1.5]]]
+ ]},
+ 'La Cucaracha':{bpm:126,root:41,lines:[
+  ['La cucaracha','The cockroach',[[60,.5],[60,.5],[60,.5],[65,.5],[69,1.5]]],
+  ['la cucaracha','the cockroach',[[60,.5],[60,.5],[60,.5],[65,.5],[69,1.5]]],
+  ['ya no puede caminar','can’t walk anymore',[[65,.5],[65,.5],[64,.5],[64,.5],[62,.5],[62,1.5]]],
+  ['porque no tiene','because it doesn’t have',[[60,.5],[60,.5],[60,.5],[60,.5],[64,.5],[67,1.5]]],
+  ['porque le falta','because it’s missing',[[60,.5],[60,.5],[60,.5],[64,.5],[67,1.5]]],
+  ['la patita de atrás','the little back leg',[[72,.5],[74,.5],[72,.5],[70,.5],[69,.5],[67,.5],[65,1.5]]]
+ ]},
+ 'Cielito Lindo':{bpm:144,root:48,lines:[
+  ['De la sierra morena','From the Sierra Morena',[[72,.75],[72,.75],[69,.5],[71,.5],[67,1.5]]],
+  ['cielito lindo','my lovely little sky',[[72,.75],[72,.75],[69,.5],[71,.5],[67,1.5]]],
+  ['vienen bajando','they come down',[[72,.5],[72,.5],[69,.5],[71,.5],[67,.5],[65,.5],[62,1.5]]],
+  ['un par de ojitos negros','a pair of little black eyes',[[71,.5],[71,.5],[71,.5],[69,.5],[67,.5],[65,.5],[65,.5],[62,1.5]]],
+  ['cielito lindo','my lovely little sky',[[76,.5],[74,.5],[72,.5],[69,1.5]]],
+  ['de contrabando','smuggled in',[[67,.5],[69,.5],[69,.5],[67,.5],[69,.5],[67,.5],[65,.5],[65,.5],[62,1.5]]],
+  ['Ay, ay, ay, ay','Oh, oh, oh, oh',[[76,.5],[77,.5],[79,.75],[79,.75]]],
+  ['canta y no llores','sing and don’t cry',[[79,.5],[77,.5],[76,.5],[74,.5],[72,1.5]]],
+  ['porque cantando se alegran','because singing gladdens',[[74,.5],[74,.5],[76,.5],[77,.5],[79,.75],[79,.5],[79,.5],[77,.5],[76,.5],[74,.5],[72,1.25]]],
+  ['cielito lindo','my lovely little sky',[[76,.5],[74,.5],[72,.5],[69,1.5]]],
+  ['los corazones','the hearts',[[74,.5],[74,.5],[72,.5],[76,.5],[74,.5],[72,1.5]]]
+ ]}
+};
+let songPlayer=null, songUserScroll=false;
+function stopSong(){
+  if(songPlayer){ try{songPlayer.ctx.close();}catch(e){} if(songPlayer.raf)cancelAnimationFrame(songPlayer.raf); songPlayer=null; }
+  document.querySelectorAll('.lyr.on').forEach(e=>e.classList.remove('on'));
+  const b=document.getElementById('songplay');
+  if(b){ b.textContent='Reproducir la melodía'; b.classList.remove('songstop'); }
+}
+function playSong(name){
+  stopSong();
+  const S=SONGS[name]; if(!S) return;
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+  const ctx=new AC(); if(ctx.state==='suspended') ctx.resume();
+  const spb=60/S.bpm, f=m=>440*Math.pow(2,(m-69)/12);
+  const master=ctx.createGain(); master.gain.value=.5; master.connect(ctx.destination);
+  const t0=ctx.currentTime+.15; const lineT=[]; let t=t0;
+  for(const L of S.lines){
+    lineT.push(t); let lt=t;
+    for(const nd of L[2]){
+      const dur=nd[1]*spb;
+      const o=ctx.createOscillator(); o.type='triangle'; o.frequency.value=f(nd[0]);
+      const g=ctx.createGain();
+      g.gain.setValueAtTime(0,lt); g.gain.linearRampToValueAtTime(.3,lt+.03);
+      g.gain.setValueAtTime(.26,lt+dur*.7); g.gain.linearRampToValueAtTime(0,lt+dur*.98);
+      o.connect(g); g.connect(master); o.start(lt); o.stop(lt+dur);
+      lt+=dur;
+    }
+    const bo=ctx.createOscillator(); bo.type='sine'; bo.frequency.value=f(S.root);
+    const bg=ctx.createGain();
+    bg.gain.setValueAtTime(0,t); bg.gain.linearRampToValueAtTime(.16,t+.05); bg.gain.linearRampToValueAtTime(0,t+spb*2);
+    bo.connect(bg); bg.connect(master); bo.start(t); bo.stop(t+spb*2);
+    t=lt+spb*.35;
+  }
+  const end=t;
+  const rows=[...document.querySelectorAll('#view-dyn .lyr')];
+  songUserScroll=false;
+  const onScroll=()=>{ if(songPlayer) songUserScroll=true; };
+  window.addEventListener('touchmove',onScroll,{passive:true});
+  window.addEventListener('wheel',onScroll,{passive:true});
+  songPlayer={ctx,raf:0,lastIdx:-1,clean:()=>{window.removeEventListener('touchmove',onScroll);window.removeEventListener('wheel',onScroll);}};
+  const tick=()=>{
+    if(!songPlayer) return;
+    const el=ctx.currentTime-t0;
+    let idx=-1; for(let i=0;i<lineT.length;i++){ if(el>=lineT[i]-t0) idx=i; else break; }
+    rows.forEach((r,i)=>r.classList.toggle('on',i===idx));
+    if(idx>=0&&idx!==songPlayer.lastIdx){ songPlayer.lastIdx=idx; const r=rows[idx]; if(r&&!songUserScroll) r.scrollIntoView({behavior:'smooth',block:'center'}); }
+    if(el>=end){ stopSong(); return; }
+    songPlayer.raf=requestAnimationFrame(tick);
+  };
+  tick();
+  const b=document.getElementById('songplay'); if(b){ b.textContent='Detener'; b.classList.add('songstop'); }
+}
 function renderSong(name){
+  const S=SONGS[name];
   const root=document.getElementById('view-dyn');
+  if(!S){
+    root.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+    <div class="card" style="cursor:default;"><h2>${esc(name)}</h2>
+    <p class="desc">La letra de esta canción llega con la próxima entrega.</p></div>`;
+    bindRows(root); goDyn(); return;
+  }
+  const rowsHtml=S.lines.map(L=>`<div class="lyr"><p class="es">${esc(L[0])}</p><p class="en">${esc(L[1])}</p></div>`).join('');
   root.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
   <div class="card" style="cursor:default;"><h2>${esc(name)}</h2>
-  <p class="desc">The words are ready. What's missing is a voice: the studio that records your own takes arrives with the next stage. The song waits for yours.</p>
-  <button class="cta" id="songback" style="margin-top:14px; background:#2B2823; color:var(--text);">Back to Jugar</button></div>`;
+  <p class="desc" style="margin-top:8px;">La melodía suena aquí mismo. Cada verso lleva su inglés pequeño debajo; la línea naranja marca por dónde va.</p>
+  <button class="cta" id="songplay" style="margin-top:12px;">Reproducir la melodía</button>
+  <div class="lyrics">${rowsHtml}</div></div>`;
   bindRows(root);
-  document.getElementById('songback').onclick=()=>goTab('jugar');
+  document.getElementById('songplay').onclick=()=>{ songPlayer?stopSong():playSong(name); };
   goDyn();
 }
 
@@ -3958,7 +4063,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=19;
+<script>const APP_VER=20;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
