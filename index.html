@@ -4182,7 +4182,7 @@ renderLevel=function(lv){ pushNav('level:'+lv); NAV_ORIG.level(lv); };
 renderLesson=function(lv,ci,extra){ pushNav('cat:'+lv+'|'+ci); NAV_ORIG.lesson(lv,ci,extra); };
 renderGrammar=function(id){ pushNav('gram:'+id); NAV_ORIG.gram(id); };
 renderSentences=function(lv){ pushNav('sent:'+lv); NAV_ORIG.sent(lv); };
-renderLoteriaPicker=function(){ pushNav('lotpick'); NAV_ORIG.lotp(); };
+renderLoteriaPicker=function(){ pushNav('lotpick'); NAV_ORIG.lotpick(); };
 renderLoteria=function(b){ pushNav('lot:'+b); NAV_ORIG.lot(b); };
 renderPairs=function(){ pushNav('pairs'); NAV_ORIG.pairs(); };
 renderSong=function(n){ pushNav('song:'+n); NAV_ORIG.song(n); };
@@ -4195,7 +4195,7 @@ function runToken(t){
   else if(t.startsWith('cat:')){ const p=t.slice(4).split('|'); NAV_ORIG.lesson(p[0],+p[1]); }
   else if(t.startsWith('gram:')) NAV_ORIG.gram(t.slice(5));
   else if(t.startsWith('sent:')) NAV_ORIG.sent(t.slice(5));
-  else if(t==='lotpick') NAV_ORIG.lotp();
+  else if(t==='lotpick') NAV_ORIG.lotpick();
   else if(t.startsWith('lot:')) NAV_ORIG.lot(t.slice(4));
   else if(t==='pairs') NAV_ORIG.pairs();
   else if(t.startsWith('song:')) NAV_ORIG.song(t.slice(5));
@@ -4238,7 +4238,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=28;
+<script>const APP_VER=29;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
