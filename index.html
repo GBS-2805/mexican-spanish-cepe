@@ -145,6 +145,7 @@
   .opts button:active{transform:scale(.98);}
   .opts button.right{border-color:var(--accent); background:rgba(242,106,27,.16);}
   .opts button.wrong{border-color:#5A2C22; opacity:.6; animation:shake .3s var(--ease);}
+  .row.locked{opacity:.55;}
   @keyframes shake{0%,100%{transform:translateX(0);} 30%{transform:translateX(-6px);} 60%{transform:translateX(5px);}}
   .why{color:var(--muted); font-size:14.5px; line-height:1.45; margin:14px 0 0;}
   .lessonhead{font-family:'Fraunces', Georgia, serif; font-size:26px; font-weight:700; margin:6px 0 10px;}
@@ -3594,11 +3595,12 @@ function renderBand(band){
     let known=0,total=0;
     CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{ total++; if(isKnown(lv+'|'+w[0])) known++; }));
     const gcount=GRAM && Object.values(GRAM).filter(g=>g.lv===lv).length;
-    root.appendChild(el(`<div class="row" data-level="${lv}">
+    const open=levelUnlocked(lv);
+    root.appendChild(el(`<div class="row${open?'':' locked'}" data-level="${lv}">
       <div><div class="rname">${L.name} <span style="color:var(--dim); font-weight:700;">${L.mc}</span></div>
-      <div class="rnote">${L.listening==='coming'?'Listening coming soon':'Listening: '+L.listening}</div>
+      <div class="rnote">${open?(L.listening==='coming'?'Listening coming soon':'Listening: '+L.listening):'Locked · pasa el examen del nivel anterior'}</div>
       <div class="rbar"><div style="width:${total?Math.round(known/total*100):0}%"></div></div></div>
-      <div class="rmeta">${known}/${total} words${gcount?' · '+gcount+' grammar':''}</div>
+      <div class="rmeta">${open?known+'/'+total+' words'+(gcount?' · '+gcount+' grammar':''):'locked'}</div>
     </div>`));
   });
   root.appendChild(el(`<p class="sectionnote" style="margin-top:10px;">CEPE runs about 108 hours per level in person. This app covers the levels in order, honestly, a piece at a time.</p>`));
@@ -3639,6 +3641,10 @@ function renderLevel(lv){
   } else {
     root.appendChild(el(`<div class="sectionlabel">Grammar · Gramática</div><p class="sectionnote">Grammar for this level: not yet.</p>`));
   }
+  const ckdoneAlready=S.ck&&S.ck[lv];
+  const nextLv=LEVEL_ORDER[LEVEL_ORDER.indexOf(lv)+1];
+  root.appendChild(el(`<div class="sectionlabel">Checkpoint · Examen</div>`));
+  root.appendChild(el(`<div class="row" data-ckpt="${lv}"><div><div class="rname">Examen del nivel</div><div class="rnote">6 words from this level · pass 5 of 6${nextLv&&!ckdoneAlready?' to open '+LEVELS[nextLv].name:''}</div></div><div class="rmeta">${ckdoneAlready?'passed ✓':'open'}</div></div>`));
   bindRows(root); goDyn();
 }
 
@@ -4259,7 +4265,8 @@ function bindRows(root){
     else if(t==='jugar') goTab('jugar');
     else if(t==='lotpick') renderLoteriaPicker();
   });
-  root.querySelectorAll('[data-level]').forEach(r=>r.onclick=()=>renderLevel(r.dataset.level));
+  root.querySelectorAll('[data-level]').forEach(r=>r.onclick=()=>{ if(!levelUnlocked(r.dataset.level)) return; renderLevel(r.dataset.level); });
+  root.querySelectorAll('[data-ckpt]').forEach(r=>r.onclick=()=>renderCkpt(r.dataset.ckpt));
   root.querySelectorAll('[data-cat]').forEach(r=>r.onclick=()=>renderLesson(currentLv, +r.dataset.cat));
   root.querySelectorAll('[data-gram]').forEach(r=>r.onclick=()=>renderGrammar(r.dataset.gram));
   root.querySelectorAll('[data-sent]').forEach(r=>r.onclick=()=>renderSentences(r.dataset.sent));
@@ -4272,7 +4279,7 @@ renderLevel=function(lv){ currentLv=lv; _renderLevel(lv); };
 
 /* ---- history: back button and swipe-back go one page back ---- */
 let pushedAny=false;
-const NAV_ORIG={band:renderBand,level:renderLevel,lesson:renderLesson,gram:renderGrammar,sent:renderSentences,fix:renderFix,lotpick:renderLoteriaPicker,lot:renderLoteria,pairs:renderPairs,song:renderSong,repaso:startRepaso,review:startReview,tab:goTab};
+const NAV_ORIG={band:renderBand,level:renderLevel,lesson:renderLesson,gram:renderGrammar,sent:renderSentences,fix:renderFix,lotpick:renderLoteriaPicker,lot:renderLoteria,pairs:renderPairs,song:renderSong,repaso:startRepaso,review:startReview,ckpt:renderCkpt,tab:goTab};
 function pushNav(token){ pushedAny=true; try{ history.pushState({t:token},''); }catch(e){} }
 renderBand=function(b){ pushNav('band:'+b); NAV_ORIG.band(b); };
 renderLevel=function(lv){ pushNav('level:'+lv); NAV_ORIG.level(lv); };
@@ -4280,12 +4287,66 @@ renderLesson=function(lv,ci,extra){ pushNav('cat:'+lv+'|'+ci); NAV_ORIG.lesson(l
 renderGrammar=function(id){ pushNav('gram:'+id); NAV_ORIG.gram(id); };
 renderSentences=function(lv){ pushNav('sent:'+lv); NAV_ORIG.sent(lv); };
 renderFix=function(lv){ pushNav('fix:'+lv); NAV_ORIG.fix(lv); };
+renderCkpt=function(lv){ pushNav('ckpt:'+lv); NAV_ORIG.ckpt(lv); };
 renderLoteriaPicker=function(){ pushNav('lotpick'); NAV_ORIG.lotpick(); };
 renderLoteria=function(b){ pushNav('lot:'+b); NAV_ORIG.lot(b); };
 renderPairs=function(){ pushNav('pairs'); NAV_ORIG.pairs(); };
 renderSong=function(n){ pushNav('song:'+n); NAV_ORIG.song(n); };
 startRepaso=function(){ pushNav('repaso'); NAV_ORIG.repaso(); };
 goTab=function(id){ pushNav('tab:'+id); NAV_ORIG.tab(id); };
+/* ---- level checkpoints ---- */
+S.ck=S.ck||{};
+const LEVEL_ORDER=Object.keys(LEVELS);
+function lvKnownCount(lv){ let n=0; CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{ if(isKnown(lv+'|'+w[0])) n++; })); return n; }
+function levelUnlocked(lv){
+  const i=LEVEL_ORDER.indexOf(lv);
+  if(i<=0) return true;
+  return (S.ck&&S.ck[LEVEL_ORDER[i-1]]) || lvKnownCount(lv)>0;
+}
+let ck=null;
+function renderCkpt(lv){
+  const pool=[]; CATS[lv].forEach(([c,ws])=>ws.forEach(w=>pool.push(w)));
+  ck={lv,qs:shuffle(pool.slice()).slice(0,6),i:0,ok:0,locked:false};
+  drawCkpt(); goDyn();
+}
+function drawCkpt(){
+  const root=document.getElementById('view-dyn');
+  const L=LEVELS[ck.lv];
+  if(ck.i>=ck.qs.length){
+    const pass=ck.ok>=5;
+    const nextLv=LEVEL_ORDER[LEVEL_ORDER.indexOf(ck.lv)+1];
+    if(pass){ S.ck=S.ck||{}; if(!S.ck[ck.lv]){ S.ck[ck.lv]=true; touchStreak(); } save(); }
+    root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${L.name}</button>
+    <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ck.ok}/${ck.qs.length}</div>
+    <p class="desc" style="margin-top:10px;">${pass?(nextLv?'Nivel pasado — '+LEVELS[nextLv].name+' unlocked.':'Nivel pasado. Superior is the last level.'):'Casi — 5 of 6 passes. The words stay yours; take it again anytime.'}</p></div>
+    ${pass?'':'<button class="cta" id="ckagain">Otra vez</button>'}
+    <button class="cta" id="ckdone" style="margin-top:10px; background:#2B2823; color:var(--text);">Listo</button></div>`;
+    const ab=document.getElementById('ckagain'); if(ab) ab.onclick=()=>renderCkpt(ck.lv);
+    document.getElementById('ckdone').onclick=()=>{ paintProgress(); renderLevel(ck.lv); };
+    bindRows(root); return;
+  }
+  const w=ck.qs[ck.i];
+  const opts=shuffle([w[1]].concat(shuffle(ck.qs.filter(x=>x!==w).map(x=>x[1])).slice(0,2)));
+  root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${LEVELS[ck.lv].name}</button>
+    <p class="sectionnote" style="text-align:center;">Examen · ${ck.i+1} of ${ck.qs.length}</p>
+    <div class="card" style="cursor:default;">
+      <div class="bigword">${esc(w[0])}</div>
+      <div class="opts">${opts.map(o=>`<button data-ok="${o===w[1]?1:0}">${esc(o)}</button>`).join('')}</div>
+      <div class="notecard" id="ckwhy" style="display:none;"><span class="tag">Mexican note</span>${esc(w[2]||'')}</div>
+    </div>`;
+  root.querySelectorAll('.opts button').forEach(btn=>{
+    btn.onclick=()=>{
+      if(ck.locked) return; ck.locked=true;
+      const good=btn.dataset.ok==='1';
+      if(good){ btn.classList.add('right'); ck.ok++; touchStreak(); }
+      else { btn.classList.add('wrong'); root.querySelectorAll('.opts button').forEach(x=>{ if(x.dataset.ok==='1') x.classList.add('right'); }); }
+      const nc=document.getElementById('ckwhy'); if(nc && w[2]) nc.style.display='block';
+      setTimeout(()=>{ ck.locked=false; ck.i++; drawCkpt(); }, good?1100:2200);
+    };
+  });
+  bindRows(root);
+}
+
 /* ---- mistake queue ---- */
 S.mq=S.mq||{};
 function mqAdd(k){ S.mq=S.mq||{}; if(S.mq[k]) S.mq[k].streak=0; else S.mq[k]={streak:0}; save(); }
@@ -4376,6 +4437,7 @@ function runToken(t){
   else if(t.startsWith('gram:')) NAV_ORIG.gram(t.slice(5));
   else if(t.startsWith('sent:')) NAV_ORIG.sent(t.slice(5));
   else if(t.startsWith('fix:')) NAV_ORIG.fix(t.slice(4));
+  else if(t.startsWith('ckpt:')) NAV_ORIG.ckpt(t.slice(5));
   else if(t==='lotpick') NAV_ORIG.lotpick();
   else if(t.startsWith('lot:')) NAV_ORIG.lot(t.slice(4));
   else if(t==='pairs') NAV_ORIG.pairs();
@@ -4424,7 +4486,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 36;
+<script>const APP_VER = 37;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
