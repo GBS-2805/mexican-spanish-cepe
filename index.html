@@ -4330,7 +4330,8 @@ function renderReview(){
       <div class="bigword" style="font-size:24px;" id="fixsent">${fixWords(s,false)}</div>
       <p class="ctx">${esc(s.en)}</p>
       <div class="tapcue" style="margin-top:6px;">Which word makes it proper?</div>
-      <div class="opts" id="fixopts">${opts.map(o=>'<button data-ok="'+(o===s.opts[0])+'">'+esc(o)+'</button>').join('')}</div>
+      <div class="opts" id="fixopts">${opts.map(o=>'<button data-ok="'+(o===s.opts[0]?'1':'0')+'">'+esc(o)+'</button>').join('')}</div>
+      <div class="why" id="rqwhy" style="display:none;"></div>
       <div class="notecard" id="fnotecard" style="display:none;"><span class="tag">Mexican note</span>${esc(s.n||'')}</div>
       <button class="cta" id="rqnext" style="display:none; margin-top:14px;">Siguiente</button>
     </div>`;
@@ -4416,7 +4417,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER=32;
+<script>const APP_VER = 33;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
