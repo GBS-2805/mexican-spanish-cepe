@@ -4321,7 +4321,7 @@ function drawCkpt(){
     const nextLv=LEVEL_ORDER[LEVEL_ORDER.indexOf(ck.lv)+1];
     if(pass){ S.ck=S.ck||{}; if(!S.ck[ck.lv]){ S.ck[ck.lv]=true; touchStreak(); } save(); }
     root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${L.name}</button>
-    <div class="card" style="cursor:default;"><div class="summary"><div class="big"${pass?' style="color:var(--muertos);"' ':''}>${ck.ok}/${ck.qs.length}</div>
+    <div class="card" style="cursor:default;"><div class="summary"><div class="big"${pass?' style="color:var(--muertos);"':''}>${ck.ok}/${ck.qs.length}</div>
     <p class="desc" style="margin-top:10px;">${pass?(nextLv?'Nivel pasado — '+LEVELS[nextLv].name+' unlocked.':'Nivel pasado. Superior is the last level.'):(ck.ok>=4?'Casi — pass mark is 5 of 6. The words stay yours; take it again anytime.':'Otra ronda — pass mark is 5 of 6. The words stay yours; take it again anytime.')}</p></div>
     ${pass?'':'<button class="cta" id="ckagain">Otra vez</button>'}
     <button class="cta" id="ckdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
@@ -4492,7 +4492,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 40;
+<script>const APP_VER = 41;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
