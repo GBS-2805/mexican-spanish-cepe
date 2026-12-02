@@ -4348,7 +4348,7 @@ function progCode(){ try{ return btoa(unescape(encodeURIComponent(JSON.stringify
     const fallback=()=>{ ta.value=code; ta.style.display='block'; ta.focus(); ta.select(); try{ document.execCommand('copy'); flash(bexp,'Copied \u2713'); }catch(e){ flash(bexp,'Select the code and copy'); } };
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(()=>flash(bexp,'Copied \u2713'),fallback); } else fallback();
   };
-  bimp.onclick=()=>{ ta.style.display='block'; ba.style.display='block'; ta.focus(); };
+  bimp.onclick=()=>{ ta.style.display='block'; ba.style.display='block'; requestAnimationFrame(()=>{ try{ ta.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){} setTimeout(()=>{ try{ ta.focus({preventScroll:true}); }catch(e){ ta.focus(); } }, 350); }); };
   ba.onclick=()=>{
     try{
       const raw=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
