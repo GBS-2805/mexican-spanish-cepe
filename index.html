@@ -280,6 +280,16 @@
     <div id="gpills"><span class="allpill" id="gall">todas</span><span class="allpill" id="gnone">ninguna</span></div>
     <div id="picker"></div>
     <div class="pickbar"><button class="cta" id="pickapply">Empezar</button></div>
+    <div class="card" id="progcard" style="margin-top:12px;">
+      <p class="sectionlabel">Tu progreso, a salvo</p>
+      <p class="desc">Your progress lives on this phone and survives app updates. To keep a copy or move it to another phone, copy the code and paste it there.</p>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="cta" id="pexp" style="flex:1; font-size:14px;">Copy progress code</button>
+        <button class="cta" id="pimpbtn" style="flex:1; font-size:14px;">Restore from a code</button>
+      </div>
+      <textarea id="pimp" placeholder="Paste the progress code here" style="display:none; width:100%; margin-top:10px; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font:12px/1.4 ui-monospace, monospace; min-height:84px;"></textarea>
+      <button class="cta" id="pimpapply" style="display:none; width:100%; margin-top:8px; font-size:14px;">Restore</button>
+    </div>
   </section>
 
   <!-- DYNAMIC: band / level / lesson / grammar -->
@@ -3586,9 +3596,17 @@ const GRAM = {
 };
 
 /* ================= STATE ================= */
-let S = {w:{}, g:[]};
-try{ S = JSON.parse(localStorage.getItem('cepe')||'null') || S; }catch(e){}
-function save(){ localStorage.setItem('cepe', JSON.stringify(S)); }
+let SDEF = {w:{}, g:[], mq:[], sx:0, fx:[], splashDone:false, lastDay:'', streak:0, ck:{}, sr:{}};
+let S = JSON.parse(JSON.stringify(SDEF));
+function loadState(){
+  let raw=null, bak=null;
+  try{ raw=JSON.parse(localStorage.getItem('cepe')||'null'); }catch(e){}
+  if(!raw || typeof raw!=='object'){ try{ bak=JSON.parse(localStorage.getItem('cepe_bak')||'null'); }catch(e){} }
+  const src=(raw&&typeof raw==='object')?raw:bak;
+  if(src&&typeof src==='object') S=Object.assign({},SDEF,src);
+}
+loadState();
+function save(){ const j=JSON.stringify(S); localStorage.setItem('cepe', j); try{ localStorage.setItem('cepe_bak', j); }catch(e){} }
 const buzz=p=>{try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 function touchStreak(){
   const d=new Date();
@@ -4317,6 +4335,30 @@ function applyPicker(){
   S.splashDone=true; save();
 }
 
+/* ================= PROGRESS BACKUP ================= */
+function progCode(){ try{ return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }catch(e){ return ''; } }
+(function(){
+  const bexp=document.getElementById('pexp'), bimp=document.getElementById('pimpbtn'),
+        ta=document.getElementById('pimp'), ba=document.getElementById('pimpapply');
+  if(!bexp) return;
+  const flash=(b,t)=>{ const o=b.textContent; b.textContent=t; setTimeout(()=>b.textContent=o,1800); };
+  bexp.onclick=()=>{
+    const code=progCode(); if(!code) return flash(bexp,'Copy failed');
+    const fallback=()=>{ ta.value=code; ta.style.display='block'; ta.focus(); ta.select(); try{ document.execCommand('copy'); flash(bexp,'Copied \u2713'); }catch(e){ flash(bexp,'Select the code and copy'); } };
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(()=>flash(bexp,'Copied \u2713'),fallback); } else fallback();
+  };
+  bimp.onclick=()=>{ ta.style.display='block'; ba.style.display='block'; ta.focus(); };
+  ba.onclick=()=>{
+    try{
+      const raw=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
+      if(!raw||typeof raw!=='object'||typeof raw.w!=='object') throw 0;
+      S=Object.assign({},SDEF,raw); save(); renderPicker();
+      if(typeof paintProgress==='function') paintProgress();
+      ta.style.display='none'; ba.style.display='none'; flash(ba,'Restored \u2713');
+    }catch(e){ flash(ba,"That code didn't read \u2014 paste it again"); }
+  };
+})();
+
 /* ================= BINDINGS ================= */
 function bindRows(root){
   root.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{
@@ -4553,7 +4595,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 42;
+<script>const APP_VER = 43;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
