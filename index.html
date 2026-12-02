@@ -158,7 +158,7 @@
     border-top:1px solid var(--line);
   }
   nav.tabs button{
-    background:none; border:0; color:var(--dim); font:inherit; font-weight:800; font-size:12px;
+    background:none; border:0; color:var(--dim); font:inherit; font-weight:800; font-size:11px;
     display:flex; flex-direction:column; align-items:center; gap:3px;
     padding:8px 4px; border-radius:18px; white-space:nowrap; cursor:pointer; flex:1;
     transition:color .2s;
@@ -169,6 +169,17 @@
     animation:tabpop .28s var(--ease);
   }
   @keyframes tabpop{0%{transform:translateY(6px) scale(.96);} 60%{transform:translateY(-1px) scale(1.02);} 100%{transform:translateY(0) scale(1);}}
+  .setrow{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 0; border-top:1px solid var(--line);}
+  .setrow:first-of-type{border-top:0; padding-top:2px;}
+  .setname{font-weight:800; font-size:15px; margin:0;}
+  .setdesc{color:var(--muted); font-size:13px; margin:2px 0 0; line-height:1.4;}
+  .switch{width:52px; height:30px; border-radius:15px; background:var(--card2); border:1px solid var(--line); position:relative; cursor:pointer; flex:none; transition:background .2s, border-color .2s; padding:0;}
+  .switch.on{background:var(--accent); border-color:var(--accent-deep);}
+  .switch .knob{position:absolute; top:2px; left:2px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .2s var(--ease);}
+  .switch.on .knob{transform:translateX(22px);}
+  .danger{background:none; border:1px solid var(--line); color:var(--text); font:inherit; font-weight:800; font-size:13px; padding:8px 14px; border-radius:14px; cursor:pointer; flex:none; transition:border-color .2s, color .2s;}
+  .danger.arm{border-color:var(--muertos); color:var(--muertos);}
+  .setver{color:var(--dim); font-size:12px; margin:14px 0 0; text-align:center;}
   .summary{text-align:center; padding:30px 0 6px;}
   .summary .big{font-family:'Fraunces', Georgia, serif; font-size:34px; font-weight:700;}
   .lvhead{color:var(--text); font-weight:800; font-size:15px; margin:16px 0 2px;}
@@ -277,6 +288,12 @@
   <!-- MIS PALABRAS -->
   <section class="view" id="view-palabras">
     <p class="sectionnote" id="picknote" style="margin:2px 0 12px;">Tap the words you already know. Your lessons build from these.</p>
+    <div id="gpills"><span class="allpill" id="gall">todas</span><span class="allpill" id="gnone">ninguna</span></div>
+    <div id="picker"></div>
+    <div class="pickbar"><button class="cta" id="pickapply">Empezar</button></div>
+      </section>
+  <section class="view" id="view-ajustes">
+    <p class="sectionnote" style="margin:2px 0 12px;">Your app, your data. Everything here lives on this phone unless you copy it out.</p>
     <div class="card" id="progcard" style="margin-top:12px;">
       <p class="sectionlabel">Tu progreso, a salvo</p>
       <p class="desc">Your progress lives on this phone and survives app updates. To keep a copy or move it to another phone, copy the code and paste it there.</p>
@@ -288,10 +305,19 @@
       <button class="cta" id="pimpapply" style="display:none; width:100%; margin-top:8px; font-size:14px;">Restore</button>
     </div>
 
-    <div id="gpills"><span class="allpill" id="gall">todas</span><span class="allpill" id="gnone">ninguna</span></div>
-    <div id="picker"></div>
-    <div class="pickbar"><button class="cta" id="pickapply">Empezar</button></div>
-      </section>
+        <div class="card" style="cursor:default;">
+      <p class="sectionlabel">Ajustes</p>
+      <div class="setrow">
+        <div><p class="setname">Vibración</p><p class="setdesc">Haptic taps on right and wrong answers.</p></div>
+        <button class="switch on" id="swHx" role="switch" aria-checked="true" aria-label="Vibración"><span class="knob"></span></button>
+      </div>
+      <div class="setrow">
+        <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
+        <button class="danger" id="btnWipe">Borrar</button>
+      </div>
+      <p class="setver">CEPE Path · Versión 45</p>
+    </div>
+  </section>
 
   <!-- DYNAMIC: band / level / lesson / grammar -->
   <section class="view" id="view-dyn"></section>
@@ -314,6 +340,10 @@
   <button data-tab="palabras">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
     Mis palabras
+  </button>
+  <button data-tab="ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Ajustes
   </button>
 </nav>
 
@@ -3597,7 +3627,7 @@ const GRAM = {
 };
 
 /* ================= STATE ================= */
-let SDEF = {w:{}, g:[], mq:[], sx:0, fx:[], splashDone:false, lastDay:'', streak:0, ck:{}, sr:{}};
+let SDEF = {w:{}, g:[], mq:[], sx:0, fx:[], splashDone:false, lastDay:'', streak:0, ck:{}, sr:{}, hx:1};
 let S = JSON.parse(JSON.stringify(SDEF));
 function loadState(){
   let raw=null, bak=null;
@@ -3608,7 +3638,7 @@ function loadState(){
 }
 loadState();
 function save(){ const j=JSON.stringify(S); localStorage.setItem('cepe', j); try{ localStorage.setItem('cepe_bak', j); }catch(e){} }
-const buzz=p=>{try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+const buzz=p=>{try{if(S.hx!==0&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 function touchStreak(){
   const d=new Date();
   const key=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
@@ -3656,12 +3686,33 @@ function goTab(id){
   if(window.stopSong&&songPlayer) stopSong();
   dynOpen=false; dynFrom=id;
   show(id);
-  if(id==='palabras') renderPicker();
+  if(id==='palabras') renderPicker(); if(id==='ajustes'&&window.syncAjustes) syncAjustes();
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
   if(id==='hoy'||id==='aprender'||id==='palabras') paintProgress(); if(id==='jugar') paintGames();
 }
 function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===dynFrom)); }
 
+
+/* ---- Ajustes wiring ---- */
+(function(){
+  const sw=document.getElementById('swHx');
+  const paint=()=>{ const on=S.hx!==0; sw.classList.toggle('on',on); sw.setAttribute('aria-checked',on?'true':'false'); };
+  sw.addEventListener('click',()=>{ S.hx=S.hx===0?1:0; save(); paint(); if(S.hx!==0) buzz(20); });
+  paint();
+  const bw=document.getElementById('btnWipe');
+  let armT=null;
+  bw.addEventListener('click',()=>{
+    if(bw.classList.contains('arm')){
+      clearTimeout(armT); bw.classList.remove('arm'); bw.textContent='Borrar';
+      Object.keys(localStorage).filter(k=>k.indexOf('cepe')===0).forEach(k=>localStorage.removeItem(k));
+      location.reload();
+    }else{
+      bw.classList.add('arm'); bw.textContent='¿Seguro?';
+      armT=setTimeout(()=>{ bw.classList.remove('arm'); bw.textContent='Borrar'; },4000);
+    }
+  });
+  window.syncAjustes=paint;
+})();
 /* ================= RENDERERS ================= */
 function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
 function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
@@ -4596,7 +4647,7 @@ document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 44;
+<script>const APP_VER = 45;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
