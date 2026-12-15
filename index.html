@@ -4366,7 +4366,18 @@ function renderPicker(){
     goTab('hoy');
   };
   document.getElementById('gall').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[lv+'|'+p[0]]=2;}));save();paintPickbar();renderPicker();};
-  document.getElementById('gnone').onclick=()=>{for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[lv+'|'+p[0]]=0;}));save();paintPickbar();renderPicker();};
+  let gnArm=false, gnT=null;
+  const gn=document.getElementById('gnone');
+  gn.onclick=()=>{
+    if(gnArm){
+      clearTimeout(gnT); gnArm=false; gn.textContent='ninguna';
+      for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[lv+'|'+p[0]]=0;}));
+      save(); paintPickbar(); renderPicker();
+    }else{
+      gnArm=true; gn.textContent='\u00bfSeguro?';
+      gnT=setTimeout(()=>{gnArm=false; gn.textContent='ninguna';},4000);
+    }
+  };
   P.querySelectorAll('.bubble').forEach(bb=>bb.onclick=()=>{ bb.classList.toggle('on'); paintPickbar(); });
   P.querySelectorAll('[data-all]').forEach(ap=>ap.onclick=()=>{
     const parts=ap.dataset.all.split('|'); const lv=parts[0], ci=+parts[1];
@@ -4795,7 +4806,7 @@ const pl=document.getElementById('pathlink'); if(pl) pl.onclick=renderPath;
 const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards;
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 46;
+<script>const APP_VER = 47;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
