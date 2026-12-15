@@ -304,6 +304,12 @@
       <p class="sectionlabel">Tu progreso, a salvo</p>
       <p class="desc">Your progress lives on this phone and survives app updates. To keep a copy or move it to another phone, copy the code and paste it there.</p>
       <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="cta" id="pencbtn" style="flex:1; font-size:14px;">Cifrar copia</button>
+      </div>
+      <input id="ppin" type="password" placeholder="Escribe tu frase secreta" style="display:none; width:100%; margin-top:10px; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;" autocomplete="off">
+      <button class="cta" id="ppok" style="display:none; width:100%; margin-top:8px; font-size:14px;">Usar esta frase</button>
+      <p class="desc" id="ppstat" style="margin-top:8px;"></p>
+      <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="cta" id="pexp" style="flex:1; font-size:14px;">Copy progress code</button>
         <button class="cta" id="pimpbtn" style="flex:1; font-size:14px;">Restore from a code</button>
       </div>
@@ -321,7 +327,7 @@
         <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
         <button class="danger" id="btnWipe">Borrar</button>
       </div>
-      <p class="setver">CEPE Path · Versión 48</p>
+      <p class="setver">CEPE Path · Versión 49</p>
     </div>
   </section>
 
@@ -3649,6 +3655,34 @@ let SYNC={b:null,lc:0,la:0,ok:0,err:0};
 try{ const _s=JSON.parse(localStorage.getItem('cepe_sync')||'null'); if(_s&&typeof _s==='object') SYNC=Object.assign(SYNC,_s); }catch(e){}
 function saveSync(){ try{ localStorage.setItem('cepe_sync',JSON.stringify(SYNC)); }catch(e){} }
 function agoStr(ts){ if(!ts) return ''; const d=Math.round((Date.now()-ts)/60000); if(d<1) return 'hace unos segundos'; if(d<60) return 'hace '+d+' min'; const h=Math.floor(d/60); return 'hace '+h+' h'; }
+/* ---- zero-knowledge passphrase crypto ---- */
+function getPP(){ try{ return localStorage.getItem('cepe_pp')||''; }catch(e){ return ''; } }
+function b64e(u8){ let out=''; for(let i=0;i<u8.length;i+=0x8000) out+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(out); }
+function b64d(str){ const bin=atob(String(str).replace(/[^A-Za-z0-9+/=]/g,'')); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return u; }
+let PPK=null;
+async function ppKey(pass,salt){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function ppReady(){
+  const pass=getPP(); if(!pass) return null;
+  if(PPK) return PPK;
+  let saltB64=''; try{ saltB64=localStorage.getItem('cepe_pp_salt')||''; }catch(e){}
+  if(!saltB64){ saltB64=b64e(crypto.getRandomValues(new Uint8Array(16))); try{ localStorage.setItem('cepe_pp_salt',saltB64); }catch(e){} }
+  PPK=await ppKey(pass,b64d(saltB64)); return PPK;
+}
+async function ppEncrypt(obj){
+  const key=await ppReady(); if(!key) return null;
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(obj))));
+  let saltB64=''; try{ saltB64=localStorage.getItem('cepe_pp_salt')||''; }catch(e){}
+  return {v:2,k:'PBKDF2-SHA256-210k',s:saltB64,i:b64e(iv),c:b64e(ct)};
+}
+async function ppDecrypt(pack){
+  const key=await ppKey(getPP(),b64d(pack.s));
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(pack.i)},key,b64d(pack.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
 async function kvCreate(){
   try{
     const r=await fetch(KVDB,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ts:SYNC.lc||Date.now(),s:S})});
@@ -3662,7 +3696,8 @@ async function syncPush(){
   if(!SYNC.b||!SYNC.lc) return;
   try{
     const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
-    const r=await fetch(KVDB+SYNC.b,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({ts:SYNC.lc,s:S}),signal:ctl.signal});
+    const _pp=getPP(); const _payload=_pp? {ts:SYNC.lc,e:await ppEncrypt(S)} : {ts:SYNC.lc,s:S};
+    const r=await fetch(KVDB+SYNC.b,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(_payload),signal:ctl.signal});
     clearTimeout(t);
     if(r.ok){ SYNC.ok=Date.now(); SYNC.err=0; } else { SYNC.err=Date.now(); }
     saveSync(); paintSync();
@@ -3677,9 +3712,11 @@ async function syncPull(){
     if(r.status===404){ if(SYNC.lc) syncPush(); return; }
     if(!r.ok){ SYNC.err=Date.now(); saveSync(); paintSync(); return; }
     const j=await r.json();
-    if(j&&j.ts&&j.s&&typeof j.s==='object'&&j.ts>SYNC.lc&&j.ts!==SYNC.la){
-      SYNC.la=j.ts; SYNC.lc=Math.max(SYNC.lc||0,j.ts); SYNC.ok=Date.now(); SYNC.err=0;
-      S=Object.assign({},SDEF,j.s); saveCore(); saveSync(); paintSync();
+    let _ns=j&&j.s;
+    if(j&&j.e){ if(!getPP()){ SYNC.req=1; SYNC.err=Date.now(); saveSync(); paintSync(); return; } _ns=await ppDecrypt(j.e); }
+    if(j&&j.ts&&_ns&&typeof _ns==='object'&&j.ts>SYNC.lc&&j.ts!==SYNC.la){
+      SYNC.la=j.ts; SYNC.lc=Math.max(SYNC.lc||0,j.ts); SYNC.ok=Date.now(); SYNC.err=0; SYNC.req=0;
+      S=Object.assign({},SDEF,_ns); saveCore(); saveSync(); paintSync();
       try{ if(typeof paintProgress==='function') paintProgress(); }catch(e){}
     }
   }catch(e){ SYNC.err=Date.now(); saveSync(); paintSync(); }
@@ -3751,12 +3788,26 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
   window.paintSync=function(){
     if(!sd) return;
     if(!SYNC.b){ sd.textContent = S.splashDone? 'Preparando la nube…' : 'Se activa cuando haya progreso que guardar.'; return; }
+    if(SYNC.req){ sd.textContent='La nube está cifrada · pon tu frase secreta y vuelve a pulsar Sincronizar.'; return; }
     if(SYNC.err && Date.now()-SYNC.err<120000 && (!SYNC.ok || SYNC.ok<SYNC.err)){ sd.textContent='Sin conexión · se reintenta solo.'; return; }
     sd.textContent = SYNC.ok? 'Este teléfono y la nube están al día · '+agoStr(SYNC.ok)+'.' : 'Sincronizando…';
   };
   const paint=()=>{ const on=S.hx!==0; sw.classList.toggle('on',on); sw.setAttribute('aria-checked',on?'true':'false'); paintSync(); };
   sw.addEventListener('click',()=>{ S.hx=S.hx===0?1:0; save(); paint(); if(S.hx!==0) buzz(20); });
   paint();
+  const pe=document.getElementById('pencbtn'), pi=document.getElementById('ppin'), po=document.getElementById('ppok'), ps=document.getElementById('ppstat');
+  const flPP=(b,t)=>{ const o=b.textContent; b.textContent=t; setTimeout(()=>b.textContent=o,1800); };
+  window.paintPP=function(){ if(!ps) return; ps.textContent = getPP()? 'Cifrado activo · la copia y la nube van cifradas con tu frase (se guarda en este teléfono).' : 'Sin frase · la copia y la nube van sin cifrar.'; if(pe) pe.textContent = getPP()? 'Cambiar frase':'Cifrar copia'; };
+  window.ppShow=function(){ if(!pi) return; pi.style.display='block'; po.style.display='block'; try{ pi.focus({preventScroll:true}); }catch(e){} };
+  if(pe) pe.addEventListener('click',()=>window.ppShow());
+  if(po) po.addEventListener('click',()=>{
+    const v=(pi.value||'').trim();
+    if(v.length<4){ flPP(po,'Mínimo 4 letras'); return; }
+    localStorage.setItem('cepe_pp',v); PPK=null; SYNC.req=0; pi.value='';
+    pi.style.display='none'; po.style.display='none';
+    window.paintPP(); paintSync(); flPP(po,'Frase guardada \u2713');
+  });
+  window.paintPP();
   const bw=document.getElementById('btnWipe');
   let armT=null;
   bw.addEventListener('click',()=>{
@@ -4459,6 +4510,7 @@ function applyPicker(){
 
 /* ================= PROGRESS BACKUP ================= */
 function progCode(){ try{ const c=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); return SYNC&&SYNC.b? c+'|SYNC:'+SYNC.b : c; }catch(e){ return ''; } }
+async function progCodeEnc(){ try{ const pack=await ppEncrypt(S); if(!pack) return ''; const body=btoa(unescape(encodeURIComponent(JSON.stringify(pack)))); return 'CEPE2:'+body+(SYNC&&SYNC.b? '|SYNC:'+SYNC.b : ''); }catch(e){ return ''; } }
 if(S.splashDone&&!SYNC.b) kvCreate();
 syncPull();
 setInterval(()=>{ syncPull(); },60000);
@@ -4468,17 +4520,27 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncPul
         ta=document.getElementById('pimp'), ba=document.getElementById('pimpapply');
   if(!bexp) return;
   const flash=(b,t)=>{ const o=b.textContent; b.textContent=t; setTimeout(()=>b.textContent=o,1800); };
-  bexp.onclick=()=>{
-    const code=progCode(); if(!code) return flash(bexp,'Copy failed');
+  bexp.onclick=async()=>{
+    let code=''; try{ code = getPP()? await progCodeEnc() : progCode(); }catch(e){ code=''; }
+    if(!code) return flash(bexp,'Copy failed');
     const fallback=()=>{ ta.value=code; ta.style.display='block'; ta.focus(); ta.select(); try{ document.execCommand('copy'); flash(bexp,'Copied \u2713'); }catch(e){ flash(bexp,'Select the code and copy'); } };
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(()=>flash(bexp,'Copied \u2713'),fallback); } else fallback();
   };
   bimp.onclick=()=>{ ta.style.display='block'; ba.style.display='block'; requestAnimationFrame(()=>{ try{ ta.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){} setTimeout(()=>{ try{ ta.focus({preventScroll:true}); }catch(e){ ta.focus(); } }, 350); }); };
-  ba.onclick=()=>{
+  ba.onclick=async()=>{
+    let sid=null;
     try{
-      let v=ta.value.trim(); const si=v.lastIndexOf('|SYNC:'); let sid=null;
+      let v=ta.value.trim(); const si=v.lastIndexOf('|SYNC:');
       if(si>-1){ sid=v.slice(si+6).trim(); v=v.slice(0,si); }
-      const raw=JSON.parse(decodeURIComponent(escape(atob(v))));
+      let raw=null;
+      if(v.indexOf('CEPE2:')===0){
+        if(!getPP()){ if(window.ppShow) window.ppShow(); flash(ba,'Escribe tu frase secreta arriba y pega el código otra vez'); return; }
+        let pack=null; try{ pack=JSON.parse(decodeURIComponent(escape(atob(v.slice(6))))); }catch(e2){ throw 0; }
+        let st=null; try{ st=await ppDecrypt(pack); }catch(e3){ flash(ba,'La frase no coincide \u2014 pégala otra vez'); return; }
+        raw=st;
+      }else{
+        raw=JSON.parse(decodeURIComponent(escape(atob(v))));
+      }
       if(!raw||typeof raw!=='object'||typeof raw.w!=='object') throw 0;
       S=Object.assign({},SDEF,raw); save();
       if(sid&&sid.length>=16&&/^[A-Za-z0-9_-]+$/.test(sid)){ SYNC.b=sid; SYNC.la=0; saveSync(); setTimeout(syncPull,400); }
@@ -4872,7 +4934,7 @@ const pl=document.getElementById('pathlink'); if(pl) pl.onclick=renderPath;
 const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards;
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 48;
+<script>const APP_VER = 49;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
