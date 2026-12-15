@@ -294,6 +294,12 @@
       </section>
   <section class="view" id="view-ajustes">
     <p class="sectionnote" style="margin:2px 0 12px;">Your app, your data. Everything here lives on this phone unless you copy it out.</p>
+    <div class="card" style="margin-top:12px;">
+      <p class="sectionlabel">Sincronización</p>
+      <p class="desc" id="syncdesc">Sin conexión.</p>
+      <button class="cta" id="btnSync" style="width:100%; margin-top:10px; font-size:14px;">Sincronizar ahora</button>
+    </div>
+
     <div class="card" id="progcard" style="margin-top:12px;">
       <p class="sectionlabel">Tu progreso, a salvo</p>
       <p class="desc">Your progress lives on this phone and survives app updates. To keep a copy or move it to another phone, copy the code and paste it there.</p>
@@ -315,7 +321,7 @@
         <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
         <button class="danger" id="btnWipe">Borrar</button>
       </div>
-      <p class="setver">CEPE Path · Versión 45</p>
+      <p class="setver">CEPE Path · Versión 48</p>
     </div>
   </section>
 
@@ -3637,7 +3643,51 @@ function loadState(){
   if(src&&typeof src==='object') S=Object.assign({},SDEF,src);
 }
 loadState();
-function save(){ const j=JSON.stringify(S); localStorage.setItem('cepe', j); try{ localStorage.setItem('cepe_bak', j); }catch(e){} }
+/* ================= CLOUD SYNC ================= */
+const KVDB='https://jsonblob.com/api/jsonBlob/';
+let SYNC={b:null,lc:0,la:0,ok:0,err:0};
+try{ const _s=JSON.parse(localStorage.getItem('cepe_sync')||'null'); if(_s&&typeof _s==='object') SYNC=Object.assign(SYNC,_s); }catch(e){}
+function saveSync(){ try{ localStorage.setItem('cepe_sync',JSON.stringify(SYNC)); }catch(e){} }
+function agoStr(ts){ if(!ts) return ''; const d=Math.round((Date.now()-ts)/60000); if(d<1) return 'hace unos segundos'; if(d<60) return 'hace '+d+' min'; const h=Math.floor(d/60); return 'hace '+h+' h'; }
+async function kvCreate(){
+  try{
+    const r=await fetch(KVDB,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ts:SYNC.lc||Date.now(),s:S})});
+    if(!r.ok) throw 0;
+    let b=r.headers.get('X-jsonblob')||r.headers.get('Location')||'';
+    b=String(b).trim().split('/').pop().replace(/[^A-Za-z0-9_-]/g,'');
+    if(b&&b.length>=10){ SYNC.b=b; SYNC.ok=Date.now(); SYNC.err=0; saveSync(); paintSync(); }
+  }catch(e){ SYNC.err=Date.now(); saveSync(); paintSync(); }
+}
+async function syncPush(){
+  if(!SYNC.b||!SYNC.lc) return;
+  try{
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(KVDB+SYNC.b,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({ts:SYNC.lc,s:S}),signal:ctl.signal});
+    clearTimeout(t);
+    if(r.ok){ SYNC.ok=Date.now(); SYNC.err=0; } else { SYNC.err=Date.now(); }
+    saveSync(); paintSync();
+  }catch(e){ SYNC.err=Date.now(); saveSync(); paintSync(); }
+}
+async function syncPull(){
+  if(!SYNC.b) return;
+  try{
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(KVDB+SYNC.b,{signal:ctl.signal});
+    clearTimeout(t);
+    if(r.status===404){ if(SYNC.lc) syncPush(); return; }
+    if(!r.ok){ SYNC.err=Date.now(); saveSync(); paintSync(); return; }
+    const j=await r.json();
+    if(j&&j.ts&&j.s&&typeof j.s==='object'&&j.ts>SYNC.lc&&j.ts!==SYNC.la){
+      SYNC.la=j.ts; SYNC.lc=Math.max(SYNC.lc||0,j.ts); SYNC.ok=Date.now(); SYNC.err=0;
+      S=Object.assign({},SDEF,j.s); saveCore(); saveSync(); paintSync();
+      try{ if(typeof paintProgress==='function') paintProgress(); }catch(e){}
+    }
+  }catch(e){ SYNC.err=Date.now(); saveSync(); paintSync(); }
+}
+let pushT=null;
+function syncSoon(){ if(pushT) clearTimeout(pushT); pushT=setTimeout(()=>{ pushT=null; syncPush(); },3000); }
+function saveCore(){ const j=JSON.stringify(S); localStorage.setItem('cepe', j); try{ localStorage.setItem('cepe_bak', j); }catch(e){} }
+function save(){ saveCore(); SYNC.lc=Date.now(); saveSync(); syncSoon(); }
 const buzz=p=>{try{if(S.hx!==0&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 function touchStreak(){
   const d=new Date();
@@ -3697,7 +3747,14 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
 /* ---- Ajustes wiring ---- */
 (function(){
   const sw=document.getElementById('swHx');
-  const paint=()=>{ const on=S.hx!==0; sw.classList.toggle('on',on); sw.setAttribute('aria-checked',on?'true':'false'); };
+  const sd=document.getElementById('syncdesc'), bs=document.getElementById('btnSync');
+  window.paintSync=function(){
+    if(!sd) return;
+    if(!SYNC.b){ sd.textContent = S.splashDone? 'Preparando la nube…' : 'Se activa cuando haya progreso que guardar.'; return; }
+    if(SYNC.err && Date.now()-SYNC.err<120000 && (!SYNC.ok || SYNC.ok<SYNC.err)){ sd.textContent='Sin conexión · se reintenta solo.'; return; }
+    sd.textContent = SYNC.ok? 'Este teléfono y la nube están al día · '+agoStr(SYNC.ok)+'.' : 'Sincronizando…';
+  };
+  const paint=()=>{ const on=S.hx!==0; sw.classList.toggle('on',on); sw.setAttribute('aria-checked',on?'true':'false'); paintSync(); };
   sw.addEventListener('click',()=>{ S.hx=S.hx===0?1:0; save(); paint(); if(S.hx!==0) buzz(20); });
   paint();
   const bw=document.getElementById('btnWipe');
@@ -3712,6 +3769,7 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
       armT=setTimeout(()=>{ bw.classList.remove('arm'); bw.textContent='Borrar'; },4000);
     }
   });
+  if(bs) bs.addEventListener('click',()=>{ if(!SYNC.b){ if(S.splashDone) kvCreate(); } else { syncPush(); syncPull(); } paintSync(); });
   window.syncAjustes=paint;
 })();
 /* ================= RENDERERS ================= */
@@ -4400,7 +4458,11 @@ function applyPicker(){
 }
 
 /* ================= PROGRESS BACKUP ================= */
-function progCode(){ try{ return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }catch(e){ return ''; } }
+function progCode(){ try{ const c=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); return SYNC&&SYNC.b? c+'|SYNC:'+SYNC.b : c; }catch(e){ return ''; } }
+if(S.splashDone&&!SYNC.b) kvCreate();
+syncPull();
+setInterval(()=>{ syncPull(); },60000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncPull(); if(SYNC.lc) syncPush(); } });
 (function(){
   const bexp=document.getElementById('pexp'), bimp=document.getElementById('pimpbtn'),
         ta=document.getElementById('pimp'), ba=document.getElementById('pimpapply');
@@ -4414,9 +4476,13 @@ function progCode(){ try{ return btoa(unescape(encodeURIComponent(JSON.stringify
   bimp.onclick=()=>{ ta.style.display='block'; ba.style.display='block'; requestAnimationFrame(()=>{ try{ ta.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){} setTimeout(()=>{ try{ ta.focus({preventScroll:true}); }catch(e){ ta.focus(); } }, 350); }); };
   ba.onclick=()=>{
     try{
-      const raw=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
+      let v=ta.value.trim(); const si=v.lastIndexOf('|SYNC:'); let sid=null;
+      if(si>-1){ sid=v.slice(si+6).trim(); v=v.slice(0,si); }
+      const raw=JSON.parse(decodeURIComponent(escape(atob(v))));
       if(!raw||typeof raw!=='object'||typeof raw.w!=='object') throw 0;
-      S=Object.assign({},SDEF,raw); save(); renderPicker();
+      S=Object.assign({},SDEF,raw); save();
+      if(sid&&sid.length>=16&&/^[A-Za-z0-9_-]+$/.test(sid)){ SYNC.b=sid; SYNC.la=0; saveSync(); setTimeout(syncPull,400); }
+      renderPicker();
       if(typeof paintProgress==='function') paintProgress();
       ta.style.display='none'; ba.style.display='none'; flash(ba,'Restored \u2713');
     }catch(e){ flash(ba,"That code didn't read \u2014 paste it again"); }
@@ -4806,7 +4872,7 @@ const pl=document.getElementById('pathlink'); if(pl) pl.onclick=renderPath;
 const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards;
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 47;
+<script>const APP_VER = 48;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
