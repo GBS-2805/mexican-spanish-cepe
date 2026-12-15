@@ -254,21 +254,21 @@
       <div class="progress"><div class="fill" data-bandfill="experto"></div></div>
       <p class="meta" data-bandmeta="experto">0 words known</p>
     </div>
-    <div class="card" style="cursor:default;">
+    <div class="card" id="listencard">
       <h2><span class="iconchip">🎧</span> LISTENING <span class="arrow">→</span></h2>
       <p class="sub">Escuchar · 6 diálogos · separate from word progress</p>
       <p class="desc">Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.</p>
-      <p class="meta">0/6 units done</p>
+      <p class="meta" id="listenmeta">0/6 units done</p>
     </div>
     <div class="card">
       <h2 style="font-size:24px;">Your path · El camino</h2>
       <p class="desc">All 8 CEPE levels — what's built, what's not yet.</p>
-      <div class="linkrow">See the whole path →</div>
+      <div class="linkrow" id="pathlink">See the whole path →</div>
     </div>
     <div class="card">
       <h2 style="font-size:24px;">Standards & sources</h2>
       <p class="desc">CEPE structure · MCER levels · DEM word check.</p>
-      <div class="linkrow">Read standards and sources →</div>
+      <div class="linkrow" id="standlink">Read standards and sources →</div>
     </div>
   </section>
 
@@ -3627,7 +3627,7 @@ const GRAM = {
 };
 
 /* ================= STATE ================= */
-let SDEF = {w:{}, g:[], mq:[], sx:0, fx:[], splashDone:false, lastDay:'', streak:0, ck:{}, sr:{}, hx:1};
+let SDEF = {w:{}, g:[], mq:[], sx:0, fx:[], splashDone:false, lastDay:'', streak:0, ck:{}, sr:{}, hx:1, ls:[]};
 let S = JSON.parse(JSON.stringify(SDEF));
 function loadState(){
   let raw=null, bak=null;
@@ -3683,6 +3683,7 @@ function show(id){
 }
 function goTab(id){
   const spw=document.getElementById('spwrap'); if(spw) spw.remove();
+  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
   if(window.stopSong&&songPlayer) stopSong();
   dynOpen=false; dynFrom=id;
   show(id);
@@ -4412,6 +4413,140 @@ function progCode(){ try{ return btoa(unescape(encodeURIComponent(JSON.stringify
 })();
 
 /* ================= BINDINGS ================= */
+/* ================= LISTENING · Escuchar ================= */
+const DIALOGS=[
+ {title:'En el mercado',chip:'A1 · Básico',lines:[
+  ['VENDEDORA','Buenos días, ¿qué le doy?','Good morning, what can I get you?'],
+  ['CLIENTE','Buenos días. Dos aguacates, por favor.','Good morning. Two avocados, please.'],
+  ['VENDEDORA','¿Algo más?','Anything else?'],
+  ['CLIENTE','No, gracias. ¿Cuánto es?','No, thanks. How much is it?'],
+  ['VENDEDORA','Cincuenta pesos.','Fifty pesos.']],
+  q:{q:'¿Qué compró el cliente?',opts:['Una sopa','Dos aguacates','Tres limones'],a:1}},
+ {title:'En la taquería',chip:'A2 · Básico',lines:[
+  ['CAMARERO','¿Qué le pongo?','What can I get you?'],
+  ['CLIENTE','Tres tacos de pastor, con todo.','Three al-pastor tacos, with everything.'],
+  ['CAMARERO','¿Con cebolla y cilantro?','With onion and cilantro?'],
+  ['CLIENTE','Sí, y un agua de horchata.','Yes, and a horchata.'],
+  ['CAMARERO','Va que va.','Coming right up.']],
+  q:{q:'¿Qué bebida pidió?',opts:['Un café','Una Coca','Un agua de horchata'],a:2}},
+ {title:'Pedir direcciones',chip:'A2 · Básico',lines:[
+  ['TURISTA','Perdón, ¿el metro Coyoacán queda cerca?','Excuse me, is the Coyoacán metro stop close by?'],
+  ['SEÑORA','Queda a tres calles. Siga derecho hasta el final.','It is three blocks away. Go straight to the end.'],
+  ['TURISTA','¿Al final cruzo a la izquierda o a la derecha?','At the end, do I cross left or right?'],
+  ['SEÑORA','A la izquierda. No se equivoque, ahí hay dos salidas.','To the left. Be careful, there are two exits there.'],
+  ['TURISTA','Muchas gracias, señora.','Thank you very much.']],
+  q:{q:'¿Hacia dónde da la vuelta al final?',opts:['A la derecha','A la izquierda','Depende del tráfico'],a:1}},
+ {title:'Planes para el fin',chip:'B1 · Intermedio',lines:[
+  ['MARCO','Oye, Nena, ¿vas a la fiesta del sábado?','Hey Nena, are you going to the Saturday party?'],
+  ['NENA','La neta ando cansada, pero sí me late ir un rato.','Honestly I am tired, but I do feel like going for a bit.'],
+  ['MARCO','¿A qué hora te paso?','What time should I come by?'],
+  ['NENA','Mándame mensaje antes, va.','Text me before you head over, okay.'],
+  ['MARCO','Va. Nos vemos el sábado.','Deal. See you Saturday.']],
+  q:{q:'¿Qué acordaron?',opts:['Que ella va a trabajar el sábado','Que van al cine el viernes','Que él le manda mensaje antes de pasar'],a:2}},
+ {title:'Llamada de trabajo',chip:'B2 · Intermedio',lines:[
+  ['JEFA','Oye, tengo que mover la reunión del jueves.','Hey, I have to move the Thursday meeting.'],
+  ['ALEJANDRO','Sí, dime. ¿Para cuándo?','Sure, go ahead. Moved to when?'],
+  ['JEFA','Para el viernes en la mañana. ¿Te late?','To Friday morning. Does that work for you?'],
+  ['ALEJANDRO','El viernes tengo un vuelo a mediodía. ¿A las nueve?','On Friday I have a flight at noon. At nine?'],
+  ['JEFA','Perfecto, nueve en punto.','Perfect, nine sharp.']],
+  q:{q:'¿A qué hora quedó la reunión?',opts:['El jueves','A las nueve','A mediodía'],a:1}},
+ {title:'El departamento',chip:'C1 · Superior',lines:[
+  ['INQUILINA','Disculpe, sobre el depósito: ¿sería posible pagarlo en dos partes?','Excuse me, about the deposit: would it be possible to pay it in two parts?'],
+  ['CASERO','La verdad prefiero el depósito completo antes de entregar las llaves.','Honestly I would rather have the full deposit before handing over the keys.'],
+  ['INQUILINA','Entiendo su posición, aunque ese mes ando justa de dinero.','I understand your position, though that month I am short on money.'],
+  ['CASERO','Le propongo esto: la mitad ahora y la otra mitad con la primera renta.','Here is what I propose: half now and the other half with the first rent payment.'],
+  ['INQUILINA','Me parece razonable. Trato hecho.','That seems fair to me. Deal.']],
+  q:{q:'¿Qué acordaron?',opts:['Que no rentará el departamento','Pagar el depósito en dos partes','Pagar dos rentas por adelantado'],a:1}}
+];
+function say(text,rate){
+  try{
+    if(!('speechSynthesis' in window)) return false;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='es-MX'; u.rate=rate||0.9;
+    const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().indexOf('es')===0);
+    if(vs.length) u.voice=vs[0];
+    speechSynthesis.speak(u); return true;
+  }catch(e){ return false; }
+}
+function renderListen(){
+  const root=document.getElementById('view-dyn'); root.innerHTML='';
+  root.appendChild(el('<button class="backbtn" data-back="aprender">← Aprender</button>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><h2><span class="iconchip">🎧</span> LISTENING · Escuchar</h2><p class="sub">6 diálogos · separate from word progress</p><p class="desc">Listen first, read only when you need to. The voice is this phone\'s Spanish voice: tap a line to hear it, tap ver for the English.</p></div>'));
+  DIALOGS.forEach((d,i)=>{
+    const done=(S.ls||[]).indexOf(i)>=0;
+    root.appendChild(el('<div class="row" data-dlg="'+i+'"><div><div class="rname">'+d.title+' <span class="chip">'+d.chip+'</span></div><div class="rnote">'+d.lines.length+' lines · listen, then one question</div></div><div class="rmeta">'+(done?'done ✓':'open')+'</div></div>'));
+  });
+  root.appendChild(el('<p class="sectionnote" style="margin-top:10px;">Listening is its own track: it never touches your word progress.</p>'));
+  bindRows(root);
+  root.querySelectorAll('[data-dlg]').forEach(r=>r.onclick=()=>renderDialogue(+r.dataset.dlg));
+  goDyn();
+}
+function renderDialogue(i){
+  const d=DIALOGS[i]; if(!d) return;
+  const root=document.getElementById('view-dyn'); root.innerHTML='';
+  const done=(S.ls||[]).indexOf(i)>=0;
+  root.appendChild(el('<button class="backbtn" data-back="listen">← Escuchar</button>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><h2>'+d.title+' <span class="chip">'+d.chip+'</span></h2><p class="sub">'+(done?'done ✓':'unit '+(i+1)+' of 6')+'</p></div>'));
+  d.lines.forEach((L,j)=>{
+    root.appendChild(el('<div class="row dlgline" data-line="'+j+'"><div><div class="rname">'+L[0]+'</div><div class="rnote">'+L[1]+'</div><div class="rnote" data-tr="'+j+'" style="display:none; color:var(--dim);">'+L[2]+'</div></div><div class="rmeta" style="display:flex; gap:6px; align-items:center;"><span class="chip">▶</span><span class="chip" data-ver="'+j+'">ver</span></div></div>'));
+  });
+  root.appendChild(el('<div class="sectionlabel">Question · Pregunta</div>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><p class="sub">'+d.q.q+'</p></div>'));
+  d.q.opts.forEach((o,k)=>{
+    root.appendChild(el('<div class="row qopt" data-opt="'+k+'"><div><div class="rname">'+o+'</div></div><div class="rmeta">'+((done&&k===d.q.a)?'✓':'')+'</div></div>'));
+  });
+  bindRows(root);
+  root.querySelectorAll('.dlgline').forEach(r=>{
+    r.onclick=(ev)=>{
+      const j=+r.dataset.line;
+      if(ev.target&&ev.target.closest&&ev.target.closest('[data-ver]')){
+        const tr=r.querySelector('[data-tr]');
+        tr.style.display=(tr.style.display==='none')?'block':'none'; return;
+      }
+      say(d.lines[j][1], Math.min(1,0.85+i*0.03));
+    };
+  });
+  root.querySelectorAll('.qopt').forEach(r=>{
+    r.onclick=()=>{
+      const k=+r.dataset.opt;
+      if(k===d.q.a){
+        if((S.ls||[]).indexOf(i)<0){ S.ls=S.ls||[]; S.ls.push(i); save(); }
+        buzz(12); renderDialogue(i);
+      }else{
+        buzz([35,60,35]);
+        r.style.background='rgba(200,60,60,.15)';
+        setTimeout(()=>{ r.style.background=''; },700);
+      }
+    };
+  });
+  goDyn();
+}
+function renderPath(){
+  const root=document.getElementById('view-dyn'); root.innerHTML='';
+  root.appendChild(el('<button class="backbtn" data-back="aprender">← Aprender</button>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><h2>Your path · El camino</h2><p class="sub">Every level, in order: what is open, what is left.</p></div>'));
+  ['beginner','intermediate','experto'].forEach(band=>{
+    const B=BANDS[band];
+    root.appendChild(el('<div class="sectionlabel">'+B.title+'</div>'));
+    B.levels.forEach(lv=>{
+      const L=LEVELS[lv];
+      let known=0,total=0;
+      CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{ total++; if(isKnown(lv+'|'+w[0])) known++; }));
+      const open=levelUnlocked(lv);
+      root.appendChild(el('<div class="row'+(open?'':' locked')+'" data-level="'+lv+'"><div><div class="rname">'+L.name+' <span style="color:var(--dim); font-weight:700;">'+L.mc+'</span></div><div class="rnote">'+(open?(L.listening==='coming'?'Listening coming soon':'Listening: '+L.listening):'Locked · pasa el examen del nivel anterior')+'</div><div class="rbar"><div style="width:'+(total?Math.round(known/total*100):0)+'%"></div></div></div><div class="rmeta">'+(open?known+'/'+total:'locked')+'</div></div>'));
+    });
+  });
+  root.appendChild(el('<p class="sectionnote" style="margin-top:10px;">CEPE runs about 108 hours per level in person. This app covers the levels in order, honestly, a piece at a time.</p>'));
+  bindRows(root); goDyn();
+}
+function renderStandards(){
+  const root=document.getElementById('view-dyn'); root.innerHTML='';
+  root.appendChild(el('<button class="backbtn" data-back="aprender">← Aprender</button>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><h2>Standards &amp; sources</h2><p class="sub">What the levels mean and where the words come from.</p></div>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><p class="sub">CEPE</p><p class="desc">CEPE is the Centro de Enseñanza para Extranjeros at UNAM in Mexico City. Its course names and order, Básico to Superior, are the structure this app follows.</p><p class="sub" style="margin-top:12px;">MCER · CEFR</p><p class="desc">The chips use the European scale mapped onto CEPE: Básico ≈ A1 to A2, Intermedio ≈ B1 to B2, Superior ≈ C1.</p><p class="sub" style="margin-top:12px;">Words · Palabras</p><p class="desc">Word lists follow each level\'s themes and were checked against the Diccionario del Español de México (DEM).</p><p class="sub" style="margin-top:12px;">Honest limits</p><p class="desc">This app is a practice tool. It is not CEPE certification and does not replace the roughly 108 classroom hours per level.</p></div>'));
+  bindRows(root); goDyn();
+}
 function bindRows(root){
   root.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{
     const t=b.dataset.back;
@@ -4422,6 +4557,7 @@ function bindRows(root){
     else if(t.startsWith('level:')) renderLevel(t.slice(6));
     else if(t==='jugar') goTab('jugar');
     else if(t==='lotpick') renderLoteriaPicker();
+    else if(t==='listen') renderListen();
   });
   root.querySelectorAll('[data-level]').forEach(r=>r.onclick=()=>{ if(!levelUnlocked(r.dataset.level)) return; renderLevel(r.dataset.level); });
   root.querySelectorAll('[data-ckpt]').forEach(r=>r.onclick=()=>renderCkpt(r.dataset.ckpt));
@@ -4453,6 +4589,10 @@ renderPairs=function(){ pushNav('pairs'); NAV_ORIG.pairs(); };
 renderSong=function(n){ pushNav('song:'+n); NAV_ORIG.song(n); };
 startRepaso=function(){ pushNav('repaso'); NAV_ORIG.repaso(); };
 goTab=function(id){ pushNav('tab:'+id); NAV_ORIG.tab(id); };
+NAV_ORIG.listen=renderListen; renderListen=function(){ pushNav('listen'); NAV_ORIG.listen(); };
+NAV_ORIG.dialog=renderDialogue; renderDialogue=function(i){ pushNav('dialog:'+i); NAV_ORIG.dialog(i); };
+NAV_ORIG.path=renderPath; renderPath=function(){ pushNav('path'); NAV_ORIG.path(); };
+NAV_ORIG.stand=renderStandards; renderStandards=function(){ pushNav('stand'); NAV_ORIG.stand(); };
 /* ---- level checkpoints ---- */
 S.ck=S.ck||{};
 const LEVEL_ORDER=Object.keys(LEVELS);
@@ -4604,6 +4744,10 @@ function runToken(t){
   else if(t==='pairs') NAV_ORIG.pairs();
   else if(t.startsWith('song:')) NAV_ORIG.song(t.slice(5));
   else if(t==='repaso') NAV_ORIG.repaso();
+  else if(t==='listen') NAV_ORIG.listen();
+  else if(t.startsWith('dialog:')) NAV_ORIG.dialog(+t.slice(7));
+  else if(t==='path') NAV_ORIG.path();
+  else if(t==='stand') NAV_ORIG.stand();
   else if(t==='review') NAV_ORIG.review();
   else NAV_ORIG.tab('hoy');
 }
@@ -4626,6 +4770,7 @@ function paintProgress(){
   const tk=totalKnown(); document.getElementById('todaymeta').textContent=(tk===1?'1 word':tk+' words')+' known';
   const sc=document.getElementById('streakchip'); if(sc) sc.textContent='day '+(S.streak||1);
   document.getElementById('todayfill').style.width=Math.round(totalKnown()/TOTAL_WORDS*100)+'%';
+  const lm=document.getElementById('listenmeta'); if(lm) lm.textContent=((S.ls&&S.ls.length)||0)+'/6 units done';
   const rs=document.getElementById('repslot');
   if(rs){ const due=dueWords();
     rs.innerHTML=due.length>=3?'<div class="card" id="repocard" style="cursor:pointer; margin-top:10px;"><h2>Repaso <span class="arrow">→</span></h2><p class="desc">'+due.length+' words came back due today — a quick pass keeps them.</p></div>':'';
@@ -4645,9 +4790,12 @@ document.getElementById('chooseany').onclick=()=>goTab('aprender');
 const lb=document.getElementById('loteriabtn'); if(lb){ lb.onclick=renderLoteriaPicker; lb.style.cursor='pointer'; }
 document.getElementById('pairscard').onclick=renderPairs;
 document.querySelectorAll('#view-jugar [data-song]').forEach(c=>c.addEventListener('click',()=>renderSong(c.dataset.song)));
+const lc=document.getElementById('listencard'); if(lc){ lc.style.cursor='pointer'; lc.onclick=()=>{ buzz(12); renderListen(); }; }
+const pl=document.getElementById('pathlink'); if(pl) pl.onclick=renderPath;
+const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards;
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 45;
+<script>const APP_VER = 46;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
