@@ -298,10 +298,18 @@
       <p class="sectionlabel">Sincronización</p>
       <p class="desc" id="syncdesc">Sin conexión.</p>
       <div id="syncrow" style="display:flex; gap:8px; margin-top:10px;">
-        <input id="syncemail" type="email" autocapitalize="none" autocomplete="off" placeholder="tu correo, ej. tucorreo@gmail.com" style="flex:1 1 160px; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;">
+        <input id="syncemail" type="email" autocapitalize="none" autocomplete="off" placeholder="tu correo, o pega un código para restaurar" style="flex:1 1 160px; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;">
         <button class="cta" id="syncgo" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:16px; padding-right:16px;">Conectar</button>
       </div>
       <button class="cta" id="btnSync" style="display:none; width:100%; margin-top:10px; font-size:14px;">Sincronizar ahora</button>
+      <div id="synccode" style="display:none; margin-top:10px; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px;">
+        <p class="desc" style="margin:0;">Código de tu copia en la nube:</p>
+        <p id="codeval" style="font:12px/1.4 ui-monospace, monospace; color:var(--text); margin:6px 0 0; word-break:break-all;"></p>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="cta" id="codecopy" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:16px; padding-right:16px;">Copiar</button>
+          <a class="cta" id="codemail" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:16px; padding-right:16px; text-decoration:none;">Enviar por correo</a>
+        </div>
+      </div>
     </div>
 
 
@@ -315,7 +323,7 @@
         <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
         <button class="danger" id="btnWipe">Borrar</button>
       </div>
-      <p class="setver">CEPE Path · Versión 55</p>
+      <p class="setver">CEPE Path · Versión 56</p>
     </div>
   </section>
 
@@ -3640,7 +3648,7 @@ function loadState(){
 loadState();
 /* ================= CLOUD SYNC ================= */
 const KVDB='https://api.restful-api.dev/objects/';
-let SYNC={b:null,aid:'',aem:'',lc:0,la:0,ok:0,err:0};
+let SYNC={b:null,aid:'',aem:'',bad:0,lc:0,la:0,ok:0,err:0};
 try{ const _s=JSON.parse(localStorage.getItem('cepe_sync')||'null'); if(_s&&typeof _s==='object') SYNC=Object.assign(SYNC,_s); }catch(e){}
 function saveSync(){ try{ localStorage.setItem('cepe_sync',JSON.stringify(SYNC)); }catch(e){} }
 function agoStr(ts){ if(!ts) return ''; const d=Math.round((Date.now()-ts)/60000); if(d<1) return 'hace unos segundos'; if(d<60) return 'hace '+d+' min'; const h=Math.floor(d/60); return 'hace '+h+' h'; }
@@ -3672,30 +3680,33 @@ async function ppDecrypt(pack){
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(pack.i)},key,b64d(pack.c));
   return JSON.parse(new TextDecoder().decode(pt));
 }
-const IDXDB='https://textdb.online/';
-function shaHex(str){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }); }
-async function syncConnect(mail){
-  mail=String(mail||'').trim().toLowerCase();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return;
-  try{
-    const h=await shaHex(mail+'|cepe-v1');
-    SYNC.aid=h.slice(0,32); SYNC.aem=mail;
-    let b='';
+async function syncConnect(v){
+  v=String(v||'').trim();
+  if(!v) return;
+  if(v.indexOf('@')>-1){
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return;
+    SYNC.aem=v.toLowerCase();
     try{
-      const ir=await fetch(IDXDB+SYNC.aid,{cache:'no-store'});
-      if(ir.ok){ const t=String(await ir.text()||'').trim(); if(/^[A-Za-z0-9_-]{6,}$/.test(t)) b=t; }
-    }catch(e2){}
-    if(!b){
-      const r=await fetch(KVDB,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:SYNC.aid,data:{ts:SYNC.lc||Date.now(),s:S}})});
+      const r=await fetch(KVDB,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'cepe-sync',data:{ts:SYNC.lc||Date.now(),s:S}})});
       if(!r.ok) throw 0;
       const j=await r.json();
-      b=j&&j.id? String(j.id).replace(/[^A-Za-z0-9_-]/g,''):'';
+      const b=j&&j.id? String(j.id).replace(/[^A-Za-z0-9_-]/g,''):'';
       if(!b) throw 0;
-      try{ await fetch(IDXDB+'update/?key='+encodeURIComponent(SYNC.aid)+'&value='+encodeURIComponent(b),{method:'POST'}); }catch(e3){}
-    }
-    SYNC.b=b; SYNC.ok=Date.now(); SYNC.err=0; saveSync(); paintSync();
-    syncPush(); syncPull();
-  }catch(e){ SYNC.err=Date.now(); saveSync(); paintSync(); scheduleRetry(); }
+      SYNC.aid='mail'; SYNC.b=b; SYNC.ok=Date.now(); SYNC.err=0; SYNC.bad=0; saveSync(); paintSync();
+      syncPush(); syncPull();
+    }catch(e){ SYNC.err=Date.now(); saveSync(); paintSync(); scheduleRetry(); }
+  }else{
+    if(!/^[A-Za-z0-9_-]{6,}$/.test(v)){ SYNC.bad=Date.now(); paintSync(); return; }
+    try{
+      const r=await fetch(KVDB+'/'+encodeURIComponent(v),{cache:'no-store'});
+      if(r.status===404){ SYNC.bad=Date.now(); paintSync(); return; }
+      if(!r.ok) throw 0;
+      const j=await r.json();
+      if(!j||!j.data||!j.data.s){ SYNC.bad=Date.now(); paintSync(); return; }
+      SYNC.aid='code'; SYNC.b=v; SYNC.ok=Date.now(); SYNC.err=0; SYNC.bad=0; saveSync(); paintSync();
+      syncPull(); syncPush();
+    }catch(e){ SYNC.err=Date.now(); saveSync(); paintSync(); scheduleRetry(); }
+  }
 }
 let retryT=null;
 function scheduleRetry(){ if(retryT) return; retryT=setTimeout(()=>{ retryT=null; if(!SYNC.b&&SYNC.aid) syncConnect(SYNC.aem); else if(SYNC.err&&(!SYNC.ok||SYNC.ok<SYNC.err)) syncPush(); },60000); }
@@ -3794,13 +3805,25 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
   const sd=document.getElementById('syncdesc'), bs=document.getElementById('btnSync');
   window.paintSync=function(){
     if(!sd) return;
-    const row=document.getElementById('syncrow'), sb=document.getElementById('btnSync');
-    if(row) row.style.display=SYNC.aid? 'none':'flex';
-    if(sb) sb.style.display=SYNC.aid? 'block':'none';
-    if(!SYNC.aid){ sd.textContent = S.splashDone? 'Escribe tu correo para conectar la nube. Tu progreso sigue a salvo en este teléfono.' : 'Se activa cuando haya progreso que guardar.'; return; }
+    const row=document.getElementById('syncrow'), sb=document.getElementById('btnSync'), sc=document.getElementById('synccode');
+    const has=!!SYNC.b;
+    if(row) row.style.display=has? 'none':'flex';
+    if(sb) sb.style.display=has? 'block':'none';
+    if(sc){
+      sc.style.display=has? 'block':'none';
+      if(has){
+        const cv=document.getElementById('codeval'); if(cv) cv.textContent=SYNC.b;
+        const cm=document.getElementById('codemail');
+        if(cm){
+          if(SYNC.aem){ cm.style.display='block'; cm.href='mailto:'+SYNC.aem+'?subject='+encodeURIComponent('Código de sincronización CEPE')+'&body='+encodeURIComponent(SYNC.b+'\n\nGuarda este código. En otro teléfono, pégalo en el campo de Sincronización para recuperar tu progreso.'); }
+          else cm.style.display='none';
+        }
+      }
+    }
+    if(SYNC.bad && Date.now()-SYNC.bad<8000 && !has){ sd.textContent='Ese código no abrió ninguna copia en la nube · revísalo e inténtalo otra vez.'; return; }
     if(SYNC.err && Date.now()-SYNC.err<120000 && (!SYNC.ok || SYNC.ok<SYNC.err)){ sd.textContent='La nube no responde · tu progreso está a salvo en este teléfono · se reintenta solo.'; return; }
-    if(!SYNC.b){ sd.textContent='Sincronizando…'; return; }
-    sd.textContent = SYNC.ok? SYNC.aem+' · al día · '+agoStr(SYNC.ok)+'.' : 'Sincronizando…';
+    if(!has){ sd.textContent = S.splashDone? 'Escribe tu correo para crear tu copia en la nube, o pega un código para restaurarla. Tu progreso sigue a salvo en este teléfono.' : 'Se activa cuando haya progreso que guardar.'; return; }
+    sd.textContent = SYNC.ok? (SYNC.aem? SYNC.aem+' · ':'')+'al día · '+agoStr(SYNC.ok)+'.' : 'Sincronizando…';
   };
   const paint=()=>{ const on=S.hx!==0; sw.classList.toggle('on',on); sw.setAttribute('aria-checked',on?'true':'false'); paintSync(); };
   sw.addEventListener('click',()=>{ S.hx=S.hx===0?1:0; save(); paint(); if(S.hx!==0) buzz(20); });
@@ -3834,6 +3857,8 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
   const sg=document.getElementById('syncgo'), se=document.getElementById('syncemail');
   if(sg) sg.addEventListener('click',()=>{ syncConnect(se? se.value:''); });
   if(se) se.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); syncConnect(se.value); } });
+  const cc=document.getElementById('codecopy');
+  if(cc) cc.addEventListener('click',()=>{ if(!SYNC.b) return; const done=()=>{ const o=cc.textContent; cc.textContent='Copiado ✓'; setTimeout(()=>cc.textContent=o,1500); }; if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(SYNC.b).then(done,()=>{}); });
   window.syncAjustes=paint;
 })();
 /* ================= RENDERERS ================= */
@@ -4947,7 +4972,7 @@ const pl=document.getElementById('pathlink'); if(pl) pl.onclick=renderPath;
 const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards;
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 55;
+<script>const APP_VER = 56;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
