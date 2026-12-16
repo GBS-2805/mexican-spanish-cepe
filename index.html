@@ -3868,7 +3868,6 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
       armT=setTimeout(()=>{ bw.classList.remove('arm'); bw.textContent='Borrar'; },4000);
     }
   });
-  if(bs) bs.addEventListener('click',()=>{ syncPush(); syncPull(); paintSync(); });
   const sg=document.getElementById('syncgo'), se=document.getElementById('syncemail');
   if(sg) sg.addEventListener('click',()=>{ sendCode(); });
   if(se) se.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); sendCode(); } });
