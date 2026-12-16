@@ -298,8 +298,8 @@
       <p class="sectionlabel">Sincronización</p>
       <p class="desc" id="syncdesc">Sin conexión.</p>
       <div id="syncrow" style="display:flex; gap:8px; margin-top:10px;">
-        <input id="syncemail" type="email" autocapitalize="none" autocomplete="off" placeholder="tu correo, ej. tucorreo@gmail.com" style="flex:1; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;">
-        <button class="cta" id="syncgo" style="font-size:14px;">Conectar</button>
+        <input id="syncemail" type="email" autocapitalize="none" autocomplete="off" placeholder="tu correo, ej. tucorreo@gmail.com" style="flex:1 1 160px; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;">
+        <button class="cta" id="syncgo" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:16px; padding-right:16px;">Conectar</button>
       </div>
       <button class="cta" id="btnSync" style="display:none; width:100%; margin-top:10px; font-size:14px;">Sincronizar ahora</button>
     </div>
@@ -315,7 +315,7 @@
         <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
         <button class="danger" id="btnWipe">Borrar</button>
       </div>
-      <p class="setver">CEPE Path · Versión 54</p>
+      <p class="setver">CEPE Path · Versión 55</p>
     </div>
   </section>
 
@@ -4947,7 +4947,7 @@ const pl=document.getElementById('pathlink'); if(pl) pl.onclick=renderPath;
 const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards;
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 54;
+<script>const APP_VER = 55;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
