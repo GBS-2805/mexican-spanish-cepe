@@ -3707,14 +3707,17 @@ async function sendCode(){
   const subj='Código de respaldo · CEPE';
   const hasPP=!!getPP();
   const body='Este código guarda todo tu progreso de CEPE. Guárdalo en este correo.'+(hasPP?' Está cifrado con tu frase secreta.':'')+'\n\n'+code+'\n\nEn otro teléfono: abre la app, Ajustes, pega el código en Restaurar'+(hasPP?' y escribe tu misma frase secreta.':'.');
-  if(navigator.share){
+  const em=(se&&se.value||'').trim();
+  if(em&&/.+@.+\..+/.test(em)){
+    const href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+    const a=document.getElementById('syncmail');
+    if(a){ a.href=href; a.click(); } else { location.href=href; }
+    return;
+  }
+  if(navigator.share&&!em){
     try{ await navigator.share({title:subj,text:body}); return; }catch(e){ if(e&&e.name==='AbortError') return; }
   }
-  const em=(se&&se.value||'').trim();
-  if(!em){ flSync(sg,'Escribe tu correo'); return; }
-  const href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
-  const a=document.getElementById('syncmail');
-  if(a){ a.href=href; a.click(); } else { location.href=href; }
+  flSync(sg,'Escribe tu correo');
 }
 async function restoreCode(){
   const cin=document.getElementById('synccodein'), pp=document.getElementById('syncpp'), rb=document.getElementById('syncrest');
