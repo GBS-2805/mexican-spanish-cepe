@@ -369,6 +369,7 @@
 </nav>
 
 <script>
+window.addEventListener('error',function(e){try{document.title='ERR:'+e.message+' @'+e.lineno+':'+e.colno;}catch(_){}});window.addEventListener('unhandledrejection',function(e){try{document.title='REJ:'+(e.reason&&e.reason.message||e.reason);}catch(_){}});
 /* ================= DATA ================= */
 const CATS = {
 
@@ -5176,7 +5177,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 65;
+<script>const APP_VER = 66;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
