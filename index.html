@@ -4717,6 +4717,41 @@ const GRAM = {
     ['¿Me ___ su plato fuerte?','recomienda','recomiendas','Usted takes recomienda.'],
     ['___ decirle que ya llegó su mesa.','Vaya','Ve','The usted command: Vaya. Ve is tú.']
   ]},
+  'b1-6':{lv:'basico1', t:'This, that: este, ese, aquel', x:'Este is in your hand, ese is over there, aquel is far away. The ending copies the noun.', d:[
+    ['___ taco de canasta es mío.','Este','Ese','In your hand takes este: este taco.'],
+    ['Me gusta ___ señora del mercado.','esa','ese','Señora is feminine: esa señora.'],
+    ['___ edificio de allá es el correo.','Aquel','Este','Far from both of us takes aquel.']
+  ]},
+  'b2-6':{lv:'basico2', t:'Saber or conocer', x:'Saber is facts and skills. Conocer is people and places you have met.', d:[
+    ['¿___ nadar?','Sabes','Conoces','A skill takes saber: sabes nadar.'],
+    ['No ___ a tu primo.','conozco','sé','A person takes conocer: no conozco a tu primo.'],
+    ['___ un buen puesto de tamales.','Conozco','Sé','A place you have been to takes conozco.']
+  ]},
+  'b34-5':{lv:'basico34', t:'Going to: ir a', x:'For the near future, voy a plus the verb in its plain form: voy a comer.', d:[
+    ['Mañana ___ al mercado con mi mamá.','voy a ir','voy iré','Near plan: voy a ir. The second verb never conjugates.'],
+    ['Vamos a ___ pozole este fin.','comer','comemos','After ir a the verb stays in its plain form: comer.'],
+    ['¿Qué ___ hacer hoy?','vas a','vas','The going verb carries the person: vas a hacer.']
+  ]},
+  'i1-5':{lv:'inter1', t:'Two pronouns together: se lo', x:'When le meets lo, la or los, le becomes se: se lo di. Se comes first, always.', d:[
+    ['El recado, ¿ya ___ diste a tu jefe?','se lo','le lo','Le plus lo becomes se lo: se lo diste.'],
+    ['___ compré a mi hermana para su cumpleaños.','Se lo','Le lo','The gift and the recipient: se lo compré.'],
+    ['Si encuentras las llaves, ___ das mañana.','se las','le las','Plural things take las: se las das.']
+  ]},
+  'i2-5':{lv:'inter2', t:'Verbs that change meaning in the past', x:'In the preterite some verbs say something new: supe is found out, conocí is met for the first time, pude is managed.', d:[
+    ['Ayer ___ la verdad.','supe','sabía','One finished discovery: supe. Sabía is what you already knew.'],
+    ['El sábado ___ a la novia de Marco.','conocí','conocía','Meeting someone is one event: conocí.'],
+    ['No ___ abrir la puerta.','pude','podía','Pude is one failed moment; podía is an ongoing inability.']
+  ]},
+  'i3-5':{lv:'inter3', t:'Saying how long: hace... que', x:'Hace plus a time counts up to now: hace dos años que vivo aquí. It works in the present for things still true.', d:[
+    ['___ dos años que vivo en Guadalajara.','Hace','Hará','Ongoing time counted to now takes hace, in the present.'],
+    ['___ que no la veo desde la boda.','Hace un año','Un año hace','Hace comes first: hace un año que no la veo.'],
+    ['___ ya diez años que cerró el cine de la esquina.','Hace','Hacía','Counting a finished event to now still takes hace in Mexican speech.']
+  ]},
+  'sup-5':{lv:'superior', t:'The pluperfect subjunctive: si hubiera...', x:'The fully unreal past: si hubiera plus participle sets what did not happen, and the consequence takes habría plus participle.', d:[
+    ['Si ___ sabido, te habría avisado.','hubiera','habría','The si clause takes hubiera; habría belongs to the consequence.'],
+    ['Si hubieras ido, lo ___ visto.','habrías','hubieras','The consequence clause takes habrías visto.'],
+    ['Ojalá ___ traído mi paraguas.','hubiera','habría','A wish about the past takes hubiera traído.']
+  ]},
 };
 
 /* ================= STATE ================= */
@@ -6342,7 +6377,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 70;
+<script>const APP_VER = 71;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
