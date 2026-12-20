@@ -331,7 +331,7 @@
         <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
         <button class="danger" id="btnWipe">Borrar</button>
       </div>
-      <p class="setver">CEPE Path · Versión 61</p>
+      <p class="setver" id="setver">CEPE Path · Versión 62</p>
     </div>
   </section>
 
@@ -4012,11 +4012,12 @@ function paintLang(){
     if(tn) tn.textContent=(en?m[1]:m[0]);
   });
   const MAP=[['Hoy','Today'],['Aprender','Learn'],['Jugar','Play'],['Mis palabras','My words'],['Ajustes','Settings'],['Empezar la lección','Start the lesson'],['elegir otra categoría →','pick another category →'],['todas','all'],['ninguna','none'],['Empezar','Start'],['Sincronización','Sync'],['Enviar código','Send code'],['Restaurar','Restore'],['Vibración','Vibration'],['Borrar progreso','Erase progress'],['Borrar','Erase'],['Songs · Canciones','Songs'],['Games · Juegos','Games'],['Frases','Phrases'],['Principiante: not played yet','Beginner: not played yet'],['Intermedio: not played yet','Intermediate: not played yet'],['Experto: not played yet','Expert: not played yet']];
+  const D={}; for(const m of MAP){ D[m[0]]=en?m[1]:m[0]; D[m[1]]=en?m[0]:m[1]; }
   ['#view-hoy','#view-aprender','#view-jugar','#view-palabras','#view-ajustes'].forEach(z=>{
     const root=document.querySelector(z); if(!root) return;
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     let n; const hits=[];
-    while((n=w.nextNode())){ const t=n.textContent.trim(); for(const m of MAP){ if(t===m[0]){ hits.push([n,en?m[1]:m[0]]); break; } } }
+    while((n=w.nextNode())){ const t=n.textContent.trim(); const r=D[t]; if(r) hits.push([n,r]); }
     hits.forEach(h=>{ h[0].textContent=h[1]; });
   });
   [['syncemail','tu correo, ej. tucorreo@gmail.com','your email, e.g. you@gmail.com'],['synccodein','pega aquí tu código para restaurar','paste your code here to restore'],['syncpp','tu frase secreta (solo si pusiste una)','your secret phrase (only if you set one)']].forEach(a=>{
@@ -4025,6 +4026,7 @@ function paintLang(){
   const sd=document.getElementById('syncdesc'); if(sd) sd.textContent=en?'Your progress fits in a code: it is emailed to you and you keep it. On another phone, paste the code here and all your progress comes back. No cloud in between.':'Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio.';
   const ln=document.getElementById('langname'); if(ln) ln.textContent=en?'Language':'Idioma';
   const ld=document.getElementById('langdesc'); if(ld) ld.textContent=en?'App labels in English or Spanish. Lessons stay in Spanish.':'Etiquetas de la app. Las lecciones quedan en español.';
+  const sv=document.getElementById('setver'); if(sv) sv.textContent='CEPE Path \u00b7 '+(en?'Version':'Versi\u00f3n')+' 62';
   const le=document.getElementById('langEs'), l2=document.getElementById('langEn');
   if(le) le.classList.toggle('on',!en);
   if(l2) l2.classList.toggle('on',en);
@@ -5160,7 +5162,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 61;
+<script>const APP_VER = 62;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
