@@ -227,8 +227,8 @@
       <p class="meta" id="todaymeta">0 words known</p>
       <p class="meta" id="todaypick" style="margin-top:8px;"></p>
     </div>
-    <button class="cta" id="startcta">Empezar la lección</button>
-    <div class="linkrow" id="chooseany">elegir otra categoría →</div>
+    <button class="cta" id="startcta" data-i18n="t_startlesson">Empezar la lección</button>
+    <div class="linkrow" id="chooseany" data-i18n="t_pickother">elegir otra categoría →</div>
     <div id="repslot"></div><div id="mqslot"></div>
   </section>
 
@@ -262,7 +262,7 @@
       <p class="meta" id="listenmeta">0/6 units done</p>
     </div>
     <div class="card" id="frascard">
-      <h2>Frases <span class="arrow">→</span></h2>
+      <h2 data-i18n="t_phrases">Frases <span class="arrow">→</span></h2>
       <p class="sub">Frases de la calle · taxi, mercado, restaurante</p>
       <p class="desc">Real phrases for real places. Tap to hear each one.</p>
       <p class="meta" id="frasmeta">3 packs · 24 frases</p>
@@ -281,12 +281,12 @@
 
   <!-- JUGAR -->
   <section class="view" id="view-jugar">
-    <div class="sectionlabel">Songs · Canciones</div>
+    <div class="sectionlabel" data-i18n="t_songs">Songs · Canciones</div>
     <p class="sectionnote">Folk tunes in your own voice when you record them.</p>
     <div class="card" data-song="Las Mañanitas"><h2 class="song">Las Mañanitas <span class="arrow">→</span></h2><span class="chip">A1 · Beginner</span><p class="desc" style="margin-top:10px;">The birthday song every Mexican knows by heart.</p><p class="meta">Not started</p></div>
     <div class="card" data-song="La Cucaracha"><h2 class="song">La Cucaracha <span class="arrow">→</span></h2><span class="chip">A1 · Beginner</span><p class="desc" style="margin-top:10px;">The famous folk tune — one cockroach, one missing leg.</p><p class="meta">Not started</p></div>
     <div class="card" data-song="Cielito Lindo"><h2 class="song">Cielito Lindo <span class="arrow">→</span></h2><span class="chip">A2 · Beginner</span><p class="desc" style="margin-top:10px;">Ay, ay, ay, ay — canta y no llores.</p><p class="meta">Not started</p></div>
-    <div class="sectionlabel">Games · Juegos</div>
+    <div class="sectionlabel" data-i18n="t_games">Games · Juegos</div>
     <p class="sectionnote">Light practice — games only: no CEPE progress affected.</p>
     <div class="card" id="loteriabtn"><h2>Lotería <span class="arrow">→</span></h2><p class="desc">Mark your tabla — four in a line wins.</p><div id="lotstats"><p class="meta" style="color:var(--muted); margin-top:8px;">Principiante: not played yet</p><p class="meta" style="color:var(--muted);">Intermedio: not played yet</p><p class="meta" style="color:var(--muted);">Experto: not played yet</p></div></div>
     <div class="card" id="pairscard"><h2>Match Pairs <span class="arrow">→</span></h2><p class="desc">Word and meaning, face down. Find the pairs.</p><p class="meta" id="pairsbest">Not played yet</p></div>
@@ -295,22 +295,22 @@
   <!-- MIS PALABRAS -->
   <section class="view" id="view-palabras">
     <p class="sectionnote" id="picknote" style="margin:2px 0 12px;">Tap the words you already know. Your lessons build from these.</p>
-    <div id="gpills"><span class="allpill" id="gall">todas</span><span class="allpill" id="gnone">ninguna</span></div>
+    <div id="gpills"><span class="allpill" id="gall" data-i18n="t_all">todas</span><span class="allpill" id="gnone" data-i18n="t_none">ninguna</span></div>
     <div id="picker"></div>
-    <div class="pickbar"><button class="cta" id="pickapply">Empezar</button></div>
+    <div class="pickbar"><button class="cta" id="pickapply" data-i18n="t_start">Empezar</button></div>
       </section>
   <section class="view" id="view-ajustes">
     <p class="sectionnote" style="margin:2px 0 12px;">Your app, your data. Everything here lives on this phone unless you copy it out.</p>
     <div class="card" style="margin-top:12px;">
-      <p class="sectionlabel">Sincronización</p>
+      <p class="sectionlabel" data-i18n="t_sync">Sincronización</p>
       <p class="desc" id="syncdesc">Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio.</p>
       <div id="syncrow" style="display:flex; gap:8px; margin-top:10px;">
         <input id="syncemail" type="email" autocapitalize="none" autocomplete="off" inputmode="email" placeholder="tu correo, ej. tucorreo@gmail.com" style="flex:1 1 160px; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;">
-        <button class="cta" id="syncgo" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:16px; padding-right:16px;">Enviar código</button>
+        <button class="cta" id="syncgo" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:16px; padding-right:16px;" data-i18n="t_sendcode">Enviar código</button>
       </div>
       <div id="syncresrow" style="display:flex; gap:8px; margin-top:10px;">
         <input id="synccodein" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="pega aquí tu código para restaurar" style="flex:1 1 160px; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;">
-        <button class="cta" id="syncrest" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:16px; padding-right:16px;">Restaurar</button>
+        <button class="cta" id="syncrest" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:16px; padding-right:16px;" data-i18n="t_restore">Restaurar</button>
       </div>
       <input id="syncpp" type="text" autocapitalize="none" autocomplete="off" placeholder="tu frase secreta (solo si pusiste una)" style="display:none; width:100%; margin-top:8px; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;">
       <a id="syncmail" style="display:none;" aria-hidden="true"></a>
@@ -318,20 +318,20 @@
 
 
         <div class="card" style="cursor:default;">
-      <p class="sectionlabel">Ajustes</p>
+      <p class="sectionlabel" data-i18n="t_settings">Ajustes</p>
       <div class="setrow">
         <div><p class="setname" id="langname">Idioma</p><p class="setdesc" id="langdesc">Etiquetas de la app. Las lecciones quedan en español.</p></div>
         <div style="display:flex; gap:6px;"><button class="langchip on" id="langEs" type="button">Español</button><button class="langchip" id="langEn" type="button">English</button></div>
       </div>
       <div class="setrow">
-        <div><p class="setname">Vibración</p><p class="setdesc">Haptic taps on right and wrong answers.</p></div>
+        <div><p class="setname" data-i18n="t_vibration">Vibración</p><p class="setdesc">Haptic taps on right and wrong answers.</p></div>
         <button class="switch on" id="swHx" role="switch" aria-checked="true" aria-label="Vibración"><span class="knob"></span></button>
       </div>
       <div class="setrow">
-        <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
-        <button class="danger" id="btnWipe">Borrar</button>
+        <div><p class="setname" data-i18n="t_eraseprogress">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
+        <button class="danger" id="btnWipe" data-i18n="t_erase">Borrar</button>
       </div>
-      <p class="setver" id="setver">CEPE Path · Versión 62</p>
+      <p class="setver" id="setver">CEPE Path · Versión 63</p>
     </div>
   </section>
 
@@ -3763,6 +3763,7 @@ async function restoreCode(){
   cin.value='';
   flSync(rb,'Restaurado ✓');
 }
+let retryT=null;
 function scheduleRetry(){ if(retryT) return; retryT=setTimeout(()=>{ retryT=null; if(SYNC.err&&(!SYNC.ok||SYNC.ok<SYNC.err)) syncPush(); },60000); }
 async function syncPush(){
   if(!SYNC.b||!SYNC.lc) return;
@@ -4026,7 +4027,11 @@ function paintLang(){
   const sd=document.getElementById('syncdesc'); if(sd) sd.textContent=en?'Your progress fits in a code: it is emailed to you and you keep it. On another phone, paste the code here and all your progress comes back. No cloud in between.':'Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio.';
   const ln=document.getElementById('langname'); if(ln) ln.textContent=en?'Language':'Idioma';
   const ld=document.getElementById('langdesc'); if(ld) ld.textContent=en?'App labels in English or Spanish. Lessons stay in Spanish.':'Etiquetas de la app. Las lecciones quedan en español.';
-  const sv=document.getElementById('setver'); if(sv) sv.textContent='CEPE Path \u00b7 '+(en?'Version':'Versi\u00f3n')+' 62';
+  const sv=document.getElementById('setver'); if(sv) sv.textContent='CEPE Path \u00b7 '+(en?'Version':'Versi\u00f3n')+' 63';
+  const I18N={t_startlesson:['Empezar la lección','Start the lesson'],t_pickother:['elegir otra categoría →','pick another category →'],t_songs:['Songs · Canciones','Songs'],t_games:['Games · Juegos','Games'],t_phrases:['Frases','Phrases'],t_all:['todas','all'],t_none:['ninguna','none'],t_start:['Empezar','Start'],t_sync:['Sincronización','Sync'],t_sendcode:['Enviar código','Send code'],t_restore:['Restaurar','Restore'],t_settings:['Ajustes','Settings'],t_vibration:['Vibración','Vibration'],t_eraseprogress:['Borrar progreso','Erase progress'],t_erase:['Borrar','Erase']};
+  document.querySelectorAll('[data-i18n]').forEach(n=>{ const v=I18N[n.dataset.i18n]; if(!v) return; const want=en?v[1]:v[0]; let tn=null; n.childNodes.forEach(c=>{ if(tn===null&&c.nodeType===3&&c.textContent.trim()) tn=c; }); if(tn) tn.textContent=want; else n.textContent=want; });
+  const swx=document.getElementById('swHx'); if(swx) swx.setAttribute('aria-label',en?'Vibration':'Vibración');
+  try{ const ls=document.getElementById('lotstats'); if(ls&&typeof lotWins==='function') ['beginner','intermediate','experto'].forEach((b,i)=>{ const n=lotWins(b); ls.children[i].textContent=`${[T('Principiante','Beginner'),T('Intermedio','Intermediate'),T('Experto','Expert')][i]}: ${n?n+(n===1?' win':' wins'):T('sin jugar todavía','not played yet')}`; }); }catch(e){}
   const le=document.getElementById('langEs'), l2=document.getElementById('langEn');
   if(le) le.classList.toggle('on',!en);
   if(l2) l2.classList.toggle('on',en);
@@ -4037,6 +4042,7 @@ function applyLang(){
     const act=document.querySelector('.view.active'); const id=act?act.id.replace('view-',''):'';
     if(id==='jugar') paintGames(); else if(id==='palabras') renderPicker();
     if(id==='ajustes'&&window.syncAjustes) syncAjustes();
+    if(id==='ajustes'&&window.paintPP) paintPP();
     if(id==='hoy'||id==='aprender'||id==='palabras') paintProgress();
   }catch(e){}
 }
@@ -4428,7 +4434,7 @@ function bandWords(band){ const out=[]; BANDS[band].levels.forEach(lv=>CATS[lv].
 function lotWins(b){ try{ return JSON.parse(localStorage.getItem('cepe_lot_'+b)||'[]').length; }catch(e){ return 0; } }
 function paintGames(){
   const ls=document.getElementById('lotstats');
-  if(ls) ['beginner','intermediate','experto'].forEach((b,i)=>{ const n=lotWins(b); ls.children[i].textContent=`${[T('Principiante','Beginner'),T('Intermedio','Intermediate'),T('Experto','Expert')][i]}: ${n?n+(n===1?' win':' wins'):'not played yet'}`; });
+  if(ls) ['beginner','intermediate','experto'].forEach((b,i)=>{ const n=lotWins(b); ls.children[i].textContent=`${[T('Principiante','Beginner'),T('Intermedio','Intermediate'),T('Experto','Expert')][i]}: ${n?n+(n===1?' win':' wins'):T('sin jugar todavía','not played yet')}`; });
   const pb=document.getElementById('pairsbest');
   if(pb){ const best=localStorage.getItem('cepe_pairs_best'); pb.textContent=best?`Best: ${best} taps`:'Not played yet'; }
 }
@@ -5162,7 +5168,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 62;
+<script>const APP_VER = 63;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
