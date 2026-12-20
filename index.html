@@ -91,6 +91,7 @@
   }
 
   .spwrap{margin-top:14px;} .splabel{color:var(--muted);font-size:12px;margin:0 0 6px;} .spwrap iframe{border:0;width:100%;border-radius:12px;} .lyrics{margin-top:14px; border-top:1px solid var(--line);}
+  .langchip{border:1px solid var(--line); background:var(--card2); color:var(--text); border-radius:10px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer;} .langchip.on{border-color:var(--accent); color:var(--accent);}
   .lyr{padding:12px 2px; border-bottom:1px solid var(--line); transition:background .2s var(--ease), padding .2s var(--ease);}
   .lyr p{margin:0;}
   .lyr .es{font-size:16px; font-weight:700; line-height:1.35;}
@@ -319,6 +320,10 @@
         <div class="card" style="cursor:default;">
       <p class="sectionlabel">Ajustes</p>
       <div class="setrow">
+        <div><p class="setname" id="langname">Idioma</p><p class="setdesc" id="langdesc">Etiquetas de la app. Las lecciones quedan en español.</p></div>
+        <div style="display:flex; gap:6px;"><button class="langchip on" id="langEs" type="button">Español</button><button class="langchip" id="langEn" type="button">English</button></div>
+      </div>
+      <div class="setrow">
         <div><p class="setname">Vibración</p><p class="setdesc">Haptic taps on right and wrong answers.</p></div>
         <button class="switch on" id="swHx" role="switch" aria-checked="true" aria-label="Vibración"><span class="knob"></span></button>
       </div>
@@ -326,7 +331,7 @@
         <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
         <button class="danger" id="btnWipe">Borrar</button>
       </div>
-      <p class="setver">CEPE Path · Versión 59</p>
+      <p class="setver">CEPE Path · Versión 60</p>
     </div>
   </section>
 
@@ -3639,7 +3644,7 @@ const GRAM = {
 };
 
 /* ================= STATE ================= */
-let SDEF = {w:{}, g:[], mq:[], sx:0, fx:[], splashDone:false, lastDay:'', streak:0, ck:{}, sr:{}, hx:1, ls:[], rv:{}, le:[]};
+let SDEF = {w:{}, g:[], mq:[], sx:0, fx:[], splashDone:false, lastDay:'', streak:0, ck:{}, sr:{}, hx:1, ls:[], rv:{}, le:[], ul:'es'};
 let S = JSON.parse(JSON.stringify(SDEF));
 function mergeState(raw){ const s=JSON.parse(JSON.stringify(SDEF)); if(raw&&typeof raw==='object') for(const k in raw) s[k]=raw[k]; return s; }
 function loadState(){
@@ -3650,12 +3655,14 @@ function loadState(){
   if(src&&typeof src==='object') S=mergeState(src);
 }
 loadState();
+/* ---- UI language: labels only (Ajustes toggle) ---- */
+function T(es,en){ return (S.ul==='en')?en:es; }
 /* ================= CLOUD SYNC ================= */
 const KVDB='https://api.restful-api.dev/objects/';
 let SYNC={b:null,aid:'',aem:'',bad:0,lc:0,la:0,ok:0,err:0};
 try{ const _s=JSON.parse(localStorage.getItem('cepe_sync')||'null'); if(_s&&typeof _s==='object') SYNC=Object.assign(SYNC,_s); }catch(e){}
 function saveSync(){ try{ localStorage.setItem('cepe_sync',JSON.stringify(SYNC)); }catch(e){} }
-function agoStr(ts){ if(!ts) return ''; const d=Math.round((Date.now()-ts)/60000); if(d<1) return 'hace unos segundos'; if(d<60) return 'hace '+d+' min'; const h=Math.floor(d/60); return 'hace '+h+' h'; }
+function agoStr(ts){ if(!ts) return ''; const d=Math.round((Date.now()-ts)/60000); if(d<1) return T('hace unos segundos','just now'); if(d<60) return T('hace '+d+' min',d+' min ago'); const h=Math.floor(d/60); return T('hace '+h+' h',h+' h ago'); }
 /* ---- zero-knowledge passphrase crypto ---- */
 function getPP(){ try{ return localStorage.getItem('cepe_pp')||''; }catch(e){ return ''; } }
 function b64e(u8){ let out=''; for(let i=0;i<u8.length;i+=0x8000) out+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(out); }
@@ -3710,7 +3717,7 @@ async function buildCode(){
 async function sendCode(){
   const sg=document.getElementById('syncgo'), se=document.getElementById('syncemail');
   const code=await buildCode();
-  if(!code){ flSync(sg,'No se pudo crear el código'); return; }
+  if(!code){ flSync(sg,T('No se pudo crear el código','Could not build the code')); return; }
   const subj='Código de respaldo · CEPE';
   const hasPP=!!getPP();
   const body='Este código guarda todo tu progreso de CEPE. Guárdalo en este correo.'+(hasPP?' Está cifrado con tu frase secreta.':'')+'\n\n'+code+'\n\nEn otro teléfono: abre la app, Ajustes, pega el código en Restaurar'+(hasPP?' y escribe tu misma frase secreta.':'.');
@@ -3724,14 +3731,14 @@ async function sendCode(){
   if(navigator.share&&!em){
     try{ await navigator.share({title:subj,text:body}); return; }catch(e){ if(e&&e.name==='AbortError') return; }
   }
-  flSync(sg,'Escribe tu correo');
+  flSync(sg,T('Escribe tu correo','Type your email'));
 }
 async function restoreCode(){
   const cin=document.getElementById('synccodein'), pp=document.getElementById('syncpp'), rb=document.getElementById('syncrest');
   if(!cin||!rb) return;
   let v=(cin.value||'').replace(/\s+/g,'');
-  if(!v){ flSync(rb,'Pega el código'); return; }
-  try{ v=await gzUnpack(v); }catch(e){ flSync(rb,'Ese código no se pudo leer'); return; }
+  if(!v){ flSync(rb,T('Pega el código','Paste the code')); return; }
+  try{ v=await gzUnpack(v); }catch(e){ flSync(rb,T('Ese código no se pudo leer','That code could not be read')); return; }
   let sid='';
   const si=v.lastIndexOf('|SYNC:');
   if(si>-1){ sid=v.slice(si+6).trim(); v=v.slice(0,si); }
@@ -3740,15 +3747,15 @@ async function restoreCode(){
     if(v.indexOf('CEPE2:')===0){
       const pack=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))));
       const frase=((pp&&pp.value)||'').trim();
-      if(!frase){ if(pp){ pp.style.display='block'; try{ pp.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e2){} } flSync(rb,'Escribe tu frase secreta'); return; }
+      if(!frase){ if(pp){ pp.style.display='block'; try{ pp.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e2){} } flSync(rb,T('Escribe tu frase secreta','Type your secret phrase')); return; }
       const key=await ppKey(frase,b64d(pack.s));
       const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(pack.i)},key,b64d(pack.c));
       raw=JSON.parse(new TextDecoder().decode(pt));
     }else{
       raw=JSON.parse(decodeURIComponent(escape(atob(v))));
     }
-  }catch(e){ flSync(rb,'Ese código no se pudo leer'); return; }
-  if(!raw||typeof raw!=='object'||typeof raw.w!=='object'){ flSync(rb,'Ese código no se pudo leer'); return; }
+  }catch(e){ flSync(rb,T('Ese código no se pudo leer','That code could not be read')); return; }
+  if(!raw||typeof raw!=='object'||typeof raw.w!=='object'){ flSync(rb,T('Ese código no se pudo leer','That code could not be read')); return; }
   S=mergeState(raw); save(); renderPicker();
   if(typeof paintProgress==='function') paintProgress();
   if(sid&&sid.length>=16&&/^[A-Za-z0-9_-]+$/.test(sid)){ SYNC.b=sid; SYNC.la=0; saveSync(); setTimeout(syncPull,400); }
@@ -3840,10 +3847,10 @@ function drawListen(){
   if(lses.i>=lses.ws.length){
     if((S.le||[]).indexOf(lses.lv)<0){ S.le=S.le||[]; S.le.push(lses.lv); save(); }
     root.innerHTML=`<button class="backbtn" data-back="level:${lses.lv}">← ${LEVELS[lses.lv].name}</button>
-    <div class="card" style="cursor:default;"><div class="summary"><div class="big">Escucha y elige</div>
+    <div class="card" style="cursor:default;"><div class="summary"><div class="big">${T('Escucha y elige','Listen and choose')}</div>
     <p class="desc" style="margin-top:10px;">${lses.right} right on the first listen · ${lses.wrong} needed another.</p></div>
-    <button class="cta" id="lagain">Otra vez</button>
-    <button class="cta" id="ldone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
+    <button class="cta" id="lagain">${T('Otra vez','Again')}</button>
+    <button class="cta" id="ldone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
     document.getElementById('lagain').onclick=()=>navRep('listenx:'+lses.lv,()=>renderListenDrill(lses.lv));
     document.getElementById('ldone').onclick=()=>{ paintProgress(); navRep('level:'+lses.lv,NAV_ORIG.level,lses.lv); };
     bindRows(root);
@@ -3854,11 +3861,11 @@ function drawListen(){
   const opts=shuffle([target].concat(others));
   const i=lses.i;
   root.innerHTML=`<button class="backbtn" data-back="level:${lses.lv}">← ${LEVELS[lses.lv].name}</button>
-    <p class="sectionnote" style="text-align:center;">Escucha y elige · ${i+1} of ${lses.ws.length}</p>
+    <p class="sectionnote" style="text-align:center;">${T('Escucha y elige','Listen and choose')} · ${i+1} of ${lses.ws.length}</p>
     <div class="sessbar"><div class="sessbar-fill" style="width:${Math.min(100,Math.round(i/lses.ws.length*100))}%"></div></div>
     <div class="card" style="cursor:default; text-align:center;">
-      <button class="cta" id="lplay" style="font-size:20px; padding:14px 26px;">▶ Escuchar</button>
-      <p class="tapcue">Toca para escuchar otra vez</p>
+      <button class="cta" id="lplay" style="font-size:20px; padding:14px 26px;">${T('▶ Escuchar','▶ Listen')}</button>
+      <p class="tapcue">${T('Toca para escuchar otra vez','Tap to hear it again')}</p>
     </div>
     <div id="lopts"></div>`;
   document.getElementById('lplay').onclick=()=>{ say(target[0],0.85); buzz(12); };
@@ -3906,7 +3913,7 @@ const PHRASES=[
 ];
 function renderFrases(){
   const root=document.getElementById('view-dyn'); root.innerHTML='';
-  root.appendChild(el('<button class="backbtn" data-back="aprender">← Aprender</button>'));
+  root.appendChild(el('<button class="backbtn" data-back="aprender">'+T('← Aprender','← Learn')+'</button>'));
   root.appendChild(el('<div class="card" style="cursor:default;"><h2>Frases · Frases de la calle</h2><p class="sub">Real phrases for real places · separate from word progress</p><p class="desc">Tap a pack. Inside, tap a phrase to hear it in Spanish, tap ver for the English.</p></div>'));
   PHRASES.forEach((pp,i)=>{
     root.appendChild(el('<div class="row" data-pack="'+i+'"><div><div class="rname">'+pp.t+' <span class="chip">'+pp.items.length+' frases</span></div><div class="rnote">'+pp.sub+'</div></div><div class="rmeta">→</div></div>'));
@@ -3916,7 +3923,7 @@ function renderFrases(){
 function renderFrasePack(pi){
   const pk=PHRASES[pi]; if(!pk) return;
   const root=document.getElementById('view-dyn'); root.innerHTML='';
-  root.appendChild(el('<button class="backbtn" data-back="frases">← Frases</button>'));
+  root.appendChild(el('<button class="backbtn" data-back="frases">'+T('← Frases','← Phrases')+'</button>'));
   root.appendChild(el('<div class="card" style="cursor:default;"><h2>'+pk.t+'</h2><p class="sub">'+pk.items.length+' phrases · tap to hear, tap ver for English</p></div>'));
   pk.items.forEach((ph,j)=>{
     root.appendChild(el('<div class="row dlgline" data-ph="'+j+'"><div><div class="rname">'+ph[0]+'</div><div class="rnote" data-tr="'+j+'" style="display:none; color:var(--dim);">'+ph[1]+'</div></div><div class="rmeta" style="display:flex; gap:6px; align-items:center;"><span class="chip">▶</span><span class="chip" data-ver="'+j+'">ver</span></div></div>'));
@@ -3964,27 +3971,27 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
   paint();
   const pe=document.getElementById('pencbtn'), pi=document.getElementById('ppin'), po=document.getElementById('ppok'), ps=document.getElementById('ppstat');
   const flPP=(b,t)=>{ const o=b.textContent; b.textContent=t; setTimeout(()=>b.textContent=o,1800); };
-  window.paintPP=function(){ if(!ps) return; ps.textContent = getPP()? 'Cifrado activo · la copia y la nube van cifradas con tu frase (se guarda en este teléfono).' : 'Sin frase · la copia y la nube van sin cifrar.'; if(pe) pe.textContent = getPP()? 'Cambiar frase':'Cifrar copia'; };
+  window.paintPP=function(){ if(!ps) return; ps.textContent = getPP()? T('Cifrado activo · la copia y la nube van cifradas con tu frase (se guarda en este teléfono).','Encryption on · the backup and cloud copy are encrypted with your phrase (stored on this phone).') : T('Sin frase · la copia y la nube van sin cifrar.','No phrase · the backup and cloud copy are not encrypted.'); if(pe) pe.textContent = getPP()? T('Cambiar frase','Change phrase'):T('Cifrar copia','Encrypt backup'); };
   window.ppShow=function(){ if(!pi) return; pi.style.display='block'; po.style.display='block'; try{ pi.focus({preventScroll:true}); }catch(e){} };
   if(pe) pe.addEventListener('click',()=>window.ppShow());
   if(po) po.addEventListener('click',()=>{
     const v=(pi.value||'').trim();
-    if(v.length<4){ flPP(po,'Mínimo 4 letras'); return; }
+    if(v.length<4){ flPP(po,T('Mínimo 4 letras','At least 4 letters')); return; }
     localStorage.setItem('cepe_pp',v); PPK=null; SYNC.req=0; pi.value='';
     pi.style.display='none'; po.style.display='none';
-    window.paintPP(); paintSync(); flPP(po,'Frase guardada \u2713');
+    window.paintPP(); paintSync(); flPP(po,T('Frase guardada \u2713','Phrase saved \u2713'));
   });
   window.paintPP();
   const bw=document.getElementById('btnWipe');
   let armT=null;
   bw.addEventListener('click',()=>{
     if(bw.classList.contains('arm')){
-      clearTimeout(armT); bw.classList.remove('arm'); bw.textContent='Borrar';
+      clearTimeout(armT); bw.classList.remove('arm'); bw.textContent=T('Borrar','Erase');
       Object.keys(localStorage).filter(k=>k.indexOf('cepe')===0).forEach(k=>localStorage.removeItem(k));
       location.reload();
     }else{
-      bw.classList.add('arm'); bw.textContent='¿Seguro?';
-      armT=setTimeout(()=>{ bw.classList.remove('arm'); bw.textContent='Borrar'; },4000);
+      bw.classList.add('arm'); bw.textContent=T('¿Seguro?','Sure?');
+      armT=setTimeout(()=>{ bw.classList.remove('arm'); bw.textContent=T('Borrar','Erase'); },4000);
     }
   });
   const sg=document.getElementById('syncgo'), se=document.getElementById('syncemail');
@@ -3995,6 +4002,48 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
   if(scin) scin.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); restoreCode(); } });
   window.syncAjustes=paint;
 })();
+/* ---- UI language painter + Ajustes toggle ---- */
+function paintLang(){
+  const en=(S.ul==='en');
+  const TAB={hoy:['Hoy','Today'],aprender:['Aprender','Learn'],jugar:['Jugar','Play'],palabras:['Mis palabras','My words'],ajustes:['Ajustes','Settings']};
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    const m=TAB[b.dataset.tab]; if(!m) return;
+    let tn=null; b.childNodes.forEach(n=>{ if(n.nodeType===3&&n.textContent.trim()) tn=n; });
+    if(tn) tn.textContent=(en?m[1]:m[0]);
+  });
+  const MAP=[['Hoy','Today'],['Aprender','Learn'],['Jugar','Play'],['Mis palabras','My words'],['Ajustes','Settings'],['Empezar la lección','Start the lesson'],['elegir otra categoría →','pick another category →'],['todas','all'],['ninguna','none'],['Empezar','Start'],['Sincronización','Sync'],['Enviar código','Send code'],['Restaurar','Restore'],['Vibración','Vibration'],['Borrar progreso','Erase progress'],['Borrar','Erase'],['Songs · Canciones','Songs'],['Games · Juegos','Games'],['Frases','Phrases'],['Principiante: not played yet','Beginner: not played yet'],['Intermedio: not played yet','Intermediate: not played yet'],['Experto: not played yet','Expert: not played yet']];
+  ['#view-hoy','#view-aprender','#view-jugar','#view-palabras','#view-ajustes'].forEach(z=>{
+    const root=document.querySelector(z); if(!root) return;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    let n; const hits=[];
+    while((n=w.nextNode())){ const t=n.textContent.trim(); for(const m of MAP){ if(t===m[0]){ hits.push([n,en?m[1]:m[0]]); break; } } }
+    hits.forEach(h=>{ h[0].textContent=h[1]; });
+  });
+  [['syncemail','tu correo, ej. tucorreo@gmail.com','your email, e.g. you@gmail.com'],['synccodein','pega aquí tu código para restaurar','paste your code here to restore'],['syncpp','tu frase secreta (solo si pusiste una)','your secret phrase (only if you set one)']].forEach(a=>{
+    const n=document.getElementById(a[0]); if(n) n.placeholder=(en?a[2]:a[1]);
+  });
+  const sd=document.getElementById('syncdesc'); if(sd) sd.textContent=en?'Your progress fits in a code: it is emailed to you and you keep it. On another phone, paste the code here and all your progress comes back. No cloud in between.':'Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio.';
+  const ln=document.getElementById('langname'); if(ln) ln.textContent=en?'Language':'Idioma';
+  const ld=document.getElementById('langdesc'); if(ld) ld.textContent=en?'App labels in English or Spanish. Lessons stay in Spanish.':'Etiquetas de la app. Las lecciones quedan en español.';
+  const le=document.getElementById('langEs'), l2=document.getElementById('langEn');
+  if(le) le.classList.toggle('on',!en);
+  if(l2) l2.classList.toggle('on',en);
+}
+function applyLang(){
+  paintLang();
+  try{
+    const act=document.querySelector('.view.active'); const id=act?act.id.replace('view-',''):'';
+    if(id==='jugar') paintGames(); else if(id==='palabras') renderPicker();
+    if(id==='ajustes'&&window.syncAjustes) syncAjustes();
+    if(id==='hoy'||id==='aprender'||id==='palabras') paintProgress();
+  }catch(e){}
+}
+(function(){
+  const be=document.getElementById('langEs'), bn=document.getElementById('langEn');
+  function setL(l){ if((S.ul==='en')===(l==='en')) return; S.ul=l; save(); applyLang(); try{ buzz(12); }catch(e){} }
+  if(be) be.addEventListener('click',()=>setL('es'));
+  if(bn) bn.addEventListener('click',()=>setL('en'));
+})();
 /* ================= RENDERERS ================= */
 function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
 function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
@@ -4002,7 +4051,7 @@ function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 function renderBand(band){
   const B=BANDS[band];
   const root=document.getElementById('view-dyn'); root.innerHTML='';
-  root.appendChild(el(`<button class="backbtn" data-back="aprender">← Aprender</button>`));
+  root.appendChild(el(`<button class="backbtn" data-back="aprender">${T('← Aprender','← Learn')}</button>`));
   root.appendChild(el(`<div class="card" style="cursor:default;"><h2>${B.title}</h2><p class="sub">${B.sub}</p><p class="desc">${B.desc}</p></div>`));
   B.levels.forEach(lv=>{
     const L=LEVELS[lv];
@@ -4012,7 +4061,7 @@ function renderBand(band){
     const open=levelUnlocked(lv);
     root.appendChild(el(`<div class="row${open?'':' locked'}" data-level="${lv}">
       <div><div class="rname">${L.name} <span style="color:var(--dim); font-weight:700;">${L.mc}</span></div>
-      <div class="rnote">${open?(L.listening==='coming'?'Listening coming soon':'Listening: '+L.listening):'Locked · pasa el examen del nivel anterior'}</div>
+      <div class="rnote">${open?(L.listening==='coming'?'Listening coming soon':'Listening: '+L.listening):T('Locked · pasa el examen del nivel anterior','Locked · pass the previous level exam')}</div>
       <div class="rbar"><div style="width:${total?Math.round(known/total*100):0}%"></div></div></div>
       <div class="rmeta">${open?known+'/'+total+' words'+(gcount?' · '+gcount+' grammar':''):'locked'}</div>
     </div>`));
@@ -4030,14 +4079,14 @@ function renderLevel(lv){
   const slist=SENT.filter(x=>x.lv===lv);
   if(slist.length){
     S.sx=S.sx||[];
-    root.appendChild(el(`<div class="sectionlabel">Sentences · Frases</div>`));
+    root.appendChild(el(`<div class="sectionlabel">${T('Sentences · Frases','Sentences')}</div>`));
     root.appendChild(el(`<p class="sectionnote">Build the sentence word by word — the wrong words are the ones that sound almost right.</p>`));
-    root.appendChild(el(`<div class="row" data-sent="${lv}"><div><div class="rname">Arma la frase</div><div class="rnote">${slist.length} sentences</div></div><div class="rmeta">${S.sx.includes(lv)?'done ✓':'open'}</div></div>`));
+    root.appendChild(el(`<div class="row" data-sent="${lv}"><div><div class="rname">${T('Arma la frase','Build the sentence')}</div><div class="rnote">${slist.length} sentences</div></div><div class="rmeta">${S.sx.includes(lv)?'done ✓':'open'}</div></div>`));
     const fx2=FIXX.filter(x=>x.lv===lv);
-    root.appendChild(el(`<div class="row" data-fix="${lv}"><div><div class="rname">Corrige la frase</div><div class="rnote">Fix the one word that breaks it · ${fx2.length} drills</div></div><div class="rmeta">${S.fx&&S.fx.includes(lv)?'done ✓':'open'}</div></div>`));
+    root.appendChild(el(`<div class="row" data-fix="${lv}"><div><div class="rname">${T('Corrige la frase','Fix the sentence')}</div><div class="rnote">Fix the one word that breaks it · ${fx2.length} drills</div></div><div class="rmeta">${S.fx&&S.fx.includes(lv)?'done ✓':'open'}</div></div>`));
   }
-  root.appendChild(el(`<div class="row" data-listenx="${lv}"><div><div class="rname">Escucha y elige</div><div class="rnote">Hear a word, pick the one you heard · 8 rounds</div></div><div class="rmeta">${(S.le||[]).includes(lv)?'done ✓':'open'}</div></div>`));
-  root.appendChild(el(`<div class="sectionlabel">Words · Palabras</div>`));
+  root.appendChild(el(`<div class="row" data-listenx="${lv}"><div><div class="rname">${T('Escucha y elige','Listen and choose')}</div><div class="rnote">Hear a word, pick the one you heard · 8 rounds</div></div><div class="rmeta">${(S.le||[]).includes(lv)?'done ✓':'open'}</div></div>`));
+  root.appendChild(el(`<div class="sectionlabel">${T('Words · Palabras','Words')}</div>`));
   CATS[lv].forEach(([c,ws],i)=>{
     const known=ws.filter(w=>isKnown(lv+'|'+w[0])).length;
     root.appendChild(el(`<div class="row" data-cat="${i}">
@@ -4046,7 +4095,7 @@ function renderLevel(lv){
   });
   const gs=Object.entries(GRAM).filter(([id,g])=>g.lv===lv);
   if(gs.length){
-    root.appendChild(el(`<div class="sectionlabel">Grammar · Gramática</div>`));
+    root.appendChild(el(`<div class="sectionlabel">${T('Grammar · Gramática','Grammar')}</div>`));
     root.appendChild(el(`<p class="sectionnote">One or two words in a sentence decide if it's proper. Pick the right one.</p>`));
     gs.forEach(([id,g])=>{
       root.appendChild(el(`<div class="row" data-gram="${id}">
@@ -4054,12 +4103,12 @@ function renderLevel(lv){
         <div class="rmeta">${S.g.includes(id)?'done ✓':'open'}</div></div>`));
     });
   } else {
-    root.appendChild(el(`<div class="sectionlabel">Grammar · Gramática</div><p class="sectionnote">Grammar for this level: not yet.</p>`));
+    root.appendChild(el(`<div class="sectionlabel">${T('Grammar · Gramática','Grammar')}</div><p class="sectionnote">Grammar for this level: not yet.</p>`));
   }
   const ckdoneAlready=S.ck&&S.ck[lv];
   const nextLv=LEVEL_ORDER[LEVEL_ORDER.indexOf(lv)+1];
-  root.appendChild(el(`<div class="sectionlabel">Checkpoint · Examen</div>`));
-  root.appendChild(el(`<div class="row" data-ckpt="${lv}"><div><div class="rname">Examen del nivel</div><div class="rnote">6 words from this level · pass 5 of 6${nextLv&&!ckdoneAlready?' to open '+LEVELS[nextLv].name:''}</div></div><div class="rmeta">${ckdoneAlready?'passed ✓':'open'}</div></div>`));
+  root.appendChild(el(`<div class="sectionlabel">${T('Checkpoint · Examen','Checkpoint')}</div>`));
+  root.appendChild(el(`<div class="row" data-ckpt="${lv}"><div><div class="rname">${T('Examen del nivel','Level exam')}</div><div class="rnote">6 words from this level · pass 5 of 6${nextLv&&!ckdoneAlready?' to open '+LEVELS[nextLv].name:''}</div></div><div class="rmeta">${ckdoneAlready?'passed ✓':'open'}</div></div>`));
   bindRows(root); goDyn();
 }
 
@@ -4103,11 +4152,11 @@ function drawAssembly(){
     if(ses2.review){ reviewAdvance(); return; }
     if(!S.sx.includes(ses2.lv)){ S.sx.push(ses2.lv); touchStreak(); }
     save();
-    root.innerHTML=`<button class="backbtn" data-back="${ses2.review?'hoy':'level:'+ses2.lv}">← ${ses2.review?'Errores':LEVELS[ses2.lv].name}</button>
+    root.innerHTML=`<button class="backbtn" data-back="${ses2.review?'hoy':'level:'+ses2.lv}">← ${ses2.review?T('Errores','Mistakes'):LEVELS[ses2.lv].name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses2.ok}/${ses2.list.length}</div>
-    <p class="desc" style="margin-top:10px;">Frases armadas. The wrong words are the ones that sound almost right.</p></div>
-    <button class="cta" id="againbtn">Otra vez</button>
-    <button class="cta" id="donebtn" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
+    <p class="desc" style="margin-top:10px;">${T('Frases armadas.','Sentences built.')} The wrong words are the ones that sound almost right.</p></div>
+    <button class="cta" id="againbtn">${T('Otra vez','Again')}</button>
+    <button class="cta" id="donebtn" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
     document.getElementById('againbtn').onclick=()=>navRep('sent:'+ses2.lv,NAV_ORIG.sent,ses2.lv);
     document.getElementById('donebtn').onclick=()=>navRep('level:'+ses2.lv,NAV_ORIG.level,ses2.lv);
     bindRows(root);
@@ -4119,7 +4168,7 @@ function drawAssembly(){
   const pool=target.concat((s.x||[]).map(strip));
   const bank=shuffle(pool.filter((t,i)=>pool.indexOf(t)===i).slice());
   let placed=[],tries=0,solved=false,won=false;
-  root.innerHTML=`<button class="backbtn" data-back="${ses2.review?'hoy':'level:'+ses2.lv}">← ${ses2.review?'Errores':LEVELS[ses2.lv].name}</button>
+  root.innerHTML=`<button class="backbtn" data-back="${ses2.review?'hoy':'level:'+ses2.lv}">← ${ses2.review?T('Errores','Mistakes'):LEVELS[ses2.lv].name}</button>
     <p class="sectionnote" style="text-align:center;">${esc(s.c)} · ${ses2.i+1} of ${ses2.list.length}</p>
     <div class="card" style="cursor:default;">
       <div class="bigword" style="font-size:24px;">${esc(s.en)}</div>
@@ -4128,12 +4177,12 @@ function drawAssembly(){
       <div class="chips" id="bank"></div>
       <div class="ansfb" id="ansfb"></div>
       <div class="notecard" id="snotecard" style="display:none;"><span class="tag">Mexican note</span>${esc(s.n||'')}</div>
-      <button class="cta" id="checkbtn" style="margin-top:14px;">Revisar</button>
+      <button class="cta" id="checkbtn" style="margin-top:14px;">${T('Revisar','Check')}</button>
     </div>`;
   const ansrow=root.querySelector('#ansrow'),bankEl=root.querySelector('#bank'),
         btn=root.querySelector('#checkbtn'),fb=root.querySelector('#ansfb'),nc=root.querySelector('#snotecard');
   function paint(){
-    ansrow.innerHTML=placed.map(k=>`<span class="chip" data-k="${k}">${esc(bank[k])}</span>`).join('')||'<span class="ansph">toca las palabras…</span>';
+    ansrow.innerHTML=placed.map(k=>`<span class="chip" data-k="${k}">${esc(bank[k])}</span>`).join('')||('<span class="ansph">'+T('toca las palabras…','tap the words…')+'</span>');
     bankEl.innerHTML=bank.map((t,k)=>placed.includes(k)?'':`<span class="chip" data-k="${k}">${esc(t)}</span>`).join('');
     const move=ch=>{ if(solved) return; const k=+ch.dataset.k;
       if(ch.closest('#ansrow')){ placed=placed.filter(j=>j!==k); } else { placed.push(k); }
@@ -4153,7 +4202,7 @@ function drawAssembly(){
     const built=placed.map(k=>bank[k]).join(' ');
     if(built===target.join(' ')){
       solved=true; won=true; mqHit('s:'+SENT.indexOf(s)); flash(true); nc.style.display='block';
-      btn.textContent='¡Órale! Siguiente';
+      btn.textContent=T('¡Órale! Siguiente','Nice! Next');
     } else {
       tries++;
       if(tries>=2){
@@ -4215,9 +4264,9 @@ function drawFix(){
     save();
     root.innerHTML=`<button class="backbtn" data-back="level:${ses3.lv}">← ${LEVELS[ses3.lv].name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses3.ok}/${ses3.list.length}</div>
-    <p class="desc" style="margin-top:10px;">Frases corregidas. One word decides if it's proper.</p></div>
-    <button class="cta" id="fxagain">Otra vez</button>
-    <button class="cta" id="fxdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
+    <p class="desc" style="margin-top:10px;">${T('Frases corregidas.','Sentences fixed.')} One word decides if it's proper.</p></div>
+    <button class="cta" id="fxagain">${T('Otra vez','Again')}</button>
+    <button class="cta" id="fxdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
     document.getElementById('fxagain').onclick=()=>navRep('fix:'+ses3.lv,NAV_ORIG.fix,ses3.lv);
     document.getElementById('fxdone').onclick=()=>navRep('level:'+ses3.lv,NAV_ORIG.level,ses3.lv);
     bindRows(root);
@@ -4234,7 +4283,7 @@ function drawFix(){
       <div class="tapcue" style="margin-top:6px;">Which word makes it proper?</div>
       <div class="opts" id="fixopts">${opts.map(o=>'<button data-ok="'+(o===s.opts[0])+'">'+esc(o)+'</button>').join('')}</div>
       <div class="notecard" id="fnotecard" style="display:none;"><span class="tag">Mexican note</span>${esc(s.n||'')}</div>
-      <button class="cta" id="fixnext" style="display:none; margin-top:14px;">Siguiente</button>
+      <button class="cta" id="fixnext" style="display:none; margin-top:14px;">${T('Siguiente','Next')}</button>
     </div>`;
   root.querySelectorAll('#fixopts button').forEach(btn=>{
     btn.onclick=()=>{
@@ -4246,7 +4295,7 @@ function drawFix(){
       document.getElementById('fixsent').innerHTML=fixWords(s,true);
       const nc=document.getElementById('fnotecard'); if(nc) nc.style.display='block';
       const nb=document.getElementById('fixnext'); nb.style.display='block';
-      nb.textContent=good?'¡Órale! Siguiente':'Siguiente';
+      nb.textContent=good?T('¡Órale! Siguiente','Nice! Next'):'Siguiente';
       nb.onclick=()=>{ ses3.i++; save(); drawFix(); };
     };
   });
@@ -4265,10 +4314,10 @@ function drawWord(){
   const root=document.getElementById('view-dyn');
   if(ses.i>=ses.ws.length){
     root.innerHTML=`<button class="backbtn" data-back="level:${ses.lv}">← ${LEVELS[ses.lv].name}</button>
-    <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses.cat}</div>
+    <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses.cat==='Repaso'?T('Repaso','Review'):ses.cat}</div>
     <p class="desc" style="margin-top:10px;">${ses.known} known this pass · ${ses.missed} to revisit. Right twice = Known.</p></div>
-    <button class="cta" id="againbtn">Otra vez</button>
-    <button class="cta" id="donebtn" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
+    <button class="cta" id="againbtn">${T('Otra vez','Again')}</button>
+    <button class="cta" id="donebtn" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
     document.getElementById('againbtn').onclick=()=>ses.ci<0?navRep('repaso',NAV_ORIG.repaso):navRep('cat:'+ses.lv+'|'+ses.ci,NAV_ORIG.lesson,ses.lv,ses.ci);
     document.getElementById('donebtn').onclick=()=>{ save(); paintProgress(); navRep('level:'+ses.lv,NAV_ORIG.level,ses.lv); };
     bindRows(root);
@@ -4285,17 +4334,17 @@ function drawWord(){
     if(pool.length) ctxHtml=`<p class="ctx">Ya sabes: ${shuffle(pool.slice()).slice(0,3).map(esc).join(' · ')}</p>`;
   }
   root.innerHTML=`<button class="backbtn" data-back="level:${ses.lv}">← ${LEVELS[ses.lv].name}</button>
-    <p class="sectionnote" style="text-align:center;">${ses.cat} · ${ses.i+1} of ${ses.ws.length}</p>
+    <p class="sectionnote" style="text-align:center;">${ses.cat==='Repaso'?T('Repaso','Review'):ses.cat} · ${ses.i+1} of ${ses.ws.length}</p>
     <div class="sessbar"><div class="sessbar-fill" style="width:${Math.min(100,Math.round(ses.i/ses.ws.length*100))}%"></div></div>
-    ${ses.streak>=2?`<p class="sessstreak">racha ×${ses.streak}</p>`:''}
+    ${ses.streak>=2?`<p class="sessstreak">${T('racha','streak')} ×${ses.streak}</p>`:''}
     <div class="card" style="cursor:default;">
       <div class="bigword">${esc(word)}</div>
       <div class="gloss" id="gloss" style="visibility:hidden;">${esc(gloss)}</div>
       ${ctxHtml}
       ${note?`<div class="notecard" id="notecard" style="display:none;"><span class="tag">Mexican note</span>${esc(note)}</div>`:''}
-      <div class="tapcue" id="tapcue">Toca para ver el significado</div>
+      <div class="tapcue" id="tapcue">${T('Toca para ver el significado','Tap to see the meaning')}</div>
       <div class="duo" id="duo" style="visibility:hidden;">
-        <button class="btn-again" id="btnagain">Otra vez</button>
+        <button class="btn-again" id="btnagain">${T('Otra vez','Again')}</button>
         <button class="btn-know" id="btnknow">La sé</button>
       </div>
     </div>`;
@@ -4338,7 +4387,7 @@ function drawDrill(){
     root.innerHTML=`<button class="backbtn" data-back="level:${gs.g.lv}">← ${LEVELS[gs.g.lv].name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${gs.ok}/${gs.g.d.length}</div>
     <p class="desc" style="margin-top:10px;">Drills done — the unit is marked. One or two words make it proper.</p></div>
-    <button class="cta" id="gdone">Listo</button></div>`;
+    <button class="cta" id="gdone">${T('Listo','Done')}</button></div>`;
     document.getElementById('gdone').onclick=()=>{ paintProgress(); navRep('level:'+gs.g.lv,NAV_ORIG.level,gs.g.lv); };
     bindRows(root);
     return;
@@ -4377,16 +4426,16 @@ function bandWords(band){ const out=[]; BANDS[band].levels.forEach(lv=>CATS[lv].
 function lotWins(b){ try{ return JSON.parse(localStorage.getItem('cepe_lot_'+b)||'[]').length; }catch(e){ return 0; } }
 function paintGames(){
   const ls=document.getElementById('lotstats');
-  if(ls) ['beginner','intermediate','experto'].forEach((b,i)=>{ const n=lotWins(b); ls.children[i].textContent=`${['Principiante','Intermedio','Experto'][i]}: ${n?n+(n===1?' win':' wins'):'not played yet'}`; });
+  if(ls) ['beginner','intermediate','experto'].forEach((b,i)=>{ const n=lotWins(b); ls.children[i].textContent=`${[T('Principiante','Beginner'),T('Intermedio','Intermediate'),T('Experto','Expert')][i]}: ${n?n+(n===1?' win':' wins'):'not played yet'}`; });
   const pb=document.getElementById('pairsbest');
   if(pb){ const best=localStorage.getItem('cepe_pairs_best'); pb.textContent=best?`Best: ${best} taps`:'Not played yet'; }
 }
 function renderLoteriaPicker(){
   const root=document.getElementById('view-dyn');
-  root.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+  root.innerHTML=`<button class="backbtn" data-back="jugar">${T('← Jugar','← Play')}</button>
   <div class="card" style="cursor:default;"><h2>Elige tu tabla</h2>
   <p class="desc">The call shows a meaning — find the word on your tabla. Four in a line wins.</p></div>
-  ${[['beginner','Principiante','A1 – A2'],['intermediate','Intermedio','B1 – B2'],['experto','Experto','C1 – C2']].map(([b,n,sub])=>`
+  ${[['beginner',T('Principiante','Beginner'),'A1 – A2'],['intermediate',T('Intermedio','Intermediate'),'B1 – B2'],['experto',T('Experto','Expert'),'C1 – C2']].map(([b,n,sub])=>`
   <div class="card" data-lotband="${b}"><h2>${n} <span class="arrow">→</span></h2><p class="sub">${sub}</p>
   <p class="meta">${lotWins(b)} ${lotWins(b)===1?'win':'wins'} so far</p></div>`).join('')}`;
   bindRows(root);
@@ -4403,7 +4452,7 @@ function drawLot(){
   let guard=0;
   do{ if(L.bag.length===0) L.bag=shuffle([...Array(16).keys()]); L.ci=L.bag.pop(); guard++; }while(L.cells[L.ci].marked && guard<64);
   const cw=L.cells[L.ci].w;
-  root.innerHTML=`<button class="backbtn" data-back="lotpick">← Elige tu tabla</button>
+  root.innerHTML=`<button class="backbtn" data-back="lotpick">${T('← Elige tu tabla','← Pick your card')}</button>
   <div class="card" style="cursor:default;"><div class="sectionlabel" style="margin:0;">La carta</div>
   <div class="big" style="margin:6px 0 2px;">${esc(cw[1])}</div>
   <p class="desc">Tap the word on your tabla.</p>
@@ -4421,11 +4470,11 @@ function drawLot(){
       try{ const wins=JSON.parse(localStorage.getItem('cepe_lot_'+L.band)||'[]'); wins.push({marks:L.marks,misses:L.misses}); localStorage.setItem('cepe_lot_'+L.band,JSON.stringify(wins)); }catch(e){}
       setTimeout(()=>{
         const r=document.getElementById('view-dyn');
-        r.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
-        <div class="card" style="cursor:default;"><div class="summary"><div class="big">¡Lotería!</div>
+        r.innerHTML=`<button class="backbtn" data-back="jugar">${T('← Jugar','← Play')}</button>
+        <div class="card" style="cursor:default;"><div class="summary"><div class="big">${T('¡Lotería!','Lotería!')}</div>
         <p class="desc" style="margin-top:10px;">${L.marks} ${L.marks===1?'mark':'marks'} · ${L.misses} ${L.misses===1?'miss':'misses'}. Four in a line.</p></div>
         <button class="cta" id="lotagain">Otra tabla</button>
-        <button class="cta" id="lotdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
+        <button class="cta" id="lotdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
         bindRows(r);
         document.getElementById('lotagain').onclick=()=>renderLoteriaPicker();
         document.getElementById('lotdone').onclick=()=>navRep('tab:jugar',NAV_ORIG.tab,'jugar');
@@ -4451,7 +4500,7 @@ function renderPairs(){
 }
 function drawPairs(){
   const P=G.pairs, root=document.getElementById('view-dyn');
-  root.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+  root.innerHTML=`<button class="backbtn" data-back="jugar">${T('← Jugar','← Play')}</button>
   <div class="card" style="cursor:default;"><h2>Match Pairs</h2>
   <p class="desc">Word and meaning, face down.</p>
   <div class="pgrid">${P.tiles.map((t,i)=>`<div class="ptile${t.open?' open':''}${t.done?' done':''}${(!t.open&&!t.done)?' facedown':''}" data-pt="${i}">${(t.open||t.done)?esc(t.side==='w'?t.w[0]:t.w[1]):'?'}${(t.open&&!t.done)?`<span class="psub">${t.side==='w'?'palabra':'significado'}</span>`:''}</div>`).join('')}</div>
@@ -4474,11 +4523,11 @@ function drawPairs(){
         let best=0; try{ best=+(localStorage.getItem('cepe_pairs_best')||0); }catch(e){}
         if(!best||P.moves<best){ best=P.moves; try{ localStorage.setItem('cepe_pairs_best',String(P.moves)); }catch(e){} }
         const r=document.getElementById('view-dyn');
-        r.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+        r.innerHTML=`<button class="backbtn" data-back="jugar">${T('← Jugar','← Play')}</button>
         <div class="card" style="cursor:default;"><div class="summary"><div class="big">Todas las parejas</div>
         <p class="desc" style="margin-top:10px;">${P.moves} taps. Best: ${best}.</p></div>
         <button class="cta" id="pairagain">Otra ronda</button>
-        <button class="cta" id="pairdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
+        <button class="cta" id="pairdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
         bindRows(r);
         document.getElementById('pairagain').onclick=renderPairs;
         document.getElementById('pairdone').onclick=()=>navRep('tab:jugar',NAV_ORIG.tab,'jugar');
@@ -4525,7 +4574,7 @@ function stopSong(){
   if(songPlayer){ try{songPlayer.ctx.close();}catch(e){} if(songPlayer.raf)cancelAnimationFrame(songPlayer.raf); songPlayer=null; }
   document.querySelectorAll('.lyr.on').forEach(e=>e.classList.remove('on'));
   const b=document.getElementById('songplay');
-  if(b){ b.textContent='Reproducir la melodía'; b.classList.remove('songstop'); }
+  if(b){ b.textContent=T('Reproducir la melodía','Play the melody'); b.classList.remove('songstop'); }
 }
 function playSong(name){
   stopSong();
@@ -4575,17 +4624,17 @@ function renderSong(name){
   const S=SONGS[name];
   const root=document.getElementById('view-dyn');
   if(!S){
-    root.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+    root.innerHTML=`<button class="backbtn" data-back="jugar">${T('← Jugar','← Play')}</button>
     <div class="card" style="cursor:default;"><h2>${esc(name)}</h2>
     <p class="desc">La letra de esta canción llega con la próxima entrega.</p></div>`;
     bindRows(root); goDyn(); return;
   }
   const rowsHtml=S.lines.map(L=>`<div class="lyr"><p class="es">${esc(L[0])}</p><p class="en">${esc(L[1])}</p></div>`).join('');
-  root.innerHTML=`<button class="backbtn" data-back="jugar">← Jugar</button>
+  root.innerHTML=`<button class="backbtn" data-back="jugar">${T('← Jugar','← Play')}</button>
   <div class="card" style="cursor:default;"><h2>${esc(name)}</h2>
-  ${S.sp?`<div class="spwrap" id="spwrap"><p class="splabel">La versión de verdad · ${esc(S.spa)}</p><iframe src="https://open.spotify.com/embed/track/${S.sp}?theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>`:''}
-  <button class="cta" id="songplay" style="margin-top:12px;">Reproducir la melodía</button>
-  <p class="desc" style="margin-top:8px;">${S.sp?'El play de arriba es la versión de verdad. ':''}El botón canta la melodía del app para seguir la letra: cada verso lleva su inglés pequeño debajo y la línea naranja marca por dónde va.</p>
+  ${S.sp?`<div class="spwrap" id="spwrap"><p class="splabel">${T('La versión de verdad','The real version')} · ${esc(S.spa)}</p><iframe src="https://open.spotify.com/embed/track/${S.sp}?theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>`:''}
+  <button class="cta" id="songplay" style="margin-top:12px;">${T('Reproducir la melodía','Play the melody')}</button>
+  <p class="desc" style="margin-top:8px;">${S.sp?T('El play de arriba es la versión de verdad. ','The play button above is the real version. '):''}${T('El botón canta la melodía del app para seguir la letra: ','The app button sings the melody to follow the lyrics: ')}cada verso lleva su inglés pequeño debajo y la línea naranja marca por dónde va.</p>
   <div class="lyrics">${rowsHtml}</div></div>`;
   bindRows(root);
   document.getElementById('songplay').onclick=()=>{ songPlayer?stopSong():playSong(name); };
@@ -4618,7 +4667,7 @@ function paintPickbar(){
   const P=document.getElementById('picker'); if(!P) return;
   const n=P.querySelectorAll('.bubble.on').length;
   const btn=document.getElementById('pickapply');
-  btn.textContent=S.splashDone?('Guardar · '+(n===1?'1 word':n+' words')):('Empezar · '+(n===1?'1 word':n+' words'));
+  btn.textContent=S.splashDone?(T('Guardar · ','Save · ')+(n===1?'1 word':n+' words')):(T('Empezar · ','Start · ')+(n===1?'1 word':n+' words'));
   P.querySelectorAll('[data-all]').forEach(ap=>{
     const parts=ap.dataset.all.split('|'); const lv=parts[0], ci=+parts[1];
     const ws=CATS[lv][ci][1];
@@ -4652,12 +4701,12 @@ function renderPicker(){
   const gn=document.getElementById('gnone');
   gn.onclick=()=>{
     if(gnArm){
-      clearTimeout(gnT); gnArm=false; gn.textContent='ninguna';
+      clearTimeout(gnT); gnArm=false; gn.textContent=T('ninguna','none');
       for(const lv in CATS)CATS[lv].forEach(c=>c[1].forEach(p=>{S.w[lv+'|'+p[0]]=0;}));
       save(); paintPickbar(); renderPicker();
     }else{
       gnArm=true; gn.textContent='\u00bfSeguro?';
-      gnT=setTimeout(()=>{gnArm=false; gn.textContent='ninguna';},4000);
+      gnT=setTimeout(()=>{gnArm=false; gn.textContent=T('ninguna','none');},4000);
     }
   };
   P.querySelectorAll('.bubble').forEach(bb=>bb.onclick=()=>{ bb.classList.toggle('on'); paintPickbar(); });
@@ -4706,7 +4755,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncPul
       if(si>-1){ sid=v.slice(si+6).trim(); v=v.slice(0,si); }
       let raw=null;
       if(v.indexOf('CEPE2:')===0){
-        if(!getPP()){ if(window.ppShow) window.ppShow(); flash(ba,'Escribe tu frase secreta arriba y pega el código otra vez'); return; }
+        if(!getPP()){ if(window.ppShow) window.ppShow(); flash(ba,T('Escribe tu frase secreta arriba y pega el código otra vez','Type your secret phrase above and paste the code again')); return; }
         let pack=null; try{ pack=JSON.parse(decodeURIComponent(escape(atob(v.slice(6))))); }catch(e2){ throw 0; }
         let st=null; try{ st=await ppDecrypt(pack); }catch(e3){ flash(ba,'La frase no coincide \u2014 pégala otra vez'); return; }
         raw=st;
@@ -4782,7 +4831,7 @@ function say(text,rate){
 }
 function renderListen(){
   const root=document.getElementById('view-dyn'); root.innerHTML='';
-  root.appendChild(el('<button class="backbtn" data-back="aprender">← Aprender</button>'));
+  root.appendChild(el('<button class="backbtn" data-back="aprender">'+T('← Aprender','← Learn')+'</button>'));
   root.appendChild(el('<div class="card" style="cursor:default;"><h2><span class="iconchip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.0849 17C20.5849 15.5 21 13.4368 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 13.4368 3.41512 15.5 3.91512 17"/><path d="M8.97651 19.6043L7.23857 14.6127C7.05341 14.1466 6.4617 13.9131 5.97493 14.0297C4.46441 14.5333 3.6462 16.1718 4.14742 17.6895L4.58543 19.0158C5.08664 20.5334 6.71747 21.3555 8.22799 20.8519C8.68896 20.6556 9.10449 20.0897 8.97651 19.6043Z"/><path d="M15.0235 19.6043L16.7614 14.6127C16.9466 14.1466 17.5383 13.9131 18.0251 14.0297C19.5356 14.5333 20.3538 16.1718 19.8526 17.6895L19.4146 19.0158C18.9134 20.5334 17.2825 21.3555 15.772 20.8519C15.311 20.6556 14.8955 20.0897 15.0235 19.6043Z"/></svg></span> LISTENING · Escuchar</h2><p class="sub">6 diálogos · separate from word progress</p><p class="desc">Listen first, read only when you need to. The voice is this phone\'s Spanish voice: tap a line to hear it, tap ver for the English.</p></div>'));
   DIALOGS.forEach((d,i)=>{
     const done=(S.ls||[]).indexOf(i)>=0;
@@ -4797,7 +4846,7 @@ function renderDialogue(i){
   const d=DIALOGS[i]; if(!d) return;
   const root=document.getElementById('view-dyn'); root.innerHTML='';
   const done=(S.ls||[]).indexOf(i)>=0;
-  root.appendChild(el('<button class="backbtn" data-back="listen">← Escuchar</button>'));
+  root.appendChild(el('<button class="backbtn" data-back="listen">'+T('← Escuchar','← Listening')+'</button>'));
   root.appendChild(el('<div class="card" style="cursor:default;"><h2>'+d.title+' <span class="chip">'+d.chip+'</span></h2><p class="sub">'+(done?'done ✓':'unit '+(i+1)+' of 6')+'</p></div>'));
   d.lines.forEach((L,j)=>{
     root.appendChild(el('<div class="row dlgline" data-line="'+j+'"><div><div class="rname">'+L[0]+'</div><div class="rnote">'+L[1]+'</div><div class="rnote" data-tr="'+j+'" style="display:none; color:var(--dim);">'+L[2]+'</div></div><div class="rmeta" style="display:flex; gap:6px; align-items:center;"><span class="chip">▶</span><span class="chip" data-ver="'+j+'">ver</span></div></div>'));
@@ -4835,7 +4884,7 @@ function renderDialogue(i){
 }
 function renderPath(){
   const root=document.getElementById('view-dyn'); root.innerHTML='';
-  root.appendChild(el('<button class="backbtn" data-back="aprender">← Aprender</button>'));
+  root.appendChild(el('<button class="backbtn" data-back="aprender">'+T('← Aprender','← Learn')+'</button>'));
   root.appendChild(el('<div class="card" style="cursor:default;"><h2>Your path · El camino</h2><p class="sub">Every level, in order: what is open, what is left.</p></div>'));
   ['beginner','intermediate','experto'].forEach(band=>{
     const B=BANDS[band];
@@ -4845,7 +4894,7 @@ function renderPath(){
       let known=0,total=0;
       CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{ total++; if(isKnown(lv+'|'+w[0])) known++; }));
       const open=levelUnlocked(lv);
-      root.appendChild(el('<div class="row'+(open?'':' locked')+'" data-level="'+lv+'"><div><div class="rname">'+L.name+' <span style="color:var(--dim); font-weight:700;">'+L.mc+'</span></div><div class="rnote">'+(open?(L.listening==='coming'?'Listening coming soon':'Listening: '+L.listening):'Locked · pasa el examen del nivel anterior')+'</div><div class="rbar"><div style="width:'+(total?Math.round(known/total*100):0)+'%"></div></div></div><div class="rmeta">'+(open?known+'/'+total:'locked')+'</div></div>'));
+      root.appendChild(el('<div class="row'+(open?'':' locked')+'" data-level="'+lv+'"><div><div class="rname">'+L.name+' <span style="color:var(--dim); font-weight:700;">'+L.mc+'</span></div><div class="rnote">'+(open?(L.listening==='coming'?'Listening coming soon':'Listening: '+L.listening):T('Locked · pasa el examen del nivel anterior','Locked · pass the previous level exam'))+'</div><div class="rbar"><div style="width:'+(total?Math.round(known/total*100):0)+'%"></div></div></div><div class="rmeta">'+(open?known+'/'+total:'locked')+'</div></div>'));
     });
   });
   root.appendChild(el('<p class="sectionnote" style="margin-top:10px;">CEPE runs about 108 hours per level in person. This app covers the levels in order, honestly, a piece at a time.</p>'));
@@ -4853,9 +4902,9 @@ function renderPath(){
 }
 function renderStandards(){
   const root=document.getElementById('view-dyn'); root.innerHTML='';
-  root.appendChild(el('<button class="backbtn" data-back="aprender">← Aprender</button>'));
+  root.appendChild(el('<button class="backbtn" data-back="aprender">'+T('← Aprender','← Learn')+'</button>'));
   root.appendChild(el('<div class="card" style="cursor:default;"><h2>Standards &amp; sources</h2><p class="sub">What the levels mean and where the words come from.</p></div>'));
-  root.appendChild(el('<div class="card" style="cursor:default;"><p class="sub">CEPE</p><p class="desc">CEPE is the Centro de Enseñanza para Extranjeros at UNAM in Mexico City. Its course names and order, Básico to Superior, are the structure this app follows.</p><p class="sub" style="margin-top:12px;">MCER · CEFR</p><p class="desc">The chips use the European scale mapped onto CEPE: Básico ≈ A1 to A2, Intermedio ≈ B1 to B2, Superior ≈ C1.</p><p class="sub" style="margin-top:12px;">Words · Palabras</p><p class="desc">Word lists follow each level\'s themes and were checked against the Diccionario del Español de México (DEM).</p><p class="sub" style="margin-top:12px;">Honest limits</p><p class="desc">This app is a practice tool. It is not CEPE certification and does not replace the roughly 108 classroom hours per level.</p></div>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><p class="sub">CEPE</p><p class="desc">CEPE is the Centro de Enseñanza para Extranjeros at UNAM in Mexico City. Its course names and order, Básico to Superior, are the structure this app follows.</p><p class="sub" style="margin-top:12px;">MCER · CEFR</p><p class="desc">The chips use the European scale mapped onto CEPE: Básico ≈ A1 to A2, Intermedio ≈ B1 to B2, Superior ≈ C1.</p><p class="sub" style="margin-top:12px;"'>T('Words · Palabras','Words')+'</p><p class="desc">Word lists follow each level\'s themes and were checked against the Diccionario del Español de México (DEM).</p><p class="sub" style="margin-top:12px;">Honest limits</p><p class="desc">This app is a practice tool. It is not CEPE certification and does not replace the roughly 108 classroom hours per level.</p></div>'));
   bindRows(root); goDyn();
 }
 function bindRows(root){
@@ -4931,9 +4980,9 @@ function drawCkpt(){
     if(pass){ S.ck=S.ck||{}; if(!S.ck[ck.lv]){ S.ck[ck.lv]=true; touchStreak(); } save(); }
     root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${L.name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big"${pass?' style="color:var(--muertos);"':''}>${ck.ok}/${ck.qs.length}</div>
-    <p class="desc" style="margin-top:10px;">${pass?(nextLv?'Nivel pasado — '+LEVELS[nextLv].name+' unlocked.':'Nivel pasado. Superior is the last level.'):(ck.ok>=4?'Casi — pass mark is 5 of 6. The words stay yours; take it again anytime.':'Otra ronda — pass mark is 5 of 6. The words stay yours; take it again anytime.')}</p></div>
-    ${pass?'':'<button class="cta" id="ckagain">Otra vez</button>'}
-    <button class="cta" id="ckdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">Listo</button></div>`;
+    <p class="desc" style="margin-top:10px;">${pass?(nextLv?T('Nivel pasado — ','Level passed — ')+LEVELS[nextLv].name+' unlocked.':T('Nivel pasado. Superior is the last level.','Level passed. Superior is the last level.')):(ck.ok>=4?T('Casi — pass mark is 5 of 6. The words stay yours; take it again anytime.','Close — pass mark is 5 of 6. The words stay yours; take it again anytime.'):T('Otra ronda — pass mark is 5 of 6. The words stay yours; take it again anytime.','Another round — pass mark is 5 of 6. The words stay yours; take it again anytime.'))}</p></div>
+    ${pass?'':'<button class="cta" id="ckagain">${T('Otra vez','Again')}</button>'}
+    <button class="cta" id="ckdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
     const ab=document.getElementById('ckagain'); if(ab) ab.onclick=()=>navRep('ckpt:'+ck.lv,NAV_ORIG.ckpt,ck.lv);
     document.getElementById('ckdone').onclick=()=>{ paintProgress(); navRep('level:'+ck.lv,NAV_ORIG.level,ck.lv); };
     bindRows(root); return;
@@ -4941,7 +4990,7 @@ function drawCkpt(){
   const w=ck.qs[ck.i];
   const opts=shuffle([w[1]].concat(shuffle(ck.qs.filter(x=>x!==w).map(x=>x[1])).slice(0,2)));
   root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${LEVELS[ck.lv].name}</button>
-    <p class="sectionnote" style="text-align:center;">Examen · ${ck.i+1} of ${ck.qs.length}</p>
+    <p class="sectionnote" style="text-align:center;">${T('Examen · ','Exam · ')}${ck.i+1} of ${ck.qs.length}</p>
     <div class="card" style="cursor:default;">
       <div class="bigword">${esc(w[0])}</div>
       <div class="opts">${opts.map(o=>`<button data-ok="${o===w[1]?1:0}">${esc(o)}</button>`).join('')}</div>
@@ -4978,10 +5027,10 @@ function renderReview(){
   const alive=Object.keys(S.mq||{}).length;
   if(rq.i>=rq.list.length){
     const root=document.getElementById('view-dyn');
-    root.innerHTML=`<button class="backbtn" data-back="hoy">← Hoy</button>
+    root.innerHTML=`<button class="backbtn" data-back="hoy">${T('← Hoy','← Today')}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${rq.ok}/${rq.n}</div>
     <p class="desc" style="margin-top:10px;">${alive?alive+' left in the queue — they come back on the next pass.':'Queue clear. Missed drills come back until they are right twice.'}</p></div>
-    <button class="cta" id="rqdone">Listo</button></div>`;
+    <button class="cta" id="rqdone">${T('Listo','Done')}</button></div>`;
     document.getElementById('rqdone').onclick=()=>{ rq=null; navRep('tab:hoy',NAV_ORIG.tab,'hoy'); };
     bindRows(root); return;
   }
@@ -5000,7 +5049,7 @@ function renderReview(){
       <div class="sentence">${esc(sent)}</div>
       <div class="opts"><button data-ok="1">${esc(a)}</button><button data-ok="0">${esc(b)}</button></div>
       <div class="why" id="rqwhy" style="display:none;"></div>
-      <button class="cta" id="rqnext" style="display:none; margin-top:14px;">Siguiente</button>
+      <button class="cta" id="rqnext" style="display:none; margin-top:14px;">${T('Siguiente','Next')}</button>
     </div>`;
   } else if(k.startsWith('f:')){
     const s=FIXX[+k.slice(2)];
@@ -5014,7 +5063,7 @@ function renderReview(){
       <div class="opts" id="fixopts">${opts.map(o=>'<button data-ok="'+(o===s.opts[0]?'1':'0')+'">'+esc(o)+'</button>').join('')}</div>
       <div class="why" id="rqwhy" style="display:none;"></div>
       <div class="notecard" id="fnotecard" style="display:none;"><span class="tag">Mexican note</span>${esc(s.n||'')}</div>
-      <button class="cta" id="rqnext" style="display:none; margin-top:14px;">Siguiente</button>
+      <button class="cta" id="rqnext" style="display:none; margin-top:14px;">${T('Siguiente','Next')}</button>
     </div>`;
   } else {
     const s=SENT[+k.slice(2)];
@@ -5022,7 +5071,7 @@ function renderReview(){
     ses2={list:[s], lv:s.lv, i:0, ok:0, review:true};
     drawAssembly(); return;
   }
-  root.innerHTML=`<button class="backbtn" data-back="hoy">← Hoy</button>`+head;
+  root.innerHTML=`<button class="backbtn" data-back="hoy">${T('← Hoy','← Today')}</button>`+head;
   let done=false;
   root.querySelectorAll('.opts button').forEach(btn=>{
     btn.onclick=()=>{
@@ -5036,7 +5085,7 @@ function renderReview(){
       if(w){ w.textContent=good?(cleared?'Cleared — gone from the queue.':'Still yours — one more right clears it.'):'Comes back until you get it right twice.'; w.style.display='block'; }
       const nc=document.getElementById('fnotecard'); if(nc) nc.style.display='block';
       const nb=document.getElementById('rqnext'); nb.style.display='block';
-      nb.textContent=good?'¡Órale! Siguiente':'Siguiente';
+      nb.textContent=good?T('¡Órale! Siguiente','Nice! Next'):'Siguiente';
       nb.onclick=reviewAdvance;
     };
   });
@@ -5087,7 +5136,7 @@ function paintProgress(){
   const lm=document.getElementById('listenmeta'); if(lm) lm.textContent=((S.ls&&S.ls.length)||0)+'/6 units done';
   const rs=document.getElementById('repslot');
   if(rs){ const due=dueWords();
-    rs.innerHTML=due.length>=3?'<div class="card" id="repocard" style="cursor:pointer; margin-top:10px;"><h2>Repaso <span class="arrow">→</span></h2><p class="desc">'+due.length+' words came back due today — a quick pass keeps them.</p></div>':'';
+    rs.innerHTML=due.length>=3?'<div class="card" id="repocard" style="cursor:pointer; margin-top:10px;">'<h2>'+T('Repaso','Review')+' <span class="arrow">→</span></h2><p class="desc">'+due.length+' words came back due today — a quick pass keeps them.</p></div>':'';
     const rc=document.getElementById('repocard'); if(rc) rc.onclick=startRepaso; }
     const mc=document.getElementById('mqslot');
     if(mc){ const mk=Object.keys(S.mq||{}).length;
@@ -5108,10 +5157,11 @@ const lc=document.getElementById('listencard'); if(lc){ lc.style.cursor='pointer
 const fc=document.getElementById('frascard'); if(fc){ fc.style.cursor='pointer'; fc.onclick=()=>{ buzz(12); renderFrases(); }; }
 const pl=document.getElementById('pathlink'); if(pl) pl.onclick=renderPath;
 const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards;
+paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 59;
-try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · Versión '+APP_VER; }catch(e){}
+<script>const APP_VER = 60;
+try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
