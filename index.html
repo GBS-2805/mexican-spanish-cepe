@@ -296,6 +296,7 @@
   <!-- MIS PALABRAS -->
   <section class="view" id="view-palabras">
     <p class="sectionnote" id="picknote" style="margin:2px 0 12px;" data-i18n="t_picknote">Tap the words you already know. Your lessons build from these.</p>
+    <p style="text-align:center; margin:0 0 10px;"><button class="allpill" id="placestart" style="display:none;">colocación</button></p>
     <div id="gpills"><span class="allpill" id="gall" data-i18n="t_all">todas</span><span class="allpill" id="gnone" data-i18n="t_none">ninguna</span></div>
     <div id="picker"></div>
     <div class="pickbar"><button class="cta" id="pickapply" data-i18n="t_start">Empezar</button></div>
@@ -371,7 +372,6 @@
 <script>
 /* ================= DATA ================= */
 const CATS = {
-
  "basico1": [
   [
    "Street food",
@@ -415,6 +415,22 @@ const CATS = {
     [
      "el churro",
      "churro"
+    ],
+    [
+     "la gringa",
+     "flour-tortilla quesadilla"
+    ],
+    [
+     "el pambazo",
+     "torta dipped in guajillo and griddled"
+    ],
+    [
+     "el chicharrón",
+     "crispy pork rind"
+    ],
+    [
+     "el raspado",
+     "shaved ice with syrup"
     ]
    ]
   ],
@@ -484,6 +500,26 @@ const CATS = {
     [
      "me llamo",
      "my name is"
+    ],
+    [
+     "¿mande?",
+     "polite yes? or what? Mexican"
+    ],
+    [
+     "con permiso",
+     "excuse me, passing through"
+    ],
+    [
+     "buen provecho",
+     "enjoy your meal"
+    ],
+    [
+     "el muchacho",
+     "boy, young man"
+    ],
+    [
+     "la muchacha",
+     "young woman"
     ]
    ]
   ],
@@ -533,6 +569,14 @@ const CATS = {
     [
      "el vendedor",
      "vendor"
+    ],
+    [
+     "el mandado",
+     "the grocery run"
+    ],
+    [
+     "la libra",
+     "pound"
     ]
    ]
   ],
@@ -590,6 +634,26 @@ const CATS = {
     [
      "a la izquierda",
      "to the left"
+    ],
+    [
+     "la estación",
+     "station"
+    ],
+    [
+     "el tráfico",
+     "traffic"
+    ],
+    [
+     "la gasolinera",
+     "gas station"
+    ],
+    [
+     "derechito",
+     "straight ahead, Mexican"
+    ],
+    [
+     "a la vuelta",
+     "around the corner"
     ]
    ]
   ],
@@ -655,6 +719,26 @@ const CATS = {
     [
      "el día",
      "day"
+    ],
+    [
+     "la docena",
+     "dozen"
+    ],
+    [
+     "la mitad",
+     "half"
+    ],
+    [
+     "anoche",
+     "last night"
+    ],
+    [
+     "al rato",
+     "in a while, Mexican"
+    ],
+    [
+     "más tarde",
+     "later"
     ]
    ]
   ],
@@ -716,6 +800,26 @@ const CATS = {
     [
      "el abuelo",
      "grandfather"
+    ],
+    [
+     "el nieto",
+     "grandson"
+    ],
+    [
+     "la nieta",
+     "granddaughter"
+    ],
+    [
+     "el cuñado",
+     "brother-in-law"
+    ],
+    [
+     "la suegra",
+     "mother-in-law"
+    ],
+    [
+     "el sobrino",
+     "nephew"
     ]
    ]
   ],
@@ -765,6 +869,22 @@ const CATS = {
     [
      "el lago",
      "lake"
+    ],
+    [
+     "la estrella",
+     "star"
+    ],
+    [
+     "la hoja",
+     "leaf"
+    ],
+    [
+     "la piedra",
+     "stone"
+    ],
+    [
+     "el arcoíris",
+     "rainbow"
     ]
    ]
   ],
@@ -814,6 +934,22 @@ const CATS = {
     [
      "caminar",
      "to walk"
+    ],
+    [
+     "acostarse",
+     "to go to bed"
+    ],
+    [
+     "descansar",
+     "to rest"
+    ],
+    [
+     "arreglarse",
+     "to get ready"
+    ],
+    [
+     "saludar",
+     "to greet"
     ]
    ]
   ],
@@ -859,6 +995,22 @@ const CATS = {
     [
      "saber",
      "to know"
+    ],
+    [
+     "conocer",
+     "to know a person or place"
+    ],
+    [
+     "escribir",
+     "to write"
+    ],
+    [
+     "abrir",
+     "to open"
+    ],
+    [
+     "traer",
+     "to bring"
     ]
    ]
   ],
@@ -928,6 +1080,26 @@ const CATS = {
     [
      "la fresa",
      "strawberry"
+    ],
+    [
+     "la crema",
+     "cream"
+    ],
+    [
+     "la sal",
+     "salt"
+    ],
+    [
+     "el azúcar",
+     "sugar"
+    ],
+    [
+     "la miel",
+     "honey"
+    ],
+    [
+     "el atole",
+     "warm corn drink, Mexican"
     ]
    ]
   ],
@@ -973,6 +1145,26 @@ const CATS = {
     [
      "la cocina",
      "kitchen"
+    ],
+    [
+     "el espejo",
+     "mirror"
+    ],
+    [
+     "la toalla",
+     "towel"
+    ],
+    [
+     "la olla",
+     "pot"
+    ],
+    [
+     "la cuchara",
+     "spoon"
+    ],
+    [
+     "el plato",
+     "plate"
     ]
    ]
   ],
@@ -1018,6 +1210,26 @@ const CATS = {
     [
      "el estómago",
      "stomach"
+    ],
+    [
+     "la chamarra",
+     "jacket, Mexican"
+    ],
+    [
+     "la sudadera",
+     "hoodie, sweatshirt"
+    ],
+    [
+     "las sandalias",
+     "sandals"
+    ],
+    [
+     "el codo",
+     "elbow"
+    ],
+    [
+     "la muñeca",
+     "wrist"
     ]
    ]
   ]
@@ -1061,6 +1273,26 @@ const CATS = {
     [
      "el postre",
      "dessert"
+    ],
+    [
+     "la tlayuda",
+     "giant toasted Oaxacan tortilla"
+    ],
+    [
+     "el guisado",
+     "stew used as a filling"
+    ],
+    [
+     "la barbacoa",
+     "slow-cooked lamb or goat"
+    ],
+    [
+     "el consomé",
+     "barbacoa broth"
+    ],
+    [
+     "el tepache",
+     "fermented pineapple drink"
     ]
    ]
   ],
@@ -1098,6 +1330,22 @@ const CATS = {
     [
      "¡salud!",
      "bless you · cheers"
+    ],
+    [
+     "¡órale!",
+     "wow or let's go, Mexican"
+    ],
+    [
+     "¿qué onda?",
+     "what's up, Mexican"
+    ],
+    [
+     "¡ánimo!",
+     "come on, cheer up"
+    ],
+    [
+     "la despedida",
+     "farewell"
     ]
    ]
   ],
@@ -1139,6 +1387,22 @@ const CATS = {
     [
      "la moneda",
      "coin"
+    ],
+    [
+     "caro",
+     "expensive"
+    ],
+    [
+     "barato",
+     "cheap"
+    ],
+    [
+     "el descuento",
+     "discount"
+    ],
+    [
+     "la oferta",
+     "sale, deal"
     ]
    ]
   ],
@@ -1180,6 +1444,18 @@ const CATS = {
     [
      "la tarjeta",
      "card"
+    ],
+    [
+     "la esquina",
+     "corner"
+    ],
+    [
+     "la cuadra",
+     "block"
+    ],
+    [
+     "el semáforo",
+     "traffic light"
     ]
    ]
   ],
@@ -1217,6 +1493,26 @@ const CATS = {
     [
      "el minuto",
      "minute"
+    ],
+    [
+     "la semana pasada",
+     "last week"
+    ],
+    [
+     "el mes que viene",
+     "next month"
+    ],
+    [
+     "de día",
+     "during the day"
+    ],
+    [
+     "de noche",
+     "at night"
+    ],
+    [
+     "hace un rato",
+     "a while ago"
     ]
    ]
   ],
@@ -1254,6 +1550,26 @@ const CATS = {
     [
      "la nieta",
      "granddaughter"
+    ],
+    [
+     "el padrino",
+     "godfather"
+    ],
+    [
+     "la madrina",
+     "godmother"
+    ],
+    [
+     "el novio",
+     "boyfriend"
+    ],
+    [
+     "la novia",
+     "girlfriend"
+    ],
+    [
+     "los parientes",
+     "relatives"
     ]
    ]
   ],
@@ -1287,6 +1603,22 @@ const CATS = {
     [
      "el trueno",
      "thunder"
+    ],
+    [
+     "la tormenta",
+     "storm"
+    ],
+    [
+     "la neblina",
+     "fog"
+    ],
+    [
+     "el granizo",
+     "hail"
+    ],
+    [
+     "la sombra",
+     "shade"
     ]
    ]
   ],
@@ -1320,6 +1652,26 @@ const CATS = {
     [
      "descansar",
      "to rest"
+    ],
+    [
+     "fregar",
+     "to scrub dishes, Mexican"
+    ],
+    [
+     "trapear",
+     "to mop, Mexican"
+    ],
+    [
+     "planchar",
+     "to iron"
+    ],
+    [
+     "sacudir",
+     "to dust"
+    ],
+    [
+     "regar",
+     "to water the plants"
     ]
    ]
   ],
@@ -1365,6 +1717,18 @@ const CATS = {
     [
      "deber",
      "to have to, to owe"
+    ],
+    [
+     "elegir",
+     "to choose"
+    ],
+    [
+     "parecer",
+     "to seem"
+    ],
+    [
+     "conseguir",
+     "to get, to manage"
     ]
    ]
   ],
@@ -1410,6 +1774,26 @@ const CATS = {
     [
      "sorprendido",
      "surprised"
+    ],
+    [
+     "enojarse",
+     "to get angry"
+    ],
+    [
+     "alegrarse",
+     "to be glad"
+    ],
+    [
+     "preocuparse",
+     "to worry"
+    ],
+    [
+     "aburrirse",
+     "to get bored"
+    ],
+    [
+     "sentirse",
+     "to feel"
     ]
    ]
   ],
@@ -1455,6 +1839,26 @@ const CATS = {
     [
      "sucio",
      "dirty"
+    ],
+    [
+     "delgado",
+     "slim"
+    ],
+    [
+     "flaco",
+     "skinny"
+    ],
+    [
+     "rudo",
+     "rough, tough, Mexican"
+    ],
+    [
+     "suave",
+     "soft, smooth"
+    ],
+    [
+     "brillante",
+     "shiny"
     ]
    ]
   ]
@@ -1494,6 +1898,26 @@ const CATS = {
     [
      "¡ánimo!",
      "come on, you got this"
+    ],
+    [
+     "presentarse",
+     "to introduce oneself"
+    ],
+    [
+     "despedirse",
+     "to say goodbye"
+    ],
+    [
+     "quejarse",
+     "to complain"
+    ],
+    [
+     "atreverse",
+     "to dare"
+    ],
+    [
+     "convivir",
+     "to spend time together"
     ]
    ]
   ],
@@ -1515,6 +1939,26 @@ const CATS = {
     [
      "la despensa",
      "pantry"
+    ],
+    [
+     "la tiendita",
+     "corner shop, Mexican"
+    ],
+    [
+     "el tianguis",
+     "street market"
+    ],
+    [
+     "el regateo",
+     "haggling"
+    ],
+    [
+     "el vendedor ambulante",
+     "street vendor"
+    ],
+    [
+     "la ganga",
+     "a bargain"
     ]
    ]
   ],
@@ -1540,6 +1984,22 @@ const CATS = {
     [
      "el crucero",
      "crosswalk"
+    ],
+    [
+     "la autopista",
+     "highway"
+    ],
+    [
+     "la caseta",
+     "toll booth"
+    ],
+    [
+     "la llanta",
+     "tire, Mexican"
+    ],
+    [
+     "la bocina",
+     "horn"
     ]
    ]
   ],
@@ -1577,6 +2037,26 @@ const CATS = {
     [
      "reconciliarse",
      "to make up"
+    ],
+    [
+     "la renta",
+     "rent, Mexican"
+    ],
+    [
+     "la mudanza",
+     "a move"
+    ],
+    [
+     "el vecindario",
+     "neighborhood"
+    ],
+    [
+     "el inodoro",
+     "toilet"
+    ],
+    [
+     "la alberca",
+     "pool, Mexican"
     ]
    ]
   ],
@@ -1606,6 +2086,26 @@ const CATS = {
     [
      "despejado",
      "clear"
+    ],
+    [
+     "la sequía",
+     "drought"
+    ],
+    [
+     "la cosecha",
+     "harvest"
+    ],
+    [
+     "el chaparrón",
+     "downpour"
+    ],
+    [
+     "la ceniza",
+     "volcanic ash"
+    ],
+    [
+     "el temblor",
+     "earthquake, Mexican"
     ]
    ]
   ],
@@ -1631,6 +2131,26 @@ const CATS = {
     [
      "distraerse",
      "to get distracted"
+    ],
+    [
+     "recoger",
+     "to pick up, tidy"
+    ],
+    [
+     "regresar",
+     "to return"
+    ],
+    [
+     "aprovechar",
+     "to make the most of"
+    ],
+    [
+     "alcanzar",
+     "to have time for, to catch"
+    ],
+    [
+     "faltar",
+     "to be missing, to lack"
     ]
    ]
   ],
@@ -1676,6 +2196,18 @@ const CATS = {
     [
      "la servilleta",
      "napkin"
+    ],
+    [
+     "la propina",
+     "tip"
+    ],
+    [
+     "para llevar",
+     "to go, takeout"
+    ],
+    [
+     "el postre",
+     "dessert"
     ]
    ]
   ],
@@ -1705,6 +2237,26 @@ const CATS = {
     [
      "hacer viento",
      "to be windy"
+    ],
+    [
+     "la llovizna",
+     "drizzle"
+    ],
+    [
+     "la canícula",
+     "hottest weeks of summer, Mexican"
+    ],
+    [
+     "la temporada de lluvias",
+     "rainy season"
+    ],
+    [
+     "el rocío",
+     "dew"
+    ],
+    [
+     "la helada",
+     "frost"
     ]
    ]
   ],
@@ -1742,6 +2294,18 @@ const CATS = {
     [
      "curarse",
      "to get well"
+    ],
+    [
+     "la receta",
+     "prescription"
+    ],
+    [
+     "la farmacia",
+     "pharmacy"
+    ],
+    [
+     "el resfriado",
+     "a cold"
     ]
    ]
   ]
@@ -1789,6 +2353,10 @@ const CATS = {
     [
      "a todo dar",
      "great, top-notch"
+    ],
+    [
+     "fresa",
+     "stuck-up, preppy, Mexican"
     ]
    ]
   ],
@@ -1834,6 +2402,22 @@ const CATS = {
     [
      "el aguachile",
      "spicy lime seafood"
+    ],
+    [
+     "la machaca",
+     "dried shredded beef, the North"
+    ],
+    [
+     "el cabrito",
+     "roast goat, Monterrey"
+    ],
+    [
+     "el pescado a la talla",
+     "grilled whole fish, Acapulco style"
+    ],
+    [
+     "el birria",
+     "Jalisco spicy stew"
     ]
    ]
   ],
@@ -1875,6 +2459,18 @@ const CATS = {
     [
      "la aduana",
      "customs"
+    ],
+    [
+     "el destino",
+     "destination"
+    ],
+    [
+     "el hospedaje",
+     "lodging"
+    ],
+    [
+     "la maleta",
+     "suitcase"
     ]
    ]
   ],
@@ -1916,6 +2512,26 @@ const CATS = {
     [
      "la capacitación",
      "training"
+    ],
+    [
+     "el currículum",
+     "résumé"
+    ],
+    [
+     "la entrevista",
+     "interview"
+    ],
+    [
+     "la beca",
+     "scholarship"
+    ],
+    [
+     "el ascenso",
+     "promotion"
+    ],
+    [
+     "el turno",
+     "shift"
     ]
    ]
   ],
@@ -1961,6 +2577,18 @@ const CATS = {
     [
      "recetar",
      "to prescribe"
+    ],
+    [
+     "la emergencia",
+     "emergency"
+    ],
+    [
+     "la ambulancia",
+     "ambulance"
+    ],
+    [
+     "la consulta",
+     "doctor's visit"
     ]
    ]
   ],
@@ -2002,6 +2630,14 @@ const CATS = {
     [
      "la rosca de reyes",
      "Kings’ ring cake"
+    ],
+    [
+     "las posadas",
+     "December house parties before Christmas"
+    ],
+    [
+     "el desfile",
+     "parade"
     ]
    ]
   ],
@@ -2039,6 +2675,14 @@ const CATS = {
     [
      "por fin",
      "finally"
+    ],
+    [
+     "al final",
+     "in the end"
+    ],
+    [
+     "mientras",
+     "while"
     ]
    ]
   ],
@@ -2076,6 +2720,22 @@ const CATS = {
     [
      "el mostrador",
      "counter"
+    ],
+    [
+     "de segunda",
+     "secondhand"
+    ],
+    [
+     "el pedido",
+     "order"
+    ],
+    [
+     "la talla",
+     "clothing size"
+    ],
+    [
+     "el probador",
+     "fitting room"
     ]
    ]
   ],
@@ -2109,6 +2769,14 @@ const CATS = {
     [
      "la mudanza",
      "move (relocation)"
+    ],
+    [
+     "la manifestación",
+     "march, protest"
+    ],
+    [
+     "el smog",
+     "smog"
     ]
    ]
   ],
@@ -2154,6 +2822,14 @@ const CATS = {
     [
      "la confianza",
      "trust"
+    ],
+    [
+     "el cariño",
+     "affection"
+    ],
+    [
+     "la ansiedad",
+     "anxiety"
     ]
    ]
   ]
@@ -2201,6 +2877,26 @@ const CATS = {
     [
      "caer gordo",
      "to rub someone the wrong way"
+    ],
+    [
+     "¡aguas!",
+     "watch out, Mexican"
+    ],
+    [
+     "¡no manches!",
+     "no way, Mexican"
+    ],
+    [
+     "la cruda",
+     "hangover, Mexican"
+    ],
+    [
+     "el relajo",
+     "a mess, goofing around, Mexican"
+    ],
+    [
+     "ahorita",
+     "right now, in a bit, Mexican"
     ]
    ]
   ],
@@ -2234,6 +2930,18 @@ const CATS = {
     [
      "el mole de olla",
      "beef and vegetable mole stew"
+    ],
+    [
+     "los nopales",
+     "cactus paddles"
+    ],
+    [
+     "la tuna",
+     "prickly pear fruit"
+    ],
+    [
+     "el queso Oaxaca",
+     "string cheese"
     ]
    ]
   ],
@@ -2271,6 +2979,26 @@ const CATS = {
     [
      "el hospedaje",
      "lodging"
+    ],
+    [
+     "la escala",
+     "layover"
+    ],
+    [
+     "el vuelo",
+     "flight"
+    ],
+    [
+     "el retraso",
+     "delay"
+    ],
+    [
+     "la maleta de mano",
+     "carry-on"
+    ],
+    [
+     "la sala de espera",
+     "waiting room"
     ]
    ]
   ],
@@ -2296,6 +3024,22 @@ const CATS = {
     [
      "el desempeño",
      "performance"
+    ],
+    [
+     "la solicitud",
+     "application"
+    ],
+    [
+     "la junta",
+     "meeting, Mexican"
+    ],
+    [
+     "el sueldo",
+     "salary"
+    ],
+    [
+     "la renuncia",
+     "resignation"
     ]
    ]
   ],
@@ -2337,6 +3081,22 @@ const CATS = {
     [
      "fracturarse",
      "to fracture"
+    ],
+    [
+     "el esguince",
+     "sprain"
+    ],
+    [
+     "la fractura",
+     "fracture"
+    ],
+    [
+     "los puntos",
+     "stitches"
+    ],
+    [
+     "el mareo",
+     "dizziness"
     ]
    ]
   ],
@@ -2362,6 +3122,26 @@ const CATS = {
     [
      "el papel picado",
      "cut-paper banners"
+    ],
+    [
+     "el Grito",
+     "Independence Eve cry"
+    ],
+    [
+     "la guelaguetza",
+     "Oaxaca dance festival"
+    ],
+    [
+     "el aguinaldo",
+     "Christmas bonus"
+    ],
+    [
+     "la rosca de reyes",
+     "Three Kings bread"
+    ],
+    [
+     "el Día de la Candelaria",
+     "tamale day, Feb 2"
     ]
    ]
   ],
@@ -2391,6 +3171,22 @@ const CATS = {
     [
      "en resumen",
      "in short"
+    ],
+    [
+     "el dicho",
+     "saying"
+    ],
+    [
+     "la anécdota",
+     "anecdote"
+    ],
+    [
+     "el chiste",
+     "joke"
+    ],
+    [
+     "el rumor",
+     "rumor"
     ]
    ]
   ],
@@ -2412,6 +3208,26 @@ const CATS = {
     [
      "el mercado de pulgas",
      "flea market"
+    ],
+    [
+     "el trueque",
+     "barter"
+    ],
+    [
+     "la pieza",
+     "piece, item"
+    ],
+    [
+     "por mayoreo",
+     "wholesale, Mexican"
+    ],
+    [
+     "el remate",
+     "clearance sale"
+    ],
+    [
+     "la feria",
+     "loose change, Mexican"
     ]
    ]
   ],
@@ -2457,6 +3273,18 @@ const CATS = {
     [
      "el formato",
      "form"
+    ],
+    [
+     "el comprobante",
+     "proof of payment"
+    ],
+    [
+     "el depósito",
+     "deposit"
+    ],
+    [
+     "el cobro",
+     "a charge"
     ]
    ]
   ],
@@ -2539,6 +3367,26 @@ const CATS = {
     [
      "resultar",
      "to turn out"
+    ],
+    [
+     "reírse",
+     "to laugh"
+    ],
+    [
+     "caerse",
+     "to fall"
+    ],
+    [
+     "romperse",
+     "to break"
+    ],
+    [
+     "acordarse de",
+     "to remember"
+    ],
+    [
+     "parecerse a",
+     "to resemble"
     ]
    ]
   ]
@@ -2566,6 +3414,26 @@ const CATS = {
     [
      "el desmadre",
      "mess, chaos (vulgar)"
+    ],
+    [
+     "al chile",
+     "frankly, Mexican"
+    ],
+    [
+     "a huevo",
+     "hell yes, Mexican"
+    ],
+    [
+     "ni modo",
+     "oh well, Mexican"
+    ],
+    [
+     "de a fuerzas",
+     "reluctantly, by force, Mexican"
+    ],
+    [
+     "a la mejor",
+     "probably, maybe, Mexican"
     ]
    ]
   ],
@@ -2591,6 +3459,26 @@ const CATS = {
     [
      "el tejate",
      "Oaxacan cacao-corn drink"
+    ],
+    [
+     "el mole de olla",
+     "hearty hominy mole stew"
+    ],
+    [
+     "las enfrijoladas",
+     "tortillas in bean sauce"
+    ],
+    [
+     "los chiles en nogada",
+     "Puebla walnut-cream chiles"
+    ],
+    [
+     "el arroz a la tampiqueña",
+     "Tampico-style plated rice"
+    ],
+    [
+     "los tlacoyos",
+     "stuffed oval masa cakes"
     ]
    ]
   ],
@@ -2616,6 +3504,26 @@ const CATS = {
     [
      "el retén",
      "checkpoint"
+    ],
+    [
+     "la travesía",
+     "journey, crossing"
+    ],
+    [
+     "el itinerario",
+     "itinerary"
+    ],
+    [
+     "el alojamiento",
+     "lodging"
+    ],
+    [
+     "la temporada alta",
+     "high season"
+    ],
+    [
+     "el transbordo",
+     "transfer, Metro"
     ]
    ]
   ],
@@ -2645,6 +3553,26 @@ const CATS = {
     [
      "la contratación",
      "hiring"
+    ],
+    [
+     "el puesto",
+     "position, job"
+    ],
+    [
+     "la vacante",
+     "opening"
+    ],
+    [
+     "las prácticas",
+     "internship"
+    ],
+    [
+     "el título",
+     "degree"
+    ],
+    [
+     "la maestría",
+     "master's degree"
     ]
    ]
   ],
@@ -2670,6 +3598,26 @@ const CATS = {
     [
      "la sala de urgencias",
      "emergency room"
+    ],
+    [
+     "el diagnóstico",
+     "diagnosis"
+    ],
+    [
+     "el tratamiento",
+     "treatment"
+    ],
+    [
+     "el padecimiento",
+     "ailment, formal Mexican"
+    ],
+    [
+     "el alta médica",
+     "discharge from care"
+    ],
+    [
+     "el trasplante",
+     "transplant"
     ]
    ]
   ],
@@ -2691,6 +3639,26 @@ const CATS = {
     [
      "el castillo",
      "fireworks castle"
+    ],
+    [
+     "el día de la Virgen de Guadalupe",
+     "December 12"
+    ],
+    [
+     "el carnaval",
+     "carnival"
+    ],
+    [
+     "la pachanga",
+     "big party, Mexican"
+    ],
+    [
+     "el cohete",
+     "firecracker, rocket"
+    ],
+    [
+     "el velorio",
+     "wake"
     ]
    ]
   ],
@@ -2716,6 +3684,26 @@ const CATS = {
     [
      "en un dos por tres",
      "in no time"
+    ],
+    [
+     "a propósito",
+     "by the way, on purpose"
+    ],
+    [
+     "por si acaso",
+     "just in case"
+    ],
+    [
+     "a fin de cuentas",
+     "at the end of the day"
+    ],
+    [
+     "en fin",
+     "in short, anyway"
+    ],
+    [
+     "dicho y hecho",
+     "no sooner said than done"
     ]
    ]
   ],
@@ -2733,6 +3721,18 @@ const CATS = {
     [
      "la garantía",
      "warranty"
+    ],
+    [
+     "el mostrador",
+     "counter"
+    ],
+    [
+     "a plazos",
+     "in installments"
+    ],
+    [
+     "la marca",
+     "brand"
     ]
    ]
   ],
@@ -2774,6 +3774,26 @@ const CATS = {
     [
      "llegar a un acuerdo",
      "to reach an agreement"
+    ],
+    [
+     "en cambio",
+     "on the other hand"
+    ],
+    [
+     "no obstante",
+     "nevertheless"
+    ],
+    [
+     "por lo tanto",
+     "therefore"
+    ],
+    [
+     "en definitiva",
+     "ultimately"
+    ],
+    [
+     "a mi juicio",
+     "in my view"
     ]
    ]
   ],
@@ -2807,6 +3827,14 @@ const CATS = {
     [
      "apuesto a que",
      "I bet"
+    ],
+    [
+     "no cabe duda",
+     "there's no doubt"
+    ],
+    [
+     "probablemente",
+     "probably"
     ]
    ]
   ]
@@ -2870,6 +3898,10 @@ const CATS = {
     [
      "estar entre la espada y la pared",
      "between a rock and a hard place"
+    ],
+    [
+     "A quien madruga, Dios le ayuda",
+     "early bird gets God's help"
     ]
    ]
   ],
@@ -2939,6 +3971,14 @@ const CATS = {
     [
      "la novela corta",
      "novella"
+    ],
+    [
+     "el realismo mágico",
+     "magical realism"
+    ],
+    [
+     "el costumbrismo",
+     "literary custom-portrait movement"
     ]
    ]
   ],
@@ -3138,6 +4178,10 @@ const CATS = {
     [
      "al respecto",
      "on the matter"
+    ],
+    [
+     "el marco teórico",
+     "theoretical framework"
     ]
    ]
   ],
@@ -3256,6 +4300,10 @@ const CATS = {
     [
      "el naco",
      "low-class (offensive register)"
+    ],
+    [
+     "el pocho",
+     "U.S. Mexican-Spanish speech"
     ]
    ]
   ],
@@ -3358,6 +4406,14 @@ const CATS = {
     [
      "la inteligencia artificial",
      "artificial intelligence"
+    ],
+    [
+     "la cartografía",
+     "cartography"
+    ],
+    [
+     "la aleación",
+     "alloy"
     ]
    ]
   ],
@@ -3399,6 +4455,10 @@ const CATS = {
     [
      "la custodia",
      "custody"
+    ],
+    [
+     "la procuraduría",
+     "prosecutor general's office"
     ]
    ]
   ],
@@ -3428,6 +4488,14 @@ const CATS = {
     [
      "la patología",
      "pathology"
+    ],
+    [
+     "el tamiz",
+     "screening test"
+    ],
+    [
+     "la incidencia",
+     "incidence"
     ]
    ]
   ],
@@ -3465,12 +4533,16 @@ const CATS = {
     [
      "la manteca",
      "lard"
+    ],
+    [
+     "el cazo",
+     "copper candy pot"
     ]
    ]
   ]
  ]
-
 };
+
 
 
 const LEVELS = {
@@ -4120,7 +5192,7 @@ function renderLevel(lv){
   const ckdoneAlready=S.ck&&S.ck[lv];
   const nextLv=LEVEL_ORDER[LEVEL_ORDER.indexOf(lv)+1];
   root.appendChild(el(`<div class="sectionlabel">${T('Checkpoint · Examen','Checkpoint')}</div>`));
-  root.appendChild(el(`<div class="row" data-ckpt="${lv}"><div><div class="rname">${T('Examen del nivel','Level exam')}</div><div class="rnote">6 words from this level · pass 5 of 6${nextLv&&!ckdoneAlready?' to open '+LEVELS[nextLv].name:''}</div></div><div class="rmeta">${ckdoneAlready?'passed ✓':'open'}</div></div>`));
+  root.appendChild(el(`<div class="row" data-ckpt="${lv}"><div><div class="rname">${T('Examen del nivel','Level exam')}</div><div class="rnote">${T(ckSpec(lv).n+' palabras de este nivel · pasa '+ckSpec(lv).pass+' de '+ckSpec(lv).n,ckSpec(lv).n+' words from this level · pass '+ckSpec(lv).pass+' of '+ckSpec(lv).n)}${nextLv&&!ckdoneAlready?' to open '+LEVELS[nextLv].name:''}</div></div><div class="rmeta">${ckdoneAlready?'passed ✓':'open'}</div></div>`));
   bindRows(root); goDyn();
 }
 
@@ -4687,12 +5759,52 @@ function paintPickbar(){
     ap.textContent=ws.every(w=>isKnown(lv+'|'+w[0]))?'ninguna':'todas';
   });
 }
+/* ---- placement exam (first-run users) ---- */
+let plc=null;
+function plcPool(lv){ const a=[]; CATS[lv].forEach(cw=>cw[1].forEach(w=>a.push(w))); return a; }
+function renderPlacement(){
+  const qs=[];
+  ['basico2','basico34','inter2','inter3'].forEach(lv=>shuffle(plcPool(lv).slice()).slice(0,3).forEach(w=>qs.push(w)));
+  plc={qs:shuffle(qs),i:0,ok:0};
+  drawPlc(); goDyn();
+}
+function drawPlc(){
+  const root=document.getElementById('view-dyn'); if(!root) return;
+  if(!plc){ goTab('palabras'); return; }
+  if(plc.i>=plc.qs.length){
+    let start='basico1'; if(plc.ok>=4) start='basico2'; if(plc.ok>=7) start='basico34'; if(plc.ok>=10) start='inter1'; if(plc.ok>=12) start='inter2';
+    S.ck=S.ck||{};
+    LEVEL_ORDER.slice(0,LEVEL_ORDER.indexOf(start)).forEach(lv=>{ S.ck[lv]=true; });
+    if(plc.ok>=4){ S.splashDone=true; }
+    save(); paintProgress();
+    root.innerHTML='<button class="backbtn" id="plcback">← '+T('Ajustar palabras','Adjust words')+'</button>'+
+      '<div class="card" style="cursor:default;"><div class="summary"><div class="big">'+plc.ok+'/'+plc.qs.length+'</div>'+
+      '<p class="desc" style="margin-top:10px;">'+T('Tu punto de partida: ','Your starting level: ')+LEVELS[start].name+' ('+LEVELS[start].mc+'). '+
+      T('Los niveles de abajo quedan abiertos; repásalos cuando quieras.','Levels below stay open; review them anytime.')+'</p></div>'+
+      '<button class="cta" id="plcgo">'+T('Ir a Hoy','Go to Today')+'</button></div>';
+    document.getElementById('plcback').onclick=()=>goTab('palabras');
+    document.getElementById('plcgo').onclick=()=>goTab('hoy');
+    return;
+  }
+  const w=plc.qs[plc.i];
+  const opts=shuffle([w[1]].concat(shuffle(plc.qs.filter(x=>x!==w).map(x=>x[1])).slice(0,2)));
+  root.innerHTML='<button class="backbtn" id="plcback">← '+T('Ajustar palabras','Adjust words')+'</button>'+
+    '<p class="sectionnote" style="text-align:center;">'+T('Colocación · ','Placement · ')+(plc.i+1)+' '+T('de','of')+' '+plc.qs.length+'</p>'+
+    '<div class="card" style="cursor:default;">'+
+      '<div class="bigword">'+esc(w[0])+'</div>'+
+      '<div class="opts">'+opts.map(o=>'<button data-ok="'+(o===w[1]?1:0)+'">'+esc(o)+'</button>').join('')+'</div>'+
+    '</div>';
+  document.getElementById('plcback').onclick=()=>goTab('palabras');
+  root.querySelectorAll('.opts button').forEach(b=>{ b.onclick=()=>{ if(b.dataset.ok==='1') plc.ok++; plc.i++; drawPlc(); }; });
+}
 function renderPicker(){
   const P=document.getElementById('picker'); if(!P) return;
   const esQ=(S.ul==='es');
   document.getElementById('picknote').textContent=esQ
     ? (S.splashDone?'Actualiza lo que sabes. La app reajusta tus lecciones.':'Toca las palabras que ya sabes. Con esas se arman tus lecciones.')
     : (S.splashDone?'Update what you know. The app rebalances your lessons.':'Tap the words you already know. Your lessons build from these.');
+  const ps=document.getElementById('placestart');
+  if(ps){ if(!S.splashDone){ ps.style.display=''; ps.textContent=T('¿Ya sabes algo de español? Toma la colocación','Already know some Spanish? Take the placement'); ps.onclick=renderPlacement; } else { ps.style.display='none'; } }
   let h='';
   for(const b of ['beginner','intermediate','experto']){
     h+='<div class="sectionlabel">'+T(BANDS[b].title,BANDS[b].title,BANDS[b].tes)+'</div>';
@@ -4973,6 +6085,7 @@ NAV_ORIG.stand=renderStandards; renderStandards=function(){ pushNav('stand'); NA
 /* ---- level checkpoints ---- */
 S.ck=S.ck||{};
 const LEVEL_ORDER=Object.keys(LEVELS);
+function ckSpec(lv){ for(const b in BANDS){ if(BANDS[b].levels.indexOf(lv)>=0) return b==='beginner'?{n:6,pass:5}:(b==='intermediate'?{n:8,pass:6}:{n:10,pass:8}); } return {n:6,pass:5}; }
 function lvKnownCount(lv){ let n=0; CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{ if(isKnown(lv+'|'+w[0])) n++; })); return n; }
 function levelUnlocked(lv){
   const i=LEVEL_ORDER.indexOf(lv);
@@ -4982,19 +6095,19 @@ function levelUnlocked(lv){
 let ck=null;
 function renderCkpt(lv){
   const pool=[]; CATS[lv].forEach(([c,ws])=>ws.forEach(w=>pool.push(w)));
-  ck={lv,qs:shuffle(pool.slice()).slice(0,6),i:0,ok:0,locked:false};
+  ck={lv,qs:shuffle(pool.slice()).slice(0,ckSpec(lv).n),i:0,ok:0,locked:false};
   drawCkpt(); goDyn();
 }
 function drawCkpt(){
   const root=document.getElementById('view-dyn');
-  const L=LEVELS[ck.lv];
+  const L=LEVELS[ck.lv]; const MK=ckSpec(ck.lv);
   if(ck.i>=ck.qs.length){
-    const pass=ck.ok>=5;
+    const pass=ck.ok>=ckSpec(ck.lv).pass;
     const nextLv=LEVEL_ORDER[LEVEL_ORDER.indexOf(ck.lv)+1];
     if(pass){ S.ck=S.ck||{}; if(!S.ck[ck.lv]){ S.ck[ck.lv]=true; touchStreak(); } save(); }
     root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${L.name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big"${pass?' style="color:var(--muertos);"':''}>${ck.ok}/${ck.qs.length}</div>
-    <p class="desc" style="margin-top:10px;">${pass?(nextLv?T('Nivel pasado — ','Level passed — ')+LEVELS[nextLv].name+' unlocked.':T('Nivel pasado. Superior is the last level.','Level passed. Superior is the last level.')):(ck.ok>=4?T('Casi — pass mark is 5 of 6. The words stay yours; take it again anytime.','Close — pass mark is 5 of 6. The words stay yours; take it again anytime.'):T('Otra ronda — pass mark is 5 of 6. The words stay yours; take it again anytime.','Another round — pass mark is 5 of 6. The words stay yours; take it again anytime.'))}</p></div>
+    <p class="desc" style="margin-top:10px;">${pass?(nextLv?T('Nivel pasado — ','Level passed — ')+LEVELS[nextLv].name+' unlocked.':T('Nivel pasado. Superior is the last level.','Level passed. Superior is the last level.')):(ck.ok>=MK.pass-1?T('Casi — la marca de paso es '+MK.pass+' de '+MK.n+'. Las palabras siguen tuyas; repítelo cuando quieras.','Close — pass mark is '+MK.pass+' of '+MK.n+'. The words stay yours; take it again anytime.'):T('Otra ronda — la marca de paso es ','Another round — pass mark is ')+MK.pass+' '+T('de ','of ')+MK.n+'. '+T('Las palabras siguen tuyas; repítelo cuando quieras.','The words stay yours; take it again anytime.'))}</p></div>
     ${pass?'':'<button class="cta" id="ckagain">'+T('Otra vez','Again')+'</button>'}
     <button class="cta" id="ckdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
     const ab=document.getElementById('ckagain'); if(ab) ab.onclick=()=>navRep('ckpt:'+ck.lv,NAV_ORIG.ckpt,ck.lv);
@@ -5175,7 +6288,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 68;
+<script>const APP_VER = 69;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
