@@ -326,7 +326,7 @@
         <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
         <button class="danger" id="btnWipe">Borrar</button>
       </div>
-      <p class="setver">CEPE Path · Versión 58</p>
+      <p class="setver">CEPE Path · Versión 59</p>
     </div>
   </section>
 
@@ -5111,6 +5111,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
 <script>const APP_VER = 59;
+try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · Versión '+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
