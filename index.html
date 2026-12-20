@@ -3641,12 +3641,13 @@ const GRAM = {
 /* ================= STATE ================= */
 let SDEF = {w:{}, g:[], mq:[], sx:0, fx:[], splashDone:false, lastDay:'', streak:0, ck:{}, sr:{}, hx:1, ls:[], rv:{}, le:[]};
 let S = JSON.parse(JSON.stringify(SDEF));
+function mergeState(raw){ const s=JSON.parse(JSON.stringify(SDEF)); if(raw&&typeof raw==='object') for(const k in raw) s[k]=raw[k]; return s; }
 function loadState(){
   let raw=null, bak=null;
   try{ raw=JSON.parse(localStorage.getItem('cepe')||'null'); }catch(e){}
   if(!raw || typeof raw!=='object'){ try{ bak=JSON.parse(localStorage.getItem('cepe_bak')||'null'); }catch(e){} }
   const src=(raw&&typeof raw==='object')?raw:bak;
-  if(src&&typeof src==='object') S=Object.assign({},SDEF,src);
+  if(src&&typeof src==='object') S=mergeState(src);
 }
 loadState();
 /* ================= CLOUD SYNC ================= */
@@ -3748,7 +3749,7 @@ async function restoreCode(){
     }
   }catch(e){ flSync(rb,'Ese código no se pudo leer'); return; }
   if(!raw||typeof raw!=='object'||typeof raw.w!=='object'){ flSync(rb,'Ese código no se pudo leer'); return; }
-  S=Object.assign({},SDEF,raw); save(); renderPicker();
+  S=mergeState(raw); save(); renderPicker();
   if(typeof paintProgress==='function') paintProgress();
   if(sid&&sid.length>=16&&/^[A-Za-z0-9_-]+$/.test(sid)){ SYNC.b=sid; SYNC.la=0; saveSync(); setTimeout(syncPull,400); }
   if(pp) pp.style.display='none';
@@ -3780,7 +3781,7 @@ async function syncPull(){
     let _ns=_p&&_p.s;
     if(_p&&_p.ts&&_ns&&typeof _ns==='object'&&_p.ts>SYNC.lc&&_p.ts!==SYNC.la){
       SYNC.la=_p.ts; SYNC.lc=Math.max(SYNC.lc||0,_p.ts); SYNC.ok=Date.now(); SYNC.err=0; SYNC.req=0;
-      S=Object.assign({},SDEF,_ns); saveCore(); saveSync(); paintSync();
+      S=mergeState(_ns); saveCore(); saveSync(); paintSync();
       try{ if(typeof paintProgress==='function') paintProgress(); }catch(e){}
     }
   }catch(e){ SYNC.err=Date.now(); saveSync(); paintSync(); }
@@ -4713,7 +4714,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncPul
         raw=JSON.parse(decodeURIComponent(escape(atob(v))));
       }
       if(!raw||typeof raw!=='object'||typeof raw.w!=='object') throw 0;
-      S=Object.assign({},SDEF,raw); save();
+      S=mergeState(raw); save();
       if(sid&&sid.length>=16&&/^[A-Za-z0-9_-]+$/.test(sid)){ SYNC.b=sid; SYNC.la=0; saveSync(); setTimeout(syncPull,400); }
       renderPicker();
       if(typeof paintProgress==='function') paintProgress();
@@ -5109,7 +5110,7 @@ const pl=document.getElementById('pathlink'); if(pl) pl.onclick=renderPath;
 const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards;
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 58;
+<script>const APP_VER = 59;
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
     const m=/APP_VER=(\d+)/.exec(t);
