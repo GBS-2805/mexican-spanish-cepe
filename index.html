@@ -331,7 +331,7 @@
         <div><p class="setname">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
         <button class="danger" id="btnWipe">Borrar</button>
       </div>
-      <p class="setver">CEPE Path · Versión 60</p>
+      <p class="setver">CEPE Path · Versión 61</p>
     </div>
   </section>
 
@@ -4981,7 +4981,7 @@ function drawCkpt(){
     root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${L.name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big"${pass?' style="color:var(--muertos);"':''}>${ck.ok}/${ck.qs.length}</div>
     <p class="desc" style="margin-top:10px;">${pass?(nextLv?T('Nivel pasado — ','Level passed — ')+LEVELS[nextLv].name+' unlocked.':T('Nivel pasado. Superior is the last level.','Level passed. Superior is the last level.')):(ck.ok>=4?T('Casi — pass mark is 5 of 6. The words stay yours; take it again anytime.','Close — pass mark is 5 of 6. The words stay yours; take it again anytime.'):T('Otra ronda — pass mark is 5 of 6. The words stay yours; take it again anytime.','Another round — pass mark is 5 of 6. The words stay yours; take it again anytime.'))}</p></div>
-    ${pass?'':'<button class="cta" id="ckagain">${T('Otra vez','Again')}</button>'}
+    ${pass?'':'<button class="cta" id="ckagain">'+T('Otra vez','Again')+'</button>'}
     <button class="cta" id="ckdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
     const ab=document.getElementById('ckagain'); if(ab) ab.onclick=()=>navRep('ckpt:'+ck.lv,NAV_ORIG.ckpt,ck.lv);
     document.getElementById('ckdone').onclick=()=>{ paintProgress(); navRep('level:'+ck.lv,NAV_ORIG.level,ck.lv); };
@@ -5136,7 +5136,7 @@ function paintProgress(){
   const lm=document.getElementById('listenmeta'); if(lm) lm.textContent=((S.ls&&S.ls.length)||0)+'/6 units done';
   const rs=document.getElementById('repslot');
   if(rs){ const due=dueWords();
-    rs.innerHTML=due.length>=3?'<div class="card" id="repocard" style="cursor:pointer; margin-top:10px;">'<h2>'+T('Repaso','Review')+' <span class="arrow">→</span></h2><p class="desc">'+due.length+' words came back due today — a quick pass keeps them.</p></div>':'';
+    rs.innerHTML=due.length>=3?'<div class="card" id="repocard" style="cursor:pointer; margin-top:10px;"><h2>'+T('Repaso','Review')+' <span class="arrow">→</span></h2><p class="desc">'+due.length+' words came back due today — a quick pass keeps them.</p></div>':'';
     const rc=document.getElementById('repocard'); if(rc) rc.onclick=startRepaso; }
     const mc=document.getElementById('mqslot');
     if(mc){ const mk=Object.keys(S.mq||{}).length;
@@ -5160,7 +5160,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 60;
+<script>const APP_VER = 61;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
