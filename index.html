@@ -223,7 +223,7 @@
   <section class="view active" id="view-hoy">
     <div class="card">
       <h2>Hoy <span class="chip" id="streakchip">day 1</span></h2>
-      <p class="desc" data-i18n="t_hoydesc">One lesson a day, one step at a time. Right twice = Known.</p>
+      <p class="desc" data-i18n="t_hoydesc">One lesson a day, one step at a time. Right three times = Known.</p>
       <div class="progress"><div class="fill" data-fill="0" id="todayfill"></div></div>
       <p class="meta" id="todaymeta">0 words known</p>
       <p class="meta" id="todaypick" style="margin-top:8px;"></p>
@@ -4887,7 +4887,7 @@ function touchStreak(){
   }
   S.streak=streak; S.lastDay=key;
 }
-function isKnown(key){ return (S.w[key]||0) >= 2; }
+function isKnown(key){ return (S.w[key]||0) >= 3; }
 function todayISO(n){ const d=new Date(); if(n) d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function srTick(k,ok){ S.sr=S.sr||{}; const c=S.sr[k]||{s:0,d:todayISO(1)};
   if(ok){ c.s=(c.s||0)+1; c.d=todayISO([1,3,7,14,30][Math.min(c.s,5)-1]); } else { c.s=0; c.d=todayISO(1); }
@@ -5106,7 +5106,7 @@ function paintLang(){
   const lsl=document.getElementById('langslider'); if(lsl) lsl.value=lv;
   document.querySelectorAll('.langmarks span').forEach(function(n,i){ n.classList.toggle('on',i===lv); });
   const ld=document.getElementById('langdesc'); if(ld) ld.textContent=(en?['All labels in Spanish. Lessons stay in Spanish.','Mix of Spanish and English labels. Lessons stay in Spanish.','All labels in English. Lessons stay in Spanish.']:['Etiquetas de la app en español. Las lecciones quedan en español.','Mezcla: etiquetas en español e inglés. Las lecciones quedan en español.','Todo en inglés. Las lecciones quedan en español.'])[lv];
-  const I18N={t_startlesson:['Empezar la lección','Start the lesson'],t_pickother:['elegir otra categoría →','pick another category →'],t_songs:['Songs · Canciones','Songs','Canciones'],t_games:['Games · Juegos','Games','Juegos'],t_phrases:['Frases','Phrases'],t_all:['todas','all'],t_none:['ninguna','none'],t_start:['Empezar','Start'],t_sync:['Sincronización','Sync'],t_sendcode:['Enviar código','Send code'],t_restore:['Restaurar','Restore'],t_settings:['Ajustes','Settings'],t_vibration:['Vibración','Vibration'],t_eraseprogress:['Borrar progreso','Erase progress'],t_erase:['Borrar','Erase'],t_band_b:['BEGINNER','BEGINNER','PRINCIPIANTE'],t_band_i:['INTERMEDIATE','INTERMEDIATE','INTERMEDIO'],t_band_e:['EXPERT','EXPERT','EXPERTO'],t_bdesc_b:['First words — greetings, food, markets, getting around.','First words — greetings, food, markets, getting around.','Primeras palabras — saludos, comida, mercados, cómo moverte.'],t_bdesc_i:['Real conversations — travel, work, stories, slang.','Real conversations — travel, work, stories, slang.','Conversaciones reales — viajes, trabajo, historias, jerga.'],t_bdesc_e:['Near-native — proverbs, literature, debate, nuance.','Near-native — proverbs, literature, debate, nuance.','Casi nativo — refranes, literatura, debate, matices.'],t_listenh:['LISTENING','LISTENING','Escuchar'],t_listsub:['Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · aparte del progreso de palabras'],t_listendesc:['Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Diálogos cortos — primero escucha, lee solo cuando lo necesites. Cada línea puede llevar tu propia voz grabada.'],t_frasdesc:['Real phrases for real places. Tap to hear each one.','Real phrases for real places. Tap to hear each one.','Frases reales para lugares reales. Toca para oír cada una.'],t_pathlink:['See the whole path →','See the whole path →','Ver todo el camino →'],t_standlink:['Read standards and sources →','Read standards and sources →','Leer estándares y fuentes →'],t_pathh:['Your path · El camino','Your path · El camino','El camino'],t_standh:['Standards & sources','Standards & sources','Estándares y fuentes'],t_hoydesc:['One lesson a day, one step at a time. Right twice = Known.','One lesson a day, one step at a time. Right twice = Known.','Una lección al día, un paso a la vez. Dos veces bien = Conocida.'],t_songsnote:['Folk tunes in your own voice when you record them.','Folk tunes in your own voice when you record them.','Canciones folclóricas con tu propia voz cuando las grabes.'],t_chipA1:['A1 · Beginner','A1 · Beginner','A1 · Principiante'],t_chipA2:['A2 · Beginner','A2 · Beginner','A2 · Principiante'],t_songdesc1:['The birthday song every Mexican knows by heart.','The birthday song every Mexican knows by heart.','La canción de cumpleaños que todo mexicano sabe de memoria.'],t_songdesc2:['The famous folk tune — one cockroach, one missing leg.','The famous folk tune — one cockroach, one missing leg.','La canción famosa — una cucaracha, una pata de menos.'],t_notstarted:['Not started','Not started','Sin empezar'],t_gamesnote:['Light practice — games only: no CEPE progress affected.','Light practice — games only: no CEPE progress affected.','Práctica ligera — solo juegos: no toca el progreso CEPE.'],t_lotedesc:['Mark your tabla — four in a line wins.','Mark your tabla — four in a line wins.','Marca tu tabla — cuatro en línea gana.'],t_pairsh:['Match Pairs','Match Pairs','Parejas'],t_pairsdesc:['Word and meaning, face down. Find the pairs.','Word and meaning, face down. Find the pairs.','Palabra y significado, boca abajo. Encuentra las parejas.'],t_picknote:['Tap the words you already know. Your lessons build from these.','Tap the words you already know. Your lessons build from these.','Toca las palabras que ya sabes. Con esas se arman tus lecciones.'],t_yourdata:['Your app, your data. Everything here lives on this phone unless you copy it out.','Your app, your data. Everything here lives on this phone unless you copy it out.','Tu app, tus datos. Todo vive en este teléfono salvo que lo copies fuera.'],t_vibdesc:['Haptic taps on right and wrong answers.','Haptic taps on right and wrong answers.','Vibración al acertar y al fallar.'],t_wipedesc:['Wipes words, streaks and game scores on this phone.','Wipes words, streaks and game scores on this phone.','Borra palabras, rachas y puntajes en este teléfono.'],t_lv_es:['Español','Spanish','Español'],t_lv_mix:['Mezcla','Mix','Mezcla'],t_lv_en:['English','English','Inglés']};
+  const I18N={t_startlesson:['Empezar la lección','Start the lesson'],t_pickother:['elegir otra categoría →','pick another category →'],t_songs:['Songs · Canciones','Songs','Canciones'],t_games:['Games · Juegos','Games','Juegos'],t_phrases:['Frases','Phrases'],t_all:['todas','all'],t_none:['ninguna','none'],t_start:['Empezar','Start'],t_sync:['Sincronización','Sync'],t_sendcode:['Enviar código','Send code'],t_restore:['Restaurar','Restore'],t_settings:['Ajustes','Settings'],t_vibration:['Vibración','Vibration'],t_eraseprogress:['Borrar progreso','Erase progress'],t_erase:['Borrar','Erase'],t_band_b:['BEGINNER','BEGINNER','PRINCIPIANTE'],t_band_i:['INTERMEDIATE','INTERMEDIATE','INTERMEDIO'],t_band_e:['EXPERT','EXPERT','EXPERTO'],t_bdesc_b:['First words — greetings, food, markets, getting around.','First words — greetings, food, markets, getting around.','Primeras palabras — saludos, comida, mercados, cómo moverte.'],t_bdesc_i:['Real conversations — travel, work, stories, slang.','Real conversations — travel, work, stories, slang.','Conversaciones reales — viajes, trabajo, historias, jerga.'],t_bdesc_e:['Near-native — proverbs, literature, debate, nuance.','Near-native — proverbs, literature, debate, nuance.','Casi nativo — refranes, literatura, debate, matices.'],t_listenh:['LISTENING','LISTENING','Escuchar'],t_listsub:['Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · aparte del progreso de palabras'],t_listendesc:['Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Diálogos cortos — primero escucha, lee solo cuando lo necesites. Cada línea puede llevar tu propia voz grabada.'],t_frasdesc:['Real phrases for real places. Tap to hear each one.','Real phrases for real places. Tap to hear each one.','Frases reales para lugares reales. Toca para oír cada una.'],t_pathlink:['See the whole path →','See the whole path →','Ver todo el camino →'],t_standlink:['Read standards and sources →','Read standards and sources →','Leer estándares y fuentes →'],t_pathh:['Your path · El camino','Your path · El camino','El camino'],t_standh:['Standards & sources','Standards & sources','Estándares y fuentes'],t_hoydesc:['One lesson a day, one step at a time. Right three times = Known.','One lesson a day, one step at a time. Right three times = Known.','Una lección al día, un paso a la vez. Tres veces bien = Conocida.'],t_songsnote:['Folk tunes in your own voice when you record them.','Folk tunes in your own voice when you record them.','Canciones folclóricas con tu propia voz cuando las grabes.'],t_chipA1:['A1 · Beginner','A1 · Beginner','A1 · Principiante'],t_chipA2:['A2 · Beginner','A2 · Beginner','A2 · Principiante'],t_songdesc1:['The birthday song every Mexican knows by heart.','The birthday song every Mexican knows by heart.','La canción de cumpleaños que todo mexicano sabe de memoria.'],t_songdesc2:['The famous folk tune — one cockroach, one missing leg.','The famous folk tune — one cockroach, one missing leg.','La canción famosa — una cucaracha, una pata de menos.'],t_notstarted:['Not started','Not started','Sin empezar'],t_gamesnote:['Light practice — games only: no CEPE progress affected.','Light practice — games only: no CEPE progress affected.','Práctica ligera — solo juegos: no toca el progreso CEPE.'],t_lotedesc:['Mark your tabla — four in a line wins.','Mark your tabla — four in a line wins.','Marca tu tabla — cuatro en línea gana.'],t_pairsh:['Match Pairs','Match Pairs','Parejas'],t_pairsdesc:['Word and meaning, face down. Find the pairs.','Word and meaning, face down. Find the pairs.','Palabra y significado, boca abajo. Encuentra las parejas.'],t_picknote:['Tap the words you already know. Your lessons build from these.','Tap the words you already know. Your lessons build from these.','Toca las palabras que ya sabes. Con esas se arman tus lecciones.'],t_yourdata:['Your app, your data. Everything here lives on this phone unless you copy it out.','Your app, your data. Everything here lives on this phone unless you copy it out.','Tu app, tus datos. Todo vive en este teléfono salvo que lo copies fuera.'],t_vibdesc:['Haptic taps on right and wrong answers.','Haptic taps on right and wrong answers.','Vibración al acertar y al fallar.'],t_wipedesc:['Wipes words, streaks and game scores on this phone.','Wipes words, streaks and game scores on this phone.','Borra palabras, rachas y puntajes en este teléfono.'],t_lv_es:['Español','Spanish','Español'],t_lv_mix:['Mezcla','Mix','Mezcla'],t_lv_en:['English','English','Inglés']};
   document.querySelectorAll('[data-i18n]').forEach(n=>{ const v=I18N[n.dataset.i18n]; if(!v) return; const want=en?v[1]:((S.ul==='es'&&v.length>2)?v[2]:v[0]); let tn=null; n.childNodes.forEach(c=>{ if(tn===null&&c.nodeType===3&&c.textContent.trim()) tn=c; }); if(tn) tn.textContent=want; else n.textContent=want; });
   const lch=document.querySelector('#listencard h2');
   if(lch){ let tn=null; lch.childNodes.forEach(c=>{ if(tn===null&&c.nodeType===3&&c.textContent.trim()) tn=c; }); if(tn) tn.textContent=en?' LISTENING ':(S.ul==='es'?' Escuchar ':' LISTENING '); }
@@ -5399,7 +5399,7 @@ function drawWord(){
   if(ses.i>=ses.ws.length){
     root.innerHTML=`<button class="backbtn" data-back="level:${ses.lv}">← ${LEVELS[ses.lv].name}</button>
     <div class="card" style="cursor:default;"><div class="summary"><div class="big">${ses.cat==='Repaso'?T('Repaso','Review'):ses.cat}</div>
-    <p class="desc" style="margin-top:10px;">${ses.known} known this pass · ${ses.missed} to revisit. Right twice = Known.</p></div>
+    <p class="desc" style="margin-top:10px;">${ses.known} known this pass · ${ses.missed} to revisit. Right three times = Known.</p></div>
     <button class="cta" id="againbtn">${T('Otra vez','Again')}</button>
     <button class="cta" id="donebtn" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
     document.getElementById('againbtn').onclick=()=>ses.ci<0?navRep('repaso',NAV_ORIG.repaso):navRep('cat:'+ses.lv+'|'+ses.ci,NAV_ORIG.lesson,ses.lv,ses.ci);
@@ -5907,42 +5907,42 @@ const DIALOGS=[
   ['VENDEDORA','¿Algo más?','Anything else?'],
   ['CLIENTE','No, gracias. ¿Cuánto es?','No, thanks. How much is it?'],
   ['VENDEDORA','Cincuenta pesos.','Fifty pesos.']],
-  q:{q:'¿Qué compró el cliente?',opts:['Una sopa','Dos aguacates','Tres limones'],a:1}},
+  q:{q:'¿Qué compró el cliente?',opts:['Una sopa','Dos aguacates','Tres limones'],a:1},q2:{q:'¿Cuánto pagó?',opts:['Cincuenta pesos','Veinte pesos','Cien pesos'],a:0}},
  {title:'En la taquería',chip:'A2 · Básico',lines:[
   ['CAMARERO','¿Qué le pongo?','What can I get you?'],
   ['CLIENTE','Tres tacos de pastor, con todo.','Three al-pastor tacos, with everything.'],
   ['CAMARERO','¿Con cebolla y cilantro?','With onion and cilantro?'],
   ['CLIENTE','Sí, y un agua de horchata.','Yes, and a horchata.'],
   ['CAMARERO','Va que va.','Coming right up.']],
-  q:{q:'¿Qué bebida pidió?',opts:['Un café','Una Coca','Un agua de horchata'],a:2}},
+  q:{q:'¿Qué bebida pidió?',opts:['Un café','Una Coca','Un agua de horchata'],a:2},q2:{q:'¿Cuántos tacos pidió?',opts:['Dos','Tres','Cuatro'],a:1}},
  {title:'Pedir direcciones',chip:'A2 · Básico',lines:[
   ['TURISTA','Perdón, ¿el metro Coyoacán queda cerca?','Excuse me, is the Coyoacán metro stop close by?'],
   ['SEÑORA','Queda a tres calles. Siga derecho hasta el final.','It is three blocks away. Go straight to the end.'],
   ['TURISTA','¿Al final cruzo a la izquierda o a la derecha?','At the end, do I cross left or right?'],
   ['SEÑORA','A la izquierda. No se equivoque, ahí hay dos salidas.','To the left. Be careful, there are two exits there.'],
   ['TURISTA','Muchas gracias, señora.','Thank you very much.']],
-  q:{q:'¿Hacia dónde da la vuelta al final?',opts:['A la derecha','A la izquierda','Depende del tráfico'],a:1}},
+  q:{q:'¿Hacia dónde da la vuelta al final?',opts:['A la derecha','A la izquierda','Depende del tráfico'],a:1},q2:{q:'¿A cuántas calles queda el metro?',opts:['A dos','A tres','A cuatro'],a:1}},
  {title:'Planes para el fin',chip:'B1 · Intermedio',lines:[
   ['MARCO','Oye, Nena, ¿vas a la fiesta del sábado?','Hey Nena, are you going to the Saturday party?'],
   ['NENA','La neta ando cansada, pero sí me late ir un rato.','Honestly I am tired, but I do feel like going for a bit.'],
   ['MARCO','¿A qué hora te paso?','What time should I come by?'],
   ['NENA','Mándame mensaje antes, va.','Text me before you head over, okay.'],
   ['MARCO','Va. Nos vemos el sábado.','Deal. See you Saturday.']],
-  q:{q:'¿Qué acordaron?',opts:['Que ella va a trabajar el sábado','Que van al cine el viernes','Que él le manda mensaje antes de pasar'],a:2}},
+  q:{q:'¿Qué acordaron?',opts:['Que ella va a trabajar el sábado','Que van al cine el viernes','Que él le manda mensaje antes de pasar'],a:2},q2:{q:'¿Qué día es la fiesta?',opts:['El viernes','El sábado','El domingo'],a:1}},
  {title:'Llamada de trabajo',chip:'B2 · Intermedio',lines:[
   ['JEFA','Oye, tengo que mover la reunión del jueves.','Hey, I have to move the Thursday meeting.'],
   ['ALEJANDRO','Sí, dime. ¿Para cuándo?','Sure, go ahead. Moved to when?'],
   ['JEFA','Para el viernes en la mañana. ¿Te late?','To Friday morning. Does that work for you?'],
   ['ALEJANDRO','El viernes tengo un vuelo a mediodía. ¿A las nueve?','On Friday I have a flight at noon. At nine?'],
   ['JEFA','Perfecto, nueve en punto.','Perfect, nine sharp.']],
-  q:{q:'¿A qué hora quedó la reunión?',opts:['El jueves','A las nueve','A mediodía'],a:1}},
+  q:{q:'¿A qué hora quedó la reunión?',opts:['El jueves','A las nueve','A mediodía'],a:1},q2:{q:'¿Cuándo es el vuelo de Alejandro?',opts:['El jueves','El viernes al mediodía','El sábado'],a:1}},
  {title:'El departamento',chip:'C1 · Superior',lines:[
   ['INQUILINA','Disculpe, sobre el depósito: ¿sería posible pagarlo en dos partes?','Excuse me, about the deposit: would it be possible to pay it in two parts?'],
   ['CASERO','La verdad prefiero el depósito completo antes de entregar las llaves.','Honestly I would rather have the full deposit before handing over the keys.'],
   ['INQUILINA','Entiendo su posición, aunque ese mes ando justa de dinero.','I understand your position, though that month I am short on money.'],
   ['CASERO','Le propongo esto: la mitad ahora y la otra mitad con la primera renta.','Here is what I propose: half now and the other half with the first rent payment.'],
   ['INQUILINA','Me parece razonable. Trato hecho.','That seems fair to me. Deal.']],
-  q:{q:'¿Qué acordaron?',opts:['Que no rentará el departamento','Pagar el depósito en dos partes','Pagar dos rentas por adelantado'],a:1}}
+  q:{q:'¿Qué acordaron?',opts:['Que no rentará el departamento','Pagar el depósito en dos partes','Pagar dos rentas por adelantado'],a:1},q2:{q:'¿Con qué se completa el depósito?',opts:['Con la primera renta','Con la segunda renta','No se completa'],a:0}}
 ];
 function say(text,rate){
   try{
@@ -5955,13 +5955,16 @@ function say(text,rate){
     speechSynthesis.speak(u); return true;
   }catch(e){ return false; }
 }
+function recKey(i,j){ return 'cepe_rec_'+i+'_'+j; }
+let REC=null, RECT=null;
+function stopRec(){ if(REC){ try{ if(REC.state!=='inactive') REC.stop(); }catch(e){} REC=null; } if(RECT){ clearTimeout(RECT); RECT=null; } }
 function renderListen(){
   const root=document.getElementById('view-dyn'); root.innerHTML='';
   root.appendChild(el('<button class="backbtn" data-back="aprender">'+T('← Aprender','← Learn')+'</button>'));
-  root.appendChild(el('<div class="card" style="cursor:default;"><h2><span class="iconchip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.0849 17C20.5849 15.5 21 13.4368 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 13.4368 3.41512 15.5 3.91512 17"/><path d="M8.97651 19.6043L7.23857 14.6127C7.05341 14.1466 6.4617 13.9131 5.97493 14.0297C4.46441 14.5333 3.6462 16.1718 4.14742 17.6895L4.58543 19.0158C5.08664 20.5334 6.71747 21.3555 8.22799 20.8519C8.68896 20.6556 9.10449 20.0897 8.97651 19.6043Z"/><path d="M15.0235 19.6043L16.7614 14.6127C16.9466 14.1466 17.5383 13.9131 18.0251 14.0297C19.5356 14.5333 20.3538 16.1718 19.8526 17.6895L19.4146 19.0158C18.9134 20.5334 17.2825 21.3555 15.772 20.8519C15.311 20.6556 14.8955 20.0897 15.0235 19.6043Z"/></svg></span> LISTENING · Escuchar</h2><p class="sub">6 diálogos · separate from word progress</p><p class="desc">Listen first, read only when you need to. The voice is this phone\'s Spanish voice: tap a line to hear it, tap ver for the English.</p></div>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><h2><span class="iconchip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.0849 17C20.5849 15.5 21 13.4368 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 13.4368 3.41512 15.5 3.91512 17"/><path d="M8.97651 19.6043L7.23857 14.6127C7.05341 14.1466 6.4617 13.9131 5.97493 14.0297C4.46441 14.5333 3.6462 16.1718 4.14742 17.6895L4.58543 19.0158C5.08664 20.5334 6.71747 21.3555 8.22799 20.8519C8.68896 20.6556 9.10449 20.0897 8.97651 19.6043Z"/><path d="M15.0235 19.6043L16.7614 14.6127C16.9466 14.1466 17.5383 13.9131 18.0251 14.0297C19.5356 14.5333 20.3538 16.1718 19.8526 17.6895L19.4146 19.0158C18.9134 20.5334 17.2825 21.3555 15.772 20.8519C15.311 20.6556 14.8955 20.0897 15.0235 19.6043Z"/></svg></span> LISTENING · Escuchar</h2><p class="sub">6 diálogos · separate from word progress</p><p class="desc">Listen first, read only when you need to. The voice is this phone\'s Spanish voice: tap a line to hear it, tap ver for the English. Tap rec on a line to record your own voice, then mine to hear yourself next to it.</p></div>'));
   DIALOGS.forEach((d,i)=>{
     const done=(S.ls||[]).indexOf(i)>=0;
-    root.appendChild(el('<div class="row" data-dlg="'+i+'"><div><div class="rname">'+d.title+' <span class="chip">'+d.chip+'</span></div><div class="rnote">'+d.lines.length+' lines · listen, then one question</div></div><div class="rmeta">'+(done?'done ✓':'open')+'</div></div>'));
+    root.appendChild(el('<div class="row" data-dlg="'+i+'"><div><div class="rname">'+d.title+' <span class="chip">'+d.chip+'</span></div><div class="rnote">'+d.lines.length+' lines · listen, then two questions</div></div><div class="rmeta">'+(done?'done ✓':'open')+'</div></div>'));
   });
   root.appendChild(el('<p class="sectionnote" style="margin-top:10px;">Listening is its own track: it never touches your word progress.</p>'));
   bindRows(root);
@@ -5975,13 +5978,21 @@ function renderDialogue(i){
   root.appendChild(el('<button class="backbtn" data-back="listen">'+T('← Escuchar','← Listening')+'</button>'));
   root.appendChild(el('<div class="card" style="cursor:default;"><h2>'+d.title+' <span class="chip">'+d.chip+'</span></h2><p class="sub">'+(done?'done ✓':'unit '+(i+1)+' of 6')+'</p></div>'));
   d.lines.forEach((L,j)=>{
-    root.appendChild(el('<div class="row dlgline" data-line="'+j+'"><div><div class="rname">'+L[0]+'</div><div class="rnote">'+L[1]+'</div><div class="rnote" data-tr="'+j+'" style="display:none; color:var(--dim);">'+L[2]+'</div></div><div class="rmeta" style="display:flex; gap:6px; align-items:center;"><span class="chip">▶</span><span class="chip" data-ver="'+j+'">ver</span></div></div>'));
+    root.appendChild(el('<div class="row dlgline" data-line="'+j+'"><div><div class="rname">'+L[0]+'</div><div class="rnote">'+L[1]+'</div><div class="rnote" data-tr="'+j+'" style="display:none; color:var(--dim);">'+L[2]+'</div></div><div class="rmeta" style="display:flex; gap:6px; align-items:center;"><span class="chip">▶</span><span class="chip" data-ver="'+j+'">ver</span><span class="chip" data-rec="'+j+'">rec</span><span class="chip" data-mine="'+j+'" style="display:none;">mine</span></div></div>'));
   });
+  d.lines.forEach((L,j)=>{ if(localStorage.getItem(recKey(i,j))){ const m=root.querySelector('[data-mine="'+j+'"]'); if(m) m.style.display=''; } });
   root.appendChild(el('<div class="sectionlabel">Question · Pregunta</div>'));
   root.appendChild(el('<div class="card" style="cursor:default;"><p class="sub">'+d.q.q+'</p></div>'));
   d.q.opts.forEach((o,k)=>{
     root.appendChild(el('<div class="row qopt" data-opt="'+k+'"><div><div class="rname">'+o+'</div></div><div class="rmeta">'+((done&&k===d.q.a)?'✓':'')+'</div></div>'));
   });
+  if(d.q2){
+    root.appendChild(el('<div class="sectionlabel" style="margin-top:10px;">Question 2 · Pregunta 2</div>'));
+    root.appendChild(el('<div class="card" style="cursor:default;"><p class="sub">'+d.q2.q+'</p></div>'));
+    d.q2.opts.forEach((o,k)=>{
+      root.appendChild(el('<div class="row qopt" data-opt="'+k+'" data-q2="1"><div><div class="rname">'+o+'</div></div><div class="rmeta"></div></div>'));
+    });
+  }
   bindRows(root);
   root.querySelectorAll('.dlgline').forEach(r=>{
     r.onclick=(ev)=>{
@@ -5995,15 +6006,58 @@ function renderDialogue(i){
   });
   root.querySelectorAll('.qopt').forEach(r=>{
     r.onclick=()=>{
-      const k=+r.dataset.opt;
-      if(k===d.q.a){
-        if((S.ls||[]).indexOf(i)<0){ S.ls=S.ls||[]; S.ls.push(i); save(); }
-        buzz(12); renderDialogue(i);
+      const k=+r.dataset.opt, q=r.dataset.q2?d.q2:d.q;
+      if(k===q.a){
+        if(!r.dataset.q2){
+          if((S.ls||[]).indexOf(i)<0){ S.ls=S.ls||[]; S.ls.push(i); save(); }
+          buzz(12); renderDialogue(i);
+        }else{
+          buzz(12);
+          r.style.background='rgba(80,160,90,.18)';
+          setTimeout(()=>{ r.style.background=''; },700);
+        }
       }else{
         buzz([35,60,35]);
         r.style.background='rgba(200,60,60,.15)';
         setTimeout(()=>{ r.style.background=''; },700);
       }
+    };
+  });
+  root.querySelectorAll('[data-rec]').forEach(r=>{
+    r.onclick=async ev=>{
+      ev.stopPropagation();
+      const j=+r.dataset.rec;
+      if(r.dataset.on==='1'){ stopRec(); r.dataset.on=''; r.textContent='rec'; return; }
+      stopRec();
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+        r.style.background='rgba(200,60,60,.15)'; setTimeout(()=>{ r.style.background=''; },700); return;
+      }
+      try{
+        const st=await navigator.mediaDevices.getUserMedia({audio:true});
+        const mr=new MediaRecorder(st), chunks=[];
+        mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+        mr.onstop=()=>{
+          st.getTracks().forEach(t=>t.stop());
+          const blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
+          const fr=new FileReader();
+          fr.onload=()=>{
+            try{ localStorage.setItem(recKey(i,j), fr.result); }catch(e){}
+            r.dataset.on=''; r.textContent='rec';
+            const m=document.querySelector('[data-mine="'+j+'"]'); if(m) m.style.display='';
+          };
+          fr.readAsDataURL(blob);
+        };
+        mr.start(); REC=mr; r.dataset.on='1'; r.textContent='rec…';
+        RECT=setTimeout(()=>stopRec(),10000);
+      }catch(e){
+        r.style.background='rgba(200,60,60,.15)'; setTimeout(()=>{ r.style.background=''; },700);
+      }
+    };
+  });
+  root.querySelectorAll('[data-mine]').forEach(r=>{
+    r.onclick=ev=>{
+      ev.stopPropagation();
+      try{ new Audio(localStorage.getItem(recKey(i,+r.dataset.mine))).play(); }catch(e){}
     };
   });
   goDyn();
@@ -6288,7 +6342,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 69;
+<script>const APP_VER = 70;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
