@@ -92,6 +92,7 @@
 
   .spwrap{margin-top:14px;} .splabel{color:var(--muted);font-size:12px;margin:0 0 6px;} .spwrap iframe{border:0;width:100%;border-radius:12px;} .lyrics{margin-top:14px; border-top:1px solid var(--line);}
   .langchip{border:1px solid var(--line); background:var(--card2); color:var(--text); border-radius:10px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer;} .langchip.on{border-color:var(--accent); color:var(--accent);}
+  .langslider{width:100%; accent-color:var(--accent); display:block;} .langmarks{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:2px;} .langmarks span.on{color:var(--accent); font-weight:700;}
   .lyr{padding:12px 2px; border-bottom:1px solid var(--line); transition:background .2s var(--ease), padding .2s var(--ease);}
   .lyr p{margin:0;}
   .lyr .es{font-size:16px; font-weight:700; line-height:1.35;}
@@ -222,7 +223,7 @@
   <section class="view active" id="view-hoy">
     <div class="card">
       <h2>Hoy <span class="chip" id="streakchip">day 1</span></h2>
-      <p class="desc">One lesson a day, one step at a time. Right twice = Known.</p>
+      <p class="desc" data-i18n="t_hoydesc">One lesson a day, one step at a time. Right twice = Known.</p>
       <div class="progress"><div class="fill" data-fill="0" id="todayfill"></div></div>
       <p class="meta" id="todaymeta">0 words known</p>
       <p class="meta" id="todaypick" style="margin-top:8px;"></p>
@@ -235,72 +236,72 @@
   <!-- APRENDER -->
   <section class="view" id="view-aprender">
     <div class="card" data-band="beginner">
-      <h2>BEGINNER <span class="arrow">→</span></h2>
+      <h2 data-i18n="t_band_b">BEGINNER <span class="arrow">→</span></h2>
       <p class="sub">CEPE Básico 1–4 · A1 – A2</p>
-      <p class="desc">First words — greetings, food, markets, getting around.</p>
+      <p class="desc" data-i18n="t_bdesc_b">First words — greetings, food, markets, getting around.</p>
       <div class="progress"><div class="fill" data-bandfill="beginner"></div></div>
       <p class="meta" data-bandmeta="beginner">0 words known</p>
     </div>
     <div class="card" data-band="intermediate">
-      <h2>INTERMEDIATE <span class="arrow">→</span></h2>
+      <h2 data-i18n="t_band_i">INTERMEDIATE <span class="arrow">→</span></h2>
       <p class="sub">CEPE Intermedio 1–3 · B1 – B2</p>
-      <p class="desc">Real conversations — travel, work, stories, slang.</p>
+      <p class="desc" data-i18n="t_bdesc_i">Real conversations — travel, work, stories, slang.</p>
       <div class="progress"><div class="fill" data-bandfill="intermediate"></div></div>
       <p class="meta" data-bandmeta="intermediate">0 words known</p>
     </div>
     <div class="card" data-band="experto">
-      <h2>EXPERT <span class="arrow">→</span></h2>
+      <h2 data-i18n="t_band_e">EXPERT <span class="arrow">→</span></h2>
       <p class="sub">CEPE Superior · C1 – C2</p>
-      <p class="desc">Near-native — proverbs, literature, debate, nuance.</p>
+      <p class="desc" data-i18n="t_bdesc_e">Near-native — proverbs, literature, debate, nuance.</p>
       <div class="progress"><div class="fill" data-bandfill="experto"></div></div>
       <p class="meta" data-bandmeta="experto">0 words known</p>
     </div>
     <div class="card" id="listencard">
       <h2><span class="iconchip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.0849 17C20.5849 15.5 21 13.4368 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 13.4368 3.41512 15.5 3.91512 17"/><path d="M8.97651 19.6043L7.23857 14.6127C7.05341 14.1466 6.4617 13.9131 5.97493 14.0297C4.46441 14.5333 3.6462 16.1718 4.14742 17.6895L4.58543 19.0158C5.08664 20.5334 6.71747 21.3555 8.22799 20.8519C8.68896 20.6556 9.10449 20.0897 8.97651 19.6043Z"/><path d="M15.0235 19.6043L16.7614 14.6127C16.9466 14.1466 17.5383 13.9131 18.0251 14.0297C19.5356 14.5333 20.3538 16.1718 19.8526 17.6895L19.4146 19.0158C18.9134 20.5334 17.2825 21.3555 15.772 20.8519C15.311 20.6556 14.8955 20.0897 15.0235 19.6043Z"/></svg></span> LISTENING <span class="arrow">→</span></h2>
-      <p class="sub">Escuchar · 6 diálogos · separate from word progress</p>
-      <p class="desc">Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.</p>
+      <p class="sub" data-i18n="t_listsub">Escuchar · 6 diálogos · separate from word progress</p>
+      <p class="desc" data-i18n="t_listendesc">Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.</p>
       <p class="meta" id="listenmeta">0/6 units done</p>
     </div>
     <div class="card" id="frascard">
       <h2 data-i18n="t_phrases">Frases <span class="arrow">→</span></h2>
       <p class="sub">Frases de la calle · taxi, mercado, restaurante</p>
-      <p class="desc">Real phrases for real places. Tap to hear each one.</p>
+      <p class="desc" data-i18n="t_frasdesc">Real phrases for real places. Tap to hear each one.</p>
       <p class="meta" id="frasmeta">3 packs · 24 frases</p>
     </div>
     <div class="card">
       <h2 style="font-size:24px;">Your path · El camino</h2>
       <p class="desc">All 8 CEPE levels — what's built, what's not yet.</p>
-      <div class="linkrow" id="pathlink">See the whole path →</div>
+      <div class="linkrow" id="pathlink" data-i18n="t_pathlink">See the whole path →</div>
     </div>
     <div class="card">
       <h2 style="font-size:24px;">Standards & sources</h2>
       <p class="desc">CEPE structure · MCER levels · DEM word check.</p>
-      <div class="linkrow" id="standlink">Read standards and sources →</div>
+      <div class="linkrow" id="standlink" data-i18n="t_standlink">Read standards and sources →</div>
     </div>
   </section>
 
   <!-- JUGAR -->
   <section class="view" id="view-jugar">
     <div class="sectionlabel" data-i18n="t_songs">Songs · Canciones</div>
-    <p class="sectionnote">Folk tunes in your own voice when you record them.</p>
-    <div class="card" data-song="Las Mañanitas"><h2 class="song">Las Mañanitas <span class="arrow">→</span></h2><span class="chip">A1 · Beginner</span><p class="desc" style="margin-top:10px;">The birthday song every Mexican knows by heart.</p><p class="meta">Not started</p></div>
-    <div class="card" data-song="La Cucaracha"><h2 class="song">La Cucaracha <span class="arrow">→</span></h2><span class="chip">A1 · Beginner</span><p class="desc" style="margin-top:10px;">The famous folk tune — one cockroach, one missing leg.</p><p class="meta">Not started</p></div>
-    <div class="card" data-song="Cielito Lindo"><h2 class="song">Cielito Lindo <span class="arrow">→</span></h2><span class="chip">A2 · Beginner</span><p class="desc" style="margin-top:10px;">Ay, ay, ay, ay — canta y no llores.</p><p class="meta">Not started</p></div>
+    <p class="sectionnote" data-i18n="t_songsnote">Folk tunes in your own voice when you record them.</p>
+    <div class="card" data-song="Las Mañanitas"><h2 class="song">Las Mañanitas <span class="arrow">→</span></h2><span class="chip" data-i18n="t_chipA1">A1 · Beginner</span><p class="desc" style="margin-top:10px;" data-i18n="t_songdesc1">The birthday song every Mexican knows by heart.</p><p class="meta" data-i18n="t_notstarted">Not started</p></div>
+    <div class="card" data-song="La Cucaracha"><h2 class="song">La Cucaracha <span class="arrow">→</span></h2><span class="chip" data-i18n="t_chipA1">A1 · Beginner</span><p class="desc" style="margin-top:10px;" data-i18n="t_songdesc2">The famous folk tune — one cockroach, one missing leg.</p><p class="meta" data-i18n="t_notstarted">Not started</p></div>
+    <div class="card" data-song="Cielito Lindo"><h2 class="song">Cielito Lindo <span class="arrow">→</span></h2><span class="chip" data-i18n="t_chipA2">A2 · Beginner</span><p class="desc" style="margin-top:10px;">Ay, ay, ay, ay — canta y no llores.</p><p class="meta" data-i18n="t_notstarted">Not started</p></div>
     <div class="sectionlabel" data-i18n="t_games">Games · Juegos</div>
-    <p class="sectionnote">Light practice — games only: no CEPE progress affected.</p>
-    <div class="card" id="loteriabtn"><h2>Lotería <span class="arrow">→</span></h2><p class="desc">Mark your tabla — four in a line wins.</p><div id="lotstats"><p class="meta" style="color:var(--muted); margin-top:8px;">Principiante: not played yet</p><p class="meta" style="color:var(--muted);">Intermedio: not played yet</p><p class="meta" style="color:var(--muted);">Experto: not played yet</p></div></div>
-    <div class="card" id="pairscard"><h2>Match Pairs <span class="arrow">→</span></h2><p class="desc">Word and meaning, face down. Find the pairs.</p><p class="meta" id="pairsbest">Not played yet</p></div>
+    <p class="sectionnote" data-i18n="t_gamesnote">Light practice — games only: no CEPE progress affected.</p>
+    <div class="card" id="loteriabtn"><h2>Lotería <span class="arrow">→</span></h2><p class="desc" data-i18n="t_lotedesc">Mark your tabla — four in a line wins.</p><div id="lotstats"><p class="meta" style="color:var(--muted); margin-top:8px;">Principiante: not played yet</p><p class="meta" style="color:var(--muted);">Intermedio: not played yet</p><p class="meta" style="color:var(--muted);">Experto: not played yet</p></div></div>
+    <div class="card" id="pairscard"><h2 data-i18n="t_pairsh">Match Pairs <span class="arrow">→</span></h2><p class="desc" data-i18n="t_pairsdesc">Word and meaning, face down. Find the pairs.</p><p class="meta" id="pairsbest">Not played yet</p></div>
   </section>
 
   <!-- MIS PALABRAS -->
   <section class="view" id="view-palabras">
-    <p class="sectionnote" id="picknote" style="margin:2px 0 12px;">Tap the words you already know. Your lessons build from these.</p>
+    <p class="sectionnote" id="picknote" style="margin:2px 0 12px;" data-i18n="t_picknote">Tap the words you already know. Your lessons build from these.</p>
     <div id="gpills"><span class="allpill" id="gall" data-i18n="t_all">todas</span><span class="allpill" id="gnone" data-i18n="t_none">ninguna</span></div>
     <div id="picker"></div>
     <div class="pickbar"><button class="cta" id="pickapply" data-i18n="t_start">Empezar</button></div>
       </section>
   <section class="view" id="view-ajustes">
-    <p class="sectionnote" style="margin:2px 0 12px;">Your app, your data. Everything here lives on this phone unless you copy it out.</p>
+    <p class="sectionnote" style="margin:2px 0 12px;" data-i18n="t_yourdata">Your app, your data. Everything here lives on this phone unless you copy it out.</p>
     <div class="card" style="margin-top:12px;">
       <p class="sectionlabel" data-i18n="t_sync">Sincronización</p>
       <p class="desc" id="syncdesc">Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio.</p>
@@ -321,14 +322,17 @@
       <p class="sectionlabel" data-i18n="t_settings">Ajustes</p>
       <div class="setrow">
         <div><p class="setname" id="langname">Idioma</p><p class="setdesc" id="langdesc">Etiquetas de la app. Las lecciones quedan en español.</p></div>
-        <div style="display:flex; gap:6px;"><button class="langchip on" id="langEs" type="button">Español</button><button class="langchip" id="langEn" type="button">English</button></div>
+      </div>
+      <div style="padding:0 2px 2px;">
+        <input type="range" id="langslider" class="langslider" min="0" max="2" step="1" value="0" aria-label="Idioma">
+        <div class="langmarks"><span data-i18n="t_lv_es">Español</span><span data-i18n="t_lv_mix">Mezcla</span><span data-i18n="t_lv_en">English</span></div>
       </div>
       <div class="setrow">
-        <div><p class="setname" data-i18n="t_vibration">Vibración</p><p class="setdesc">Haptic taps on right and wrong answers.</p></div>
+        <div><p class="setname" data-i18n="t_vibration">Vibración</p><p class="setdesc" data-i18n="t_vibdesc">Haptic taps on right and wrong answers.</p></div>
         <button class="switch on" id="swHx" role="switch" aria-checked="true" aria-label="Vibración"><span class="knob"></span></button>
       </div>
       <div class="setrow">
-        <div><p class="setname" data-i18n="t_eraseprogress">Borrar progreso</p><p class="setdesc">Wipes words, streaks and game scores on this phone.</p></div>
+        <div><p class="setname" data-i18n="t_eraseprogress">Borrar progreso</p><p class="setdesc" data-i18n="t_wipedesc">Wipes words, streaks and game scores on this phone.</p></div>
         <button class="danger" id="btnWipe" data-i18n="t_erase">Borrar</button>
       </div>
       <p class="setver" id="setver">CEPE Path · Versión 63</p>
@@ -3480,9 +3484,9 @@ const LEVELS = {
 };
 
 const BANDS = {
-  beginner:{title:'BEGINNER', sub:'CEPE Básico 1–4 · A1 – A2', desc:'First words — greetings, food, markets, getting around.', levels:['basico1','basico2','basico34']},
-  intermediate:{title:'INTERMEDIATE', sub:'CEPE Intermedio 1–3 · B1 – B2', desc:'Real conversations — travel, work, stories, slang.', levels:['inter1','inter2','inter3']},
-  experto:{title:'EXPERT', sub:'CEPE Superior · C1 – C2', desc:'Near-native — proverbs, literature, debate, nuance.', levels:['superior']}
+  beginner:{title:'BEGINNER', tes:'Principiante', sub:'CEPE Básico 1–4 · A1 – A2', desc:'First words — greetings, food, markets, getting around.', levels:['basico1','basico2','basico34']},
+  intermediate:{title:'INTERMEDIATE', tes:'Intermedio', sub:'CEPE Intermedio 1–3 · B1 – B2', desc:'Real conversations — travel, work, stories, slang.', levels:['inter1','inter2','inter3']},
+  experto:{title:'EXPERT', tes:'Experto', sub:'CEPE Superior · C1 – C2', desc:'Near-native — proverbs, literature, debate, nuance.', levels:['superior']}
 };
 const BAND_TOTALS={};for(const b in BANDS){BAND_TOTALS[b]=BANDS[b].levels.reduce((a,lv)=>a+CATS[lv].reduce((x,c)=>x+c[1].length,0),0);}
 const BAND_CATS={};for(const b in BANDS){BAND_CATS[b]=BANDS[b].levels.reduce((a,lv)=>a+CATS[lv].length,0);}
@@ -3656,7 +3660,7 @@ function loadState(){
 }
 loadState();
 /* ---- UI language: labels only (Ajustes toggle) ---- */
-function T(es,en){ return (S.ul==='en')?en:es; }
+function T(a,b,c){ if(S.ul==='en') return b; if(S.ul==='mix') return a; return (c===undefined)?a:c; }
 /* ================= CLOUD SYNC ================= */
 const KVDB='https://api.restful-api.dev/objects/';
 let SYNC={b:null,aid:'',aem:'',bad:0,lc:0,la:0,ok:0,err:0};
@@ -4026,15 +4030,17 @@ function paintLang(){
   });
   const sd=document.getElementById('syncdesc'); if(sd) sd.textContent=en?'Your progress fits in a code: it is emailed to you and you keep it. On another phone, paste the code here and all your progress comes back. No cloud in between.':'Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio.';
   const ln=document.getElementById('langname'); if(ln) ln.textContent=en?'Language':'Idioma';
-  const ld=document.getElementById('langdesc'); if(ld) ld.textContent=en?'App labels in English or Spanish. Lessons stay in Spanish.':'Etiquetas de la app. Las lecciones quedan en español.';
-  const sv=document.getElementById('setver'); if(sv) sv.textContent='CEPE Path \u00b7 '+(en?'Version':'Versi\u00f3n')+' 63';
-  const I18N={t_startlesson:['Empezar la lección','Start the lesson'],t_pickother:['elegir otra categoría →','pick another category →'],t_songs:['Songs · Canciones','Songs'],t_games:['Games · Juegos','Games'],t_phrases:['Frases','Phrases'],t_all:['todas','all'],t_none:['ninguna','none'],t_start:['Empezar','Start'],t_sync:['Sincronización','Sync'],t_sendcode:['Enviar código','Send code'],t_restore:['Restaurar','Restore'],t_settings:['Ajustes','Settings'],t_vibration:['Vibración','Vibration'],t_eraseprogress:['Borrar progreso','Erase progress'],t_erase:['Borrar','Erase']};
-  document.querySelectorAll('[data-i18n]').forEach(n=>{ const v=I18N[n.dataset.i18n]; if(!v) return; const want=en?v[1]:v[0]; let tn=null; n.childNodes.forEach(c=>{ if(tn===null&&c.nodeType===3&&c.textContent.trim()) tn=c; }); if(tn) tn.textContent=want; else n.textContent=want; });
+  const LV=['es','mix','en'], lv=Math.max(0,LV.indexOf(S.ul));
+  const lsl=document.getElementById('langslider'); if(lsl) lsl.value=lv;
+  document.querySelectorAll('.langmarks span').forEach(function(n,i){ n.classList.toggle('on',i===lv); });
+  const ld=document.getElementById('langdesc'); if(ld) ld.textContent=(en?['All labels in Spanish. Lessons stay in Spanish.','Mix of Spanish and English labels. Lessons stay in Spanish.','All labels in English. Lessons stay in Spanish.']:['Etiquetas de la app en español. Las lecciones quedan en español.','Mezcla: etiquetas en español e inglés. Las lecciones quedan en español.','Todo en inglés. Las lecciones quedan en español.'])[lv];
+  const sv=document.getElementById('setver'); if(sv) sv.textContent='CEPE Path \u00b7 '+(en?'Version':'Versi\u00f3n')+' 64';
+  const I18N={t_startlesson:['Empezar la lección','Start the lesson'],t_pickother:['elegir otra categoría →','pick another category →'],t_songs:['Songs · Canciones','Songs','Canciones'],t_games:['Games · Juegos','Games','Juegos'],t_phrases:['Frases','Phrases'],t_all:['todas','all'],t_none:['ninguna','none'],t_start:['Empezar','Start'],t_sync:['Sincronización','Sync'],t_sendcode:['Enviar código','Send code'],t_restore:['Restaurar','Restore'],t_settings:['Ajustes','Settings'],t_vibration:['Vibración','Vibration'],t_eraseprogress:['Borrar progreso','Erase progress'],t_erase:['Borrar','Erase'],t_band_b:['BEGINNER','BEGINNER','PRINCIPIANTE'],t_band_i:['INTERMEDIATE','INTERMEDIATE','INTERMEDIO'],t_band_e:['EXPERT','EXPERT','EXPERTO'],t_bdesc_b:['First words — greetings, food, markets, getting around.','First words — greetings, food, markets, getting around.','Primeras palabras — saludos, comida, mercados, cómo moverte.'],t_bdesc_i:['Real conversations — travel, work, stories, slang.','Real conversations — travel, work, stories, slang.','Conversaciones reales — viajes, trabajo, historias, jerga.'],t_bdesc_e:['Near-native — proverbs, literature, debate, nuance.','Near-native — proverbs, literature, debate, nuance.','Casi nativo — refranes, literatura, debate, matices.'],t_listenh:['LISTENING','LISTENING','Escuchar'],t_listsub:['Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · aparte del progreso de palabras'],t_listendesc:['Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Diálogos cortos — primero escucha, lee solo cuando lo necesites. Cada línea puede llevar tu propia voz grabada.'],t_frasdesc:['Real phrases for real places. Tap to hear each one.','Real phrases for real places. Tap to hear each one.','Frases reales para lugares reales. Toca para oír cada una.'],t_pathlink:['See the whole path →','See the whole path →','Ver todo el camino →'],t_standlink:['Read standards and sources →','Read standards and sources →','Leer estándares y fuentes →'],t_pathh:['Your path · El camino','Your path · El camino','El camino'],t_standh:['Standards & sources','Standards & sources','Estándares y fuentes'],t_hoydesc:['One lesson a day, one step at a time. Right twice = Known.','One lesson a day, one step at a time. Right twice = Known.','Una lección al día, un paso a la vez. Dos veces bien = Conocida.'],t_songsnote:['Folk tunes in your own voice when you record them.','Folk tunes in your own voice when you record them.','Canciones folclóricas con tu propia voz cuando las grabes.'],t_chipA1:['A1 · Beginner','A1 · Beginner','A1 · Principiante'],t_chipA2:['A2 · Beginner','A2 · Beginner','A2 · Principiante'],t_songdesc1:['The birthday song every Mexican knows by heart.','The birthday song every Mexican knows by heart.','La canción de cumpleaños que todo mexicano sabe de memoria.'],t_songdesc2:['The famous folk tune — one cockroach, one missing leg.','The famous folk tune — one cockroach, one missing leg.','La canción famosa — una cucaracha, una pata de menos.'],t_notstarted:['Not started','Not started','Sin empezar'],t_gamesnote:['Light practice — games only: no CEPE progress affected.','Light practice — games only: no CEPE progress affected.','Práctica ligera — solo juegos: no toca el progreso CEPE.'],t_lotedesc:['Mark your tabla — four in a line wins.','Mark your tabla — four in a line wins.','Marca tu tabla — cuatro en línea gana.'],t_pairsh:['Match Pairs','Match Pairs','Parejas'],t_pairsdesc:['Word and meaning, face down. Find the pairs.','Word and meaning, face down. Find the pairs.','Palabra y significado, boca abajo. Encuentra las parejas.'],t_picknote:['Tap the words you already know. Your lessons build from these.','Tap the words you already know. Your lessons build from these.','Toca las palabras que ya sabes. Con esas se arman tus lecciones.'],t_yourdata:['Your app, your data. Everything here lives on this phone unless you copy it out.','Your app, your data. Everything here lives on this phone unless you copy it out.','Tu app, tus datos. Todo vive en este teléfono salvo que lo copies fuera.'],t_vibdesc:['Haptic taps on right and wrong answers.','Haptic taps on right and wrong answers.','Vibración al acertar y al fallar.'],t_wipedesc:['Wipes words, streaks and game scores on this phone.','Wipes words, streaks and game scores on this phone.','Borra palabras, rachas y puntajes en este teléfono.'],t_lv_es:['Español','Spanish','Español'],t_lv_mix:['Mezcla','Mix','Mezcla'],t_lv_en:['English','English','Inglés']};
+  document.querySelectorAll('[data-i18n]').forEach(n=>{ const v=I18N[n.dataset.i18n]; if(!v) return; const want=en?v[1]:((S.ul==='es'&&v.length>2)?v[2]:v[0]); let tn=null; n.childNodes.forEach(c=>{ if(tn===null&&c.nodeType===3&&c.textContent.trim()) tn=c; }); if(tn) tn.textContent=want; else n.textContent=want; });
+  const lch=document.querySelector('#listencard h2');
+  if(lch){ let tn=null; lch.childNodes.forEach(c=>{ if(tn===null&&c.nodeType===3&&c.textContent.trim()) tn=c; }); if(tn) tn.textContent=en?' LISTENING ':(S.ul==='es'?' Escuchar ':' LISTENING '); }
   const swx=document.getElementById('swHx'); if(swx) swx.setAttribute('aria-label',en?'Vibration':'Vibración');
   try{ const ls=document.getElementById('lotstats'); if(ls&&typeof lotWins==='function') ['beginner','intermediate','experto'].forEach((b,i)=>{ const n=lotWins(b); ls.children[i].textContent=`${[T('Principiante','Beginner'),T('Intermedio','Intermediate'),T('Experto','Expert')][i]}: ${n?n+(n===1?' win':' wins'):T('sin jugar todavía','not played yet')}`; }); }catch(e){}
-  const le=document.getElementById('langEs'), l2=document.getElementById('langEn');
-  if(le) le.classList.toggle('on',!en);
-  if(l2) l2.classList.toggle('on',en);
 }
 function applyLang(){
   paintLang();
@@ -4047,10 +4053,9 @@ function applyLang(){
   }catch(e){}
 }
 (function(){
-  const be=document.getElementById('langEs'), bn=document.getElementById('langEn');
-  function setL(l){ if((S.ul==='en')===(l==='en')) return; S.ul=l; save(); applyLang(); try{ buzz(12); }catch(e){} }
-  if(be) be.addEventListener('click',()=>setL('es'));
-  if(bn) bn.addEventListener('click',()=>setL('en'));
+  const sl=document.getElementById('langslider');
+  function setL(i){ const v=['es','mix','en'][i]; if(!v||S.ul===v) return; S.ul=v; save(); applyLang(); try{ buzz(12); }catch(e){} }
+  if(sl) sl.addEventListener('input',()=>setL(+sl.value));
 })();
 /* ================= RENDERERS ================= */
 function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
@@ -4060,7 +4065,7 @@ function renderBand(band){
   const B=BANDS[band];
   const root=document.getElementById('view-dyn'); root.innerHTML='';
   root.appendChild(el(`<button class="backbtn" data-back="aprender">${T('← Aprender','← Learn')}</button>`));
-  root.appendChild(el(`<div class="card" style="cursor:default;"><h2>${B.title}</h2><p class="sub">${B.sub}</p><p class="desc">${B.desc}</p></div>`));
+  root.appendChild(el(`<div class="card" style="cursor:default;"><h2>${T(B.title,B.title,B.tes)}</h2><p class="sub">${B.sub}</p><p class="desc">${B.desc}</p></div>`));
   B.levels.forEach(lv=>{
     const L=LEVELS[lv];
     let known=0,total=0;
@@ -4069,9 +4074,9 @@ function renderBand(band){
     const open=levelUnlocked(lv);
     root.appendChild(el(`<div class="row${open?'':' locked'}" data-level="${lv}">
       <div><div class="rname">${L.name} <span style="color:var(--dim); font-weight:700;">${L.mc}</span></div>
-      <div class="rnote">${open?(L.listening==='coming'?'Listening coming soon':'Listening: '+L.listening):T('Locked · pasa el examen del nivel anterior','Locked · pass the previous level exam')}</div>
+      <div class="rnote">${open?(L.listening==='coming'?T('Listening coming soon','Listening coming soon','Escuchar: próximamente'):((S.ul==='es'?'Escuchar: ':'Listening: ')+L.listening)):T('Locked · pasa el examen del nivel anterior','Locked · pass the previous level exam','Bloqueado · pasa el examen del nivel anterior')}</div>
       <div class="rbar"><div style="width:${total?Math.round(known/total*100):0}%"></div></div></div>
-      <div class="rmeta">${open?known+'/'+total+' words'+(gcount?' · '+gcount+' grammar':''):'locked'}</div>
+      <div class="rmeta">${open?known+'/'+total+(S.ul==='es'?' palabras':' words')+(gcount?' · '+gcount+(S.ul==='es'?' gramática':' grammar'):''):(S.ul==='es'?'bloqueado':'locked')}</div>
     </div>`));
   });
   root.appendChild(el(`<p class="sectionnote" style="margin-top:10px;">CEPE runs about 108 hours per level in person. This app covers the levels in order, honestly, a piece at a time.</p>`));
@@ -4081,7 +4086,7 @@ function renderBand(band){
 function renderLevel(lv){
   const L=LEVELS[lv], B=BANDS[L.band];
   const root=document.getElementById('view-dyn'); root.innerHTML='';
-  root.appendChild(el(`<button class="backbtn" data-back="band:${L.band}">← ${B.title.charAt(0)+B.title.slice(1).toLowerCase()}</button>`));
+  root.appendChild(el(`<button class="backbtn" data-back="band:${L.band}">← ${(S.ul==='es'?B.tes:B.title.charAt(0)+B.title.slice(1).toLowerCase())}</button>`));
   root.appendChild(el(`<div class="card" style="cursor:default;"><h2>${L.name} <span class="chip">${L.mc}</span></h2>
     <p class="sub">${L.listening==='coming'?'Listening for this level: coming':'Listening: '+L.listening}${L.songs?' · Songs: '+L.songs:''}</p></div>`));
   const slist=SENT.filter(x=>x.lv===lv);
@@ -4436,7 +4441,7 @@ function paintGames(){
   const ls=document.getElementById('lotstats');
   if(ls) ['beginner','intermediate','experto'].forEach((b,i)=>{ const n=lotWins(b); ls.children[i].textContent=`${[T('Principiante','Beginner'),T('Intermedio','Intermediate'),T('Experto','Expert')][i]}: ${n?n+(n===1?' win':' wins'):T('sin jugar todavía','not played yet')}`; });
   const pb=document.getElementById('pairsbest');
-  if(pb){ const best=localStorage.getItem('cepe_pairs_best'); pb.textContent=best?`Best: ${best} taps`:'Not played yet'; }
+  if(pb){ const best=localStorage.getItem('cepe_pairs_best'); pb.textContent=best?T(`Best: ${best} taps`,`Best: ${best} taps`,`Récord: ${best} toques`):T('Not played yet','Not played yet','Sin jugar todavía'); }
 }
 function renderLoteriaPicker(){
   const root=document.getElementById('view-dyn');
@@ -4509,10 +4514,10 @@ function renderPairs(){
 function drawPairs(){
   const P=G.pairs, root=document.getElementById('view-dyn');
   root.innerHTML=`<button class="backbtn" data-back="jugar">${T('← Jugar','← Play')}</button>
-  <div class="card" style="cursor:default;"><h2>Match Pairs</h2>
-  <p class="desc">Word and meaning, face down.</p>
+  <div class="card" style="cursor:default;"><h2>${T('Match Pairs','Match Pairs','Parejas')}</h2>
+  <p class="desc">${T('Word and meaning, face down.','Word and meaning, face down.','Palabra y significado, boca abajo.')}</p>
   <div class="pgrid">${P.tiles.map((t,i)=>`<div class="ptile${t.open?' open':''}${t.done?' done':''}${(!t.open&&!t.done)?' facedown':''}" data-pt="${i}">${(t.open||t.done)?esc(t.side==='w'?t.w[0]:t.w[1]):'?'}${(t.open&&!t.done)?`<span class="psub">${t.side==='w'?'palabra':'significado'}</span>`:''}</div>`).join('')}</div>
-  <p class="meta" id="pmeta">${P.found}/6 pairs · ${P.moves} taps</p></div>`;
+  <p class="meta" id="pmeta">${T(P.found+'/6 pairs · '+P.moves+' taps',P.found+'/6 pairs · '+P.moves+' taps',P.found+'/6 parejas · '+P.moves+' toques')}</p></div>`;
   bindRows(root);
   root.querySelectorAll('[data-pt]').forEach(tile=>tile.onclick=()=>{
     if(P.lock) return;
@@ -4533,7 +4538,7 @@ function drawPairs(){
         const r=document.getElementById('view-dyn');
         r.innerHTML=`<button class="backbtn" data-back="jugar">${T('← Jugar','← Play')}</button>
         <div class="card" style="cursor:default;"><div class="summary"><div class="big">Todas las parejas</div>
-        <p class="desc" style="margin-top:10px;">${P.moves} taps. Best: ${best}.</p></div>
+        <p class="desc" style="margin-top:10px;">${T(P.moves+' taps. Best: '+best+'.',P.moves+' taps. Best: '+best+'.',P.moves+' toques. Récord: '+best+'.')}</p></div>
         <button class="cta" id="pairagain">Otra ronda</button>
         <button class="cta" id="pairdone" style="margin-top:10px; background:#2A2A2A; color:var(--text);">${T('Listo','Done')}</button></div>`;
         bindRows(r);
@@ -4675,7 +4680,7 @@ function paintPickbar(){
   const P=document.getElementById('picker'); if(!P) return;
   const n=P.querySelectorAll('.bubble.on').length;
   const btn=document.getElementById('pickapply');
-  btn.textContent=S.splashDone?(T('Guardar · ','Save · ')+(n===1?'1 word':n+' words')):(T('Empezar · ','Start · ')+(n===1?'1 word':n+' words'));
+  btn.textContent=S.splashDone?(T('Guardar · ','Save · ')+(n===1?(esQ?'1 palabra':'1 word'):n+(esQ?' palabras':' words'))):(T('Empezar · ','Start · ')+(n===1?(esQ?'1 palabra':'1 word'):n+(esQ?' palabras':' words')));
   P.querySelectorAll('[data-all]').forEach(ap=>{
     const parts=ap.dataset.all.split('|'); const lv=parts[0], ci=+parts[1];
     const ws=CATS[lv][ci][1];
@@ -4684,12 +4689,13 @@ function paintPickbar(){
 }
 function renderPicker(){
   const P=document.getElementById('picker'); if(!P) return;
-  document.getElementById('picknote').textContent=S.splashDone
-    ? 'Update what you know. The app rebalances your lessons.'
-    : 'Tap the words you already know. Your lessons build from these.';
+  const esQ=(S.ul==='es');
+  document.getElementById('picknote').textContent=esQ
+    ? (S.splashDone?'Actualiza lo que sabes. La app reajusta tus lecciones.':'Toca las palabras que ya sabes. Con esas se arman tus lecciones.')
+    : (S.splashDone?'Update what you know. The app rebalances your lessons.':'Tap the words you already know. Your lessons build from these.');
   let h='';
   for(const b of ['beginner','intermediate','experto']){
-    h+='<div class="sectionlabel">'+BANDS[b].title+'</div>';
+    h+='<div class="sectionlabel">'+T(BANDS[b].title,BANDS[b].title,BANDS[b].tes)+'</div>';
     for(const lv of BANDS[b].levels){
       h+='<div class="lvhead">'+LEVELS[lv].name+' <span class="chip" style="font-size:12px;">'+LEVELS[lv].mc+'</span></div>';
       CATS[lv].forEach(([c,ws],ci)=>{
@@ -4893,7 +4899,7 @@ function renderDialogue(i){
 function renderPath(){
   const root=document.getElementById('view-dyn'); root.innerHTML='';
   root.appendChild(el('<button class="backbtn" data-back="aprender">'+T('← Aprender','← Learn')+'</button>'));
-  root.appendChild(el('<div class="card" style="cursor:default;"><h2>Your path · El camino</h2><p class="sub">Every level, in order: what is open, what is left.</p></div>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><h2 data-i18n="t_pathh">Your path · El camino</h2><p class="sub">Every level, in order: what is open, what is left.</p></div>'));
   ['beginner','intermediate','experto'].forEach(band=>{
     const B=BANDS[band];
     root.appendChild(el('<div class="sectionlabel">'+B.title+'</div>'));
@@ -4911,7 +4917,7 @@ function renderPath(){
 function renderStandards(){
   const root=document.getElementById('view-dyn'); root.innerHTML='';
   root.appendChild(el('<button class="backbtn" data-back="aprender">'+T('← Aprender','← Learn')+'</button>'));
-  root.appendChild(el('<div class="card" style="cursor:default;"><h2>Standards &amp; sources</h2><p class="sub">What the levels mean and where the words come from.</p></div>'));
+  root.appendChild(el('<div class="card" style="cursor:default;"><h2 data-i18n="t_standh">Standards &amp; sources</h2><p class="sub">What the levels mean and where the words come from.</p></div>'));
   root.appendChild(el('<div class="card" style="cursor:default;"><p class="sub">CEPE</p><p class="desc">CEPE is the Centro de Enseñanza para Extranjeros at UNAM in Mexico City. Its course names and order, Básico to Superior, are the structure this app follows.</p><p class="sub" style="margin-top:12px;">MCER · CEFR</p><p class="desc">The chips use the European scale mapped onto CEPE: Básico ≈ A1 to A2, Intermedio ≈ B1 to B2, Superior ≈ C1.</p><p class="sub" style="margin-top:12px;"'>T('Words · Palabras','Words')+'</p><p class="desc">Word lists follow each level\'s themes and were checked against the Diccionario del Español de México (DEM).</p><p class="sub" style="margin-top:12px;">Honest limits</p><p class="desc">This app is a practice tool. It is not CEPE certification and does not replace the roughly 108 classroom hours per level.</p></div>'));
   bindRows(root); goDyn();
 }
@@ -5130,28 +5136,29 @@ window.addEventListener('popstate',function(e){
 
 /* ================= PROGRESS PAINT ================= */
 function paintProgress(){
+  const esQ=(S.ul==='es');
   document.querySelectorAll('[data-bandfill]').forEach(f=>{
     const n=bandKnown(f.dataset.bandfill);
     f.style.width=Math.round(n/64*100)+'%';
   });
   document.querySelectorAll('[data-bandmeta]').forEach(m=>{
     const band=m.dataset.bandmeta;
-    m.textContent=`${bandKnown(band)}/${BAND_TOTALS[band]} words known · ${BAND_CATS[band]} categories`;
+    m.textContent=esQ?`${bandKnown(band)}/${BAND_TOTALS[band]} palabras conocidas · ${BAND_CATS[band]} categorías`:`${bandKnown(band)}/${BAND_TOTALS[band]} words known · ${BAND_CATS[band]} categories`;
   });
-  const tk=totalKnown(); document.getElementById('todaymeta').textContent=(tk===1?'1 word':tk+' words')+' known';
-  const sc=document.getElementById('streakchip'); if(sc) sc.textContent='day '+(S.streak||1);
+  const tk=totalKnown(); document.getElementById('todaymeta').textContent=esQ?((tk===1?'1 palabra':tk+' palabras')+' conocidas'):((tk===1?'1 word':tk+' words')+' known');
+  const sc=document.getElementById('streakchip'); if(sc) sc.textContent=esQ?'día '+(S.streak||1):'day '+(S.streak||1);
   document.getElementById('todayfill').style.width=Math.round(totalKnown()/TOTAL_WORDS*100)+'%';
-  const lm=document.getElementById('listenmeta'); if(lm) lm.textContent=((S.ls&&S.ls.length)||0)+'/6 units done';
+  const lm=document.getElementById('listenmeta'); if(lm) lm.textContent=((S.ls&&S.ls.length)||0)+(esQ?'/6 unidades hechas':'/6 units done');
   const rs=document.getElementById('repslot');
   if(rs){ const due=dueWords();
-    rs.innerHTML=due.length>=3?'<div class="card" id="repocard" style="cursor:pointer; margin-top:10px;"><h2>'+T('Repaso','Review')+' <span class="arrow">→</span></h2><p class="desc">'+due.length+' words came back due today — a quick pass keeps them.</p></div>':'';
+    rs.innerHTML=due.length>=3?'<div class="card" id="repocard" style="cursor:pointer; margin-top:10px;"><h2>'+T('Repaso','Review')+' <span class="arrow">→</span></h2><p class="desc">'+due.length+(esQ?' palabras volvieron hoy — un repaso rápido las mantiene.</p></div>':' words came back due today — a quick pass keeps them.</p></div>'):'';
     const rc=document.getElementById('repocard'); if(rc) rc.onclick=startRepaso; }
     const mc=document.getElementById('mqslot');
     if(mc){ const mk=Object.keys(S.mq||{}).length;
-      mc.innerHTML=mk>0?'<div class="card" id="mqcard" style="cursor:pointer; margin-top:10px;"><h2>Errores <span class="arrow">→</span></h2><p class="desc">'+mk+' '+(mk===1?'drill':'drills')+' you missed. Right twice clears one.</p></div>':'';
+      mc.innerHTML=mk>0?'<div class="card" id="mqcard" style="cursor:pointer; margin-top:10px;"><h2>Errores <span class="arrow">→</span></h2><p class="desc">'+mk+(esQ?' errores. Dos veces bien borra uno.</p></div>':' '+(mk===1?'drill':'drills')+' you missed. Right twice clears one.</p></div>'):'';
       const mqc=document.getElementById('mqcard'); if(mqc) mqc.onclick=startReview; }
   const tp=document.getElementById('todaypick');
-  if(tp){ const p=dailyPick(); tp.textContent=p?('Today’s pick: '+CATS[p[0]][p[1]][0]+' · '+LEVELS[p[0]].name):'All '+TOTAL_WORDS+' known — pick anything in Aprender'; }
+  if(tp){ const p=dailyPick(); tp.textContent=p?((esQ?'Elegido de hoy: ':'Today’s pick: ')+CATS[p[0]][p[1]][0]+' · '+LEVELS[p[0]].name):(esQ?'Las '+TOTAL_WORDS+' palabras conocidas — elige lo que quieras en Aprender':'All '+TOTAL_WORDS+' known — pick anything in Aprender'); }
 }
 
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.tab)));
@@ -5168,7 +5175,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 63;
+<script>const APP_VER = 64;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
