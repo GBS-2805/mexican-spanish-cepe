@@ -5227,7 +5227,7 @@ function renderLevel(lv){
   const ckdoneAlready=S.ck&&S.ck[lv];
   const nextLv=LEVEL_ORDER[LEVEL_ORDER.indexOf(lv)+1];
   root.appendChild(el(`<div class="sectionlabel">${T('Checkpoint · Examen','Checkpoint')}</div>`));
-  root.appendChild(el(`<div class="row" data-ckpt="${lv}"><div><div class="rname">${T('Examen del nivel','Level exam')}</div><div class="rnote">${T(ckSpec(lv).n+' palabras de este nivel · pasa '+ckSpec(lv).pass+' de '+ckSpec(lv).n,ckSpec(lv).n+' words from this level · pass '+ckSpec(lv).pass+' of '+ckSpec(lv).n)}${nextLv&&!ckdoneAlready?' to open '+LEVELS[nextLv].name:''}</div></div><div class="rmeta">${ckdoneAlready?'passed ✓':'open'}</div></div>`));
+  root.appendChild(el(`<div class="row" data-ckpt="${lv}"><div><div class="rname">${T('Examen del nivel','Level exam')}</div><div class="rnote">${T(ckSpec(lv).n+' preguntas · pasa '+ckSpec(lv).pass+' de '+ckSpec(lv).n,ckSpec(lv).n+' questions · pass '+ckSpec(lv).pass+' of '+ckSpec(lv).n)}${nextLv&&!ckdoneAlready?' to open '+LEVELS[nextLv].name:''}</div></div><div class="rmeta">${ckdoneAlready?'passed ✓':'open'}</div></div>`));
   bindRows(root); goDyn();
 }
 
@@ -6177,7 +6177,7 @@ NAV_ORIG.stand=renderStandards; renderStandards=function(){ pushNav('stand'); NA
 /* ---- level checkpoints ---- */
 S.ck=S.ck||{};
 const LEVEL_ORDER=Object.keys(LEVELS);
-function ckSpec(lv){ for(const b in BANDS){ if(BANDS[b].levels.indexOf(lv)>=0) return b==='beginner'?{n:6,pass:5}:(b==='intermediate'?{n:8,pass:6}:{n:10,pass:8}); } return {n:6,pass:5}; }
+function ckSpec(lv){ for(const b in BANDS){ if(BANDS[b].levels.indexOf(lv)>=0) return b==='beginner'?{n:8,pass:7}:(b==='intermediate'?{n:10,pass:8}:{n:12,pass:10}); } return {n:8,pass:7}; }
 function lvKnownCount(lv){ let n=0; CATS[lv].forEach(([c,ws])=>ws.forEach(w=>{ if(isKnown(lv+'|'+w[0])) n++; })); return n; }
 function levelUnlocked(lv){
   const i=LEVEL_ORDER.indexOf(lv);
@@ -6186,8 +6186,25 @@ function levelUnlocked(lv){
 }
 let ck=null;
 function renderCkpt(lv){
-  const pool=[]; CATS[lv].forEach(([c,ws])=>ws.forEach(w=>pool.push(w)));
-  ck={lv,qs:shuffle(pool.slice()).slice(0,ckSpec(lv).n),i:0,ok:0,locked:false};
+  let band='beginner';
+  for(const b in BANDS){ if(BANDS[b].levels.indexOf(lv)>=0) band=b; }
+  const nw=band==='beginner'?4:(band==='intermediate'?5:6);
+  const ng=band==='beginner'?2:(band==='intermediate'?3:4);
+  const words=[]; CATS[lv].forEach(([c,ws])=>ws.forEach(w=>words.push(w)));
+  const grs=[]; Object.keys(GRAM).forEach(id=>{ if(GRAM[id].lv===lv) GRAM[id].d.forEach(dr=>grs.push(dr)); });
+  let extra=[];
+  if(band==='beginner'){
+    const phs=[]; PHRASES.forEach(pp=>pp.items.forEach(ph=>phs.push(ph)));
+    extra=shuffle(phs.slice()).slice(0,2).map(ph=>({t:'phr',ph:ph}));
+  } else {
+    const dis=band==='intermediate'?[3,4]:[4,5];
+    const dls=[]; dis.forEach(di=>{ if(DIALOGS[di]) DIALOGS[di].lines.forEach(ln=>dls.push([ln[1],ln[2]])); });
+    extra=shuffle(dls.slice()).slice(0,2).map(ln=>({t:'dlg',ln:ln}));
+  }
+  const qs=shuffle(words.slice()).slice(0,nw).map(w=>({t:'word',w:w}))
+    .concat(shuffle(grs.slice()).slice(0,ng).map(d=>({t:'gram',d:d})))
+    .concat(extra);
+  ck={lv,qs:shuffle(qs),i:0,ok:0,locked:false};
   drawCkpt(); goDyn();
 }
 function drawCkpt(){
@@ -6206,15 +6223,37 @@ function drawCkpt(){
     document.getElementById('ckdone').onclick=()=>{ paintProgress(); navRep('level:'+ck.lv,NAV_ORIG.level,ck.lv); };
     bindRows(root); return;
   }
-  const w=ck.qs[ck.i];
-  const opts=shuffle([w[1]].concat(shuffle(ck.qs.filter(x=>x!==w).map(x=>x[1])).slice(0,2)));
+  const q=ck.qs[ck.i];
+  let body='';
+  if(q.t==='word'){
+    const w=q.w;
+    const pool=[]; CATS[ck.lv].forEach(([c,ws])=>ws.forEach(x=>{ if(x[1]!==w[1]&&pool.indexOf(x[1])<0) pool.push(x[1]); }));
+    const opts=shuffle([w[1]].concat(shuffle(pool).slice(0,3)));
+    body=`<div class="bigword">${esc(w[0])}</div>
+      <div class="opts">${opts.map(o=>`<button data-ok="${o===w[1]?1:0}">${esc(o)}</button>`).join('')}</div>
+      <div class="notecard" id="ckwhy" style="display:none;"><span class="tag">Mexican note</span>${esc(w[2]||'')}</div>`;
+  } else if(q.t==='gram'){
+    const d=q.d;
+    const pair=[[d[1],true],[d[2],false]].sort(()=>Math.random()-.5);
+    body=`<div class="sentence">${esc(d[0])}</div>
+      <div class="opts">${pair.map(pp2=>`<button data-ok="${pp2[1]?1:0}">${esc(pp2[0])}</button>`).join('')}</div>
+      <div class="notecard" id="ckwhy" style="display:none;"><span class="tag">Why</span>${esc(d[3])}</div>`;
+  } else if(q.t==='phr'){
+    const ph=q.ph;
+    const pool=[]; PHRASES.forEach(pp=>pp.items.forEach(x=>{ if(x[1]!==ph[1]&&pool.indexOf(x[1])<0) pool.push(x[1]); }));
+    const opts=shuffle([ph[1]].concat(shuffle(pool).slice(0,3)));
+    body=`<div class="bigword" style="font-size:24px;">${esc(ph[0])}</div>
+      <div class="opts">${opts.map(o=>`<button data-ok="${o===ph[1]?1:0}">${esc(o)}</button>`).join('')}</div>`;
+  } else {
+    const ln=q.ln;
+    const pool=[]; DIALOGS.forEach(dd=>dd.lines.forEach(x=>{ if(x[2]!==ln[1]&&pool.indexOf(x[2])<0) pool.push(x[2]); }));
+    const opts=shuffle([ln[1]].concat(shuffle(pool).slice(0,3)));
+    body=`<div class="sentence">${esc(ln[0])}</div>
+      <div class="opts">${opts.map(o=>`<button data-ok="${o===ln[1]?1:0}">${esc(o)}</button>`).join('')}</div>`;
+  }
   root.innerHTML=`<button class="backbtn" data-back="level:${ck.lv}">← ${LEVELS[ck.lv].name}</button>
     <p class="sectionnote" style="text-align:center;">${T('Examen · ','Exam · ')}${ck.i+1} of ${ck.qs.length}</p>
-    <div class="card" style="cursor:default;">
-      <div class="bigword">${esc(w[0])}</div>
-      <div class="opts">${opts.map(o=>`<button data-ok="${o===w[1]?1:0}">${esc(o)}</button>`).join('')}</div>
-      <div class="notecard" id="ckwhy" style="display:none;"><span class="tag">Mexican note</span>${esc(w[2]||'')}</div>
-    </div>`;
+    <div class="card" style="cursor:default;">${body}</div>`;
   root.querySelectorAll('.opts button').forEach(btn=>{
     btn.onclick=()=>{
       if(ck.locked) return; ck.locked=true;
@@ -6222,7 +6261,7 @@ function drawCkpt(){
       if(good){ btn.classList.add('right'); ck.ok++; touchStreak(); }
       else { btn.classList.add('wrong'); root.querySelectorAll('.opts button').forEach(x=>{ if(x.dataset.ok==='1') x.classList.add('right'); }); }
       buzz(good?12:[35,60,35]);
-      const nc=document.getElementById('ckwhy'); if(nc && w[2]) nc.style.display='block';
+      const nc=document.getElementById('ckwhy'); if(nc && (q.t==='gram'||(q.t==='word'&&q.w[2]))) nc.style.display='block';
       setTimeout(()=>{ ck.locked=false; ck.i++; drawCkpt(); }, good?1100:2200);
     };
   });
@@ -6380,7 +6419,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 72;
+<script>const APP_VER = 73;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
