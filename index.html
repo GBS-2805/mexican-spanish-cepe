@@ -5523,6 +5523,7 @@ function drawDrill(){
         ${pair.map(([opt,ok])=>`<button data-ok="${ok}">${esc(opt)}</button>`).join('')}
       </div>
       <div class="why" id="why"></div>
+      <button class="cta" id="gnext" style="display:none;">${T('Siguiente','Next')}</button>
     </div>`;
   root.querySelectorAll('.opts button').forEach(btn=>{
     btn.onclick=()=>{
@@ -5532,9 +5533,11 @@ function drawDrill(){
       else{ btn.classList.add('wrong'); root.querySelectorAll('.opts button').forEach(x=>{ if(x.dataset.ok==='true') x.classList.add('right'); }); mqAdd('g:'+gs.id+':'+gs.i); }
       buzz(ok?12:[35,60,35]);
       document.getElementById('why').textContent=why;
-      setTimeout(()=>{ gs.locked=false; gs.i++; drawDrill(); }, ok?1400:2600);
+      const nx=document.getElementById('gnext'); if(nx) nx.style.display='block';
     };
   });
+  const gn=document.getElementById('gnext');
+  if(gn) gn.onclick=()=>{ gs.locked=false; gs.i++; drawDrill(); };
   bindRows(root);
 }
 
@@ -6377,7 +6380,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 71;
+<script>const APP_VER = 72;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
