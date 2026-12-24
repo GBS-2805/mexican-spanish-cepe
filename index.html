@@ -4820,8 +4820,136 @@ async function gzUnpack(str){
   const buf=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   return new TextDecoder().decode(buf);
 }
+/*CEPE3-START*/
+/* ---- CEPE3: same progress, packed small: word indices from CATS, day numbers, varints ---- */
+const DAY0D=Math.round(Date.UTC(2026,0,1)/86400000);
+let WK3=null;
+function wordKeys3(){ const out=[]; for(const lv of LEVEL_ORDER){ const arr=CATS[lv]||[]; for(const pr of arr){ const ws=pr[1]||[]; for(const w of ws) out.push(lv+'|'+w[0]); } } return out; }
+function vput(a,v){ v>>>=0; while(v>=128){ a.push((v&127)|128); v=v>>>7; } a.push(v); }
+function vget(d,p){ let sh=0,v=0,b; do{ if(p.i>=d.length) throw new Error('short'); b=d[p.i++]; v+=(b&127)*Math.pow(2,sh); sh+=7; if(sh>35) throw new Error('long'); }while(b&128); return v; }
+function dayOfISO3(s){ if(!s||typeof s!=='string') return -1; const t=Date.parse(s.length===10?(s+'T00:00:00Z'):s); if(isNaN(t)) return -1; return Math.round(t/86400000)-DAY0D; }
+function isoOfDay3(day){ try{ return new Date((DAY0D+day)*86400000).toISOString().slice(0,10); }catch(e){ return ''; } }
+async function deflate3(u8){ if(!window.CompressionStream) return null; try{ const buf=await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(); return new Uint8Array(buf); }catch(e){ return null; } }
+async function inflate3(u8){ const buf=await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); return new Uint8Array(buf); }
+function b64OfBytes(u8){ let bin=''; for(let i=0;i<u8.length;i+=0x8000) bin+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(bin); }
+function bytesOfB64(s){ const bin=atob(String(s).replace(/[^A-Za-z0-9+/=]/g,'')); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+function packBytes3(){
+  try{
+    if(!WK3){ WK3=wordKeys3(); }
+    if(!WK3.length) return null;
+    const idx3={}; for(let i=0;i<WK3.length;i++) idx3[WK3[i]]=i;
+    const seen={}; for(const k in (S.w||{})) seen[k]=1; for(const k in (S.sr||{})) seen[k]=1; for(const k in (S.rv||{})) seen[k]=1;
+    const is3=[]; for(const k in seen){ if(idx3[k]===undefined) return null; is3.push(idx3[k]); }
+    is3.sort(function(a,b){ return a-b; });
+    const GK3=Object.keys(GRAM); const gidx=[];
+    for(const id of (S.g||[])){ const gi=GK3.indexOf(id); if(gi<0) return null; gidx.push(gi); }
+    gidx.sort(function(a,b){ return a-b; });
+    const ULV3=['es','mix','en']; const ulc=Math.max(0,ULV3.indexOf(S.ul));
+    const ld3=dayOfISO3(S.lastDay); if(ld3<-1) return null;
+    const amask=function(arr){ const m=[0,0,0,0,0,0,0]; (arr||[]).forEach(function(x){ const i=LEVEL_ORDER.indexOf(x); if(i>-1&&i<7) m[i]=1; }); return m[0]|(m[1]<<1)|(m[2]<<2)|(m[3]<<3)|(m[4]<<4)|(m[5]<<5)|(m[6]<<6); };
+    const omask=function(o){ const m=[0,0,0,0,0,0,0]; for(const k in (o||{})){ const i=LEVEL_ORDER.indexOf(k); if(i>-1&&i<7) m[i]=1; } return m[0]|(m[1]<<1)|(m[2]<<2)|(m[3]<<3)|(m[4]<<4)|(m[5]<<5)|(m[6]<<6); };
+    const lsmask=function(arr){ let m=0; (arr||[]).forEach(function(x){ const i=+x; if(i>=0&&i<6) m|=(1<<i); }); return m; };
+    const a=[3];
+    vput(a,WK3.length); vput(a,GK3.length);
+    a.push(ulc);
+    a.push((S.splashDone?1:0)|((S.hx===0)?2:0));
+    vput(a,Math.max(0,S.streak|0));
+    vput(a,ld3>=0? ld3+1 : 0);
+    a.push(amask(S.sx)); a.push(amask(S.fx)); a.push(amask(S.le)); a.push(omask(S.ck)); a.push(lsmask(S.ls));
+    vput(a,gidx.length); let pg=-1; for(let i=0;i<gidx.length;i++){ vput(a,gidx[i]-pg); pg=gidx[i]; }
+    vput(a,is3.length); let pi=-1;
+    for(let q=0;q<is3.length;q++){
+      const i=is3[q]; const k=WK3[i];
+      vput(a,i-pi); pi=i;
+      const wv=S.w?S.w[k]:undefined;
+      a.push(wv===undefined?255:(wv&255));
+      const sv=(S.sr||{})[k];
+      a.push(sv?((sv.s|0)&255):255);
+      if(sv&&sv.d){ const dd=dayOfISO3(sv.d); if(dd<0) return null; vput(a,dd+1); } else { vput(a,0); }
+      const rv3=(S.rv||{})[k];
+      if(rv3&&rv3.k){ const kd=Math.floor(rv3.k/86400000)-DAY0D; if(kd<0) return null; vput(a,kd+1); vput(a,((rv3.d|0))+1); } else { vput(a,0); vput(a,0); }
+    }
+    const mqk=[]; for(const k in (S.mq||{})) mqk.push(k); mqk.sort();
+    vput(a,mqk.length);
+    const te=new TextEncoder();
+    for(let i=0;i<mqk.length;i++){ const kb=te.encode(mqk[i]); vput(a,kb.length); for(let j=0;j<kb.length;j++) a.push(kb[j]); vput(a,((S.mq[mqk[i]]||{}).streak|0)&255); }
+    return Uint8Array.from(a);
+  }catch(e){ return null; }
+}
+async function progCode3(){ const u=packBytes3(); if(!u) return ''; const gz=await deflate3(u); return 'CEPE3:'+b64OfBytes(gz||u); }
+async function decodeCode3Bytes(u0){
+  let u=u0;
+  try{ u=await inflate3(u0); }catch(e){ u=u0; }
+  const p={i:0};
+  if(u[p.i++]!==3) throw new Error('ver');
+  if(!WK3){ WK3=wordKeys3(); }
+  const GK3=Object.keys(GRAM);
+  const n3=vget(u,p); if(n3!==WK3.length) throw new Error('words');
+  const ng3=vget(u,p); if(ng3!==GK3.length) throw new Error('grammar');
+  const ULV3=['es','mix','en'];
+  const ul3=ULV3[u[p.i++]]||'es';
+  const fl3=u[p.i++];
+  const st3=vget(u,p);
+  const ld3=vget(u,p);
+  const mSx=u[p.i++],mFx=u[p.i++],mLe=u[p.i++],mCk=u[p.i++],mLs=u[p.i++];
+  const lvFrom=function(m){ const out=[]; for(let i=0;i<LEVEL_ORDER.length&&i<7;i++) if(m&(1<<i)) out.push(LEVEL_ORDER[i]); return out; };
+  const g3=[]; const gc3=vget(u,p); let pg=-1;
+  for(let i=0;i<gc3;i++){ const gi=pg+vget(u,p); if(gi<0||gi>=GK3.length) throw new Error('gid'); g3.push(GK3[gi]); pg=gi; }
+  const raw={w:{},g:g3,mq:{},sx:lvFrom(mSx),fx:lvFrom(mFx),le:lvFrom(mLe),ck:{},sr:{},ls:(function(){ const o=[]; for(let i=0;i<6;i++) if(mLs&(1<<i)) o.push(i); return o; })(),rv:{},splashDone:!!(fl3&1),hx:(fl3&2)?0:1,lastDay:ld3>0?isoOfDay3(ld3-1):'',streak:st3,ul:ul3};
+  for(let i=0;i<LEVEL_ORDER.length&&i<7;i++) if(mCk&(1<<i)) raw.ck[LEVEL_ORDER[i]]=true;
+  const ecnt=vget(u,p); let pi=-1;
+  for(let e=0;e<ecnt;e++){
+    const i=pi+vget(u,p); if(i<0||i>=WK3.length) throw new Error('idx'); pi=i;
+    const k=WK3[i];
+    const cnt=u[p.i++]; if(cnt!==255) raw.w[k]=cnt;
+    const s3=u[p.i++]; const d3=vget(u,p); const k3=vget(u,p); const r3=vget(u,p);
+    if(s3!==255){ const se={s:s3}; if(d3>0) se.d=isoOfDay3(d3-1); raw.sr[k]=se; }
+    if(k3>0) raw.rv[k]={k:(DAY0D+k3-1)*86400000,d:r3>0?r3-1:0};
+  }
+  const mc=vget(u,p); const td=new TextDecoder();
+  for(let i=0;i<mc;i++){ const l=vget(u,p); if(l>4096||p.i+l>u.length) throw new Error('k'); const ks=td.decode(u.subarray(p.i,p.i+l)); p.i+=l; const ms=vget(u,p); raw.mq[ks]={streak:ms}; }
+  if(p.i!==u.length) throw new Error('tail');
+  return raw;
+}
+async function decodeCode3(v){ return await decodeCode3Bytes(bytesOfB64(v.slice(6))); }
+async function progCodeEnc3(){
+  try{
+    const bin=packBytes3(); if(!bin) return '';
+    const gz=await deflate3(bin); const payload=gz||bin;
+    const key=await ppReady(); if(!key) return '';
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,payload));
+    let saltB64=''; try{ saltB64=localStorage.getItem('cepe_pp_salt')||''; }catch(e){}
+    const pack={v:3,k:'PBKDF2-SHA256-210k',s:saltB64,i:b64e(iv),c:b64e(ct)};
+    return 'CEPE3E:'+btoa(unescape(encodeURIComponent(JSON.stringify(pack))));
+  }catch(e){ return ''; }
+}
+async function restoreCode3(v,cin,pp,rb){
+  let sid3=''; const si3=v.lastIndexOf('|SYNC:');
+  if(si3>-1){ sid3=v.slice(si3+6).trim(); v=v.slice(0,si3); }
+  let raw3=null;
+  const bad=T('No se pudo leer el código. Cópialo otra vez, completo, desde el correo de respaldo','Could not read the code. Copy it again, complete, from the backup email');
+  try{ raw3=await decodeCode3(v); }catch(e3){}
+  if(!raw3||typeof raw3!=='object'||typeof raw3.w!=='object'){ flSync(rb,bad); return; }
+  S=mergeState(raw3); save(); renderPicker();
+  if(typeof paintProgress==='function') paintProgress();
+  if(sid3&&sid3.length>=16&&/^[A-Za-z0-9_-]+$/.test(sid3)){ SYNC.b=sid3; SYNC.la=0; saveSync(); setTimeout(syncPull,400); }
+  if(pp) pp.style.display='none';
+  cin.value='';
+  flSync(rb,'Restaurado ✓');
+}
+/*CEPE3-END*/
 async function buildCode(){
-  let code=''; try{ code = getPP()? await progCodeEnc() : progCode(); }catch(e){ code=''; }
+  if(getPP()){
+    let c2=''; try{ c2=await progCodeEnc3(); }catch(e){}
+    if(c2) return c2;
+    let c1=''; try{ c1=await progCodeEnc(); }catch(e){}
+    if(!c1) return '';
+    return await gzPack(c1);
+  }
+  let c3=''; try{ c3=await progCode3(); }catch(e){}
+  if(c3) return (SYNC&&SYNC.b)? c3+'|SYNC:'+SYNC.b : c3;
+  let code=''; try{ code = progCode(); }catch(e){ code=''; }
   if(!code) return '';
   try{ code=await gzPack(code); }catch(e){}
   return code;
@@ -4858,13 +4986,22 @@ async function restoreCode(){
   if(!cin||!rb) return;
   let v=(cin.value||'').replace(/\s+/g,'');
   if(!v){ flSync(rb,T('Pega el código','Paste the code')); return; }
+  if(v.indexOf('CEPE3:')===0){ await restoreCode3(v,cin,pp,rb); return; }
   try{ v=await gzUnpack(v); }catch(e){ flSync(rb,T('No se pudo leer el código. Cópialo otra vez, completo, desde el correo de respaldo','Could not read the code. Copy it again, complete, from the backup email')); return; }
   let sid=''; let triedPP=false;
   const si=v.lastIndexOf('|SYNC:');
   if(si>-1){ sid=v.slice(si+6).trim(); v=v.slice(0,si); }
   let raw=null;
   try{
-    if(v.indexOf('CEPE2:')===0){
+    if(v.indexOf('CEPE3E:')===0){
+      const pack=JSON.parse(decodeURIComponent(escape(atob(v.slice(7)))));
+      const frase=((pp&&pp.value)||'').trim();
+      triedPP=true;
+      if(!frase){ if(pp){ pp.style.display='block'; try{ pp.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e2){} } flSync(rb,T('Escribe tu frase secreta','Type your secret phrase')); return; }
+      const key2=await ppKey(frase,b64d(pack.s));
+      const pt2=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(pack.i)},key2,b64d(pack.c));
+      raw=await decodeCode3Bytes(new Uint8Array(pt2));
+    }else if(v.indexOf('CEPE2:')===0){
       const pack=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))));
       const frase=((pp&&pp.value)||'').trim();
       triedPP=true;
@@ -6431,7 +6568,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 74;
+<script>const APP_VER = 75;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
