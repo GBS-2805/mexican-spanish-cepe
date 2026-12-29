@@ -4988,7 +4988,7 @@ async function sendBackupFile(){
     flSync(btn,T('Descargado ✓, adjúntalo a tu correo','Downloaded ✓, attach it to your email'));
   }catch(e){ flSync(btn,T('No se pudo crear el respaldo','Could not build the backup')); }
 }
-function openBackupFile(){
+function bindBackupFileInput(){
   const inp=document.getElementById('syncfilein'), rb=document.getElementById('syncrest');
   if(!inp) return;
   inp.onchange=function(){
@@ -5011,7 +5011,10 @@ function openBackupFile(){
     rd.readAsText(fl);
     inp.value='';
   };
-  inp.click();
+}
+function openBackupFile(){
+  const inp=document.getElementById('syncfilein');
+  if(inp) inp.click();
 }
 async function sendCode(){
   const sg=document.getElementById('syncgo'), se=document.getElementById('syncemail');
@@ -5324,6 +5327,7 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
   if(sfb) sfb.addEventListener('click',function(){ try{ sendBackupFile(); }catch(e){} });
   const sfo=document.getElementById('syncfileopen');
   if(sfo) sfo.addEventListener('click',function(){ try{ openBackupFile(); }catch(e){} });
+  bindBackupFileInput();
   window.syncAjustes=paint;
 })();
 /* ---- UI language painter + Ajustes toggle ---- */
