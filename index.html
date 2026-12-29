@@ -305,11 +305,16 @@
     <p class="sectionnote" style="margin:2px 0 12px;" data-i18n="t_yourdata">Your app, your data. Everything here lives on this phone unless you copy it out.</p>
     <div class="card" style="margin-top:12px;">
       <p class="sectionlabel" data-i18n="t_sync">Sincronización</p>
-      <p class="desc" id="syncdesc">Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio.</p>
+      <p class="desc" id="syncdesc">Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio. También puedes enviarlo o traerlo como archivo con los dos botones de abajo.</p>
       <div id="syncrow" style="display:flex; gap:8px; margin-top:10px;">
         <input id="syncemail" type="email" autocapitalize="none" autocomplete="off" inputmode="email" placeholder="tu correo, ej. tucorreo@gmail.com" style="flex:1 1 160px; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;">
         <button class="cta" id="syncgo" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:16px; padding-right:16px;" data-i18n="t_sendcode">Enviar código</button>
       </div>
+            <div id="syncfilerow" style="display:flex; gap:8px; margin-top:10px;">
+        <button class="cta" id="syncfilego" style="width:auto; flex:1; font-size:14px;" data-i18n="t_sendbackup">Enviar respaldo</button>
+        <button class="cta" id="syncfileopen" style="width:auto; flex:1; font-size:14px;" data-i18n="t_openbackup">Abrir respaldo</button>
+      </div>
+      <input id="syncfilein" type="file" accept=".cepe,.json,application/json" style="display:none;">
       <div id="syncresrow" style="display:flex; gap:8px; margin-top:10px;">
         <input id="synccodein" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="pega aquí tu código para restaurar" style="flex:1 1 160px; min-width:0; background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px; font-size:14px;">
         <button class="cta" id="syncpaste" style="width:auto; flex:0 0 auto; font-size:14px; padding-left:14px; padding-right:14px;" data-i18n="t_paste">Pegar</button>
@@ -4954,6 +4959,60 @@ async function buildCode(){
   try{ code=await gzPack(code); }catch(e){}
   return code;
 }
+/* ---- backup file: the same progress as a small file, shared to the email she types ---- */
+function backupFileName(){ try{ return 'cepe-respaldo-'+todayISO()+'.cepe'; }catch(e){ return 'cepe-respaldo.cepe'; } }
+async function buildBackupFile(){
+  const code=await buildCode();
+  if(!code) return null;
+  let made=''; try{ made=todayISO(); }catch(e){}
+  const payload={cepe:1, made:made, ver:(typeof APP_VER!=='undefined')?APP_VER:0, code:code};
+  try{ return new File([JSON.stringify(payload)], backupFileName(), {type:'application/json'}); }catch(e){ return null; }
+}
+async function sendBackupFile(){
+  const btn=document.getElementById('syncfilego');
+  if(!btn) return;
+  const em=((document.getElementById('syncemail')||{}).value||'').trim();
+  const f=await buildBackupFile();
+  if(!f){ flSync(btn,T('No se pudo crear el respaldo','Could not build the backup')); return; }
+  let shared=false;
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      const txt= em? T('Respaldo de tu progreso CEPE. Envíalo a ','CEPE progress backup. Send it to ')+em : T('Respaldo de tu progreso CEPE','CEPE progress backup');
+      await navigator.share({files:[f], title:'Respaldo CEPE', text:txt});
+      shared=true;
+    }
+  }catch(e){ if(e&&e.name==='AbortError') return; }
+  if(shared){ flSync(btn,T('Listo ✓','Done ✓')); return; }
+  try{
+    const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(a.href); }catch(e2){} },500);
+    flSync(btn,T('Descargado ✓, adjúntalo a tu correo','Downloaded ✓, attach it to your email'));
+  }catch(e){ flSync(btn,T('No se pudo crear el respaldo','Could not build the backup')); }
+}
+function openBackupFile(){
+  const inp=document.getElementById('syncfilein'), rb=document.getElementById('syncrest');
+  if(!inp) return;
+  inp.onchange=function(){
+    const fl=inp.files&&inp.files[0];
+    if(!fl) return;
+    const bad=function(){ flSync(rb,T('Ese archivo no se pudo leer','That file could not be read')); };
+    const rd=new FileReader();
+    rd.onload=function(){
+      try{
+        const txt=String(rd.result||'').trim();
+        let code='';
+        try{ const j=JSON.parse(txt); if(j&&j.code) code=String(j.code); }catch(e2){ code=txt; }
+        if(!code) throw new Error('empty');
+        const cin=document.getElementById('synccodein');
+        if(cin) cin.value=code;
+        if(typeof restoreCode==='function') restoreCode();
+      }catch(e3){ bad(); }
+    };
+    rd.onerror=bad;
+    rd.readAsText(fl);
+    inp.value='';
+  };
+  inp.click();
+}
 async function sendCode(){
   const sg=document.getElementById('syncgo'), se=document.getElementById('syncemail');
   const code=await buildCode();
@@ -5261,6 +5320,10 @@ function goDyn(){ dynOpen=true; show('dyn'); document.querySelectorAll('nav.tabs
   if(scin) scin.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); restoreCode(); } });
   const sp=document.getElementById('syncpaste');
   if(sp&&scin) sp.addEventListener('click',async()=>{ try{ const t=await navigator.clipboard.readText(); const v=(t||'').trim(); if(v){ scin.value=v; flSync(sp,T('Pegado ✓','Pasted ✓')); } else flSync(sp,T('Portapapeles vacío','Clipboard is empty')); }catch(e){ flSync(sp,T('Cópialo y pégalo aquí','Copy it and paste it here')); } });
+  const sfb=document.getElementById('syncfilego');
+  if(sfb) sfb.addEventListener('click',function(){ try{ sendBackupFile(); }catch(e){} });
+  const sfo=document.getElementById('syncfileopen');
+  if(sfo) sfo.addEventListener('click',function(){ try{ openBackupFile(); }catch(e){} });
   window.syncAjustes=paint;
 })();
 /* ---- UI language painter + Ajustes toggle ---- */
@@ -5284,13 +5347,13 @@ function paintLang(){
   [['syncemail','tu correo, ej. tucorreo@gmail.com','your email, e.g. you@gmail.com'],['synccodein','pega aquí tu código para restaurar','paste your code here to restore'],['syncpp','tu frase secreta (solo si pusiste una)','your secret phrase (only if you set one)']].forEach(a=>{
     const n=document.getElementById(a[0]); if(n) n.placeholder=(en?a[2]:a[1]);
   });
-  const sd=document.getElementById('syncdesc'); if(sd) sd.textContent=en?'Your progress fits in a code: it is emailed to you and you keep it. On another phone, paste the code here and all your progress comes back. No cloud in between.':'Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio.';
+  const sd=document.getElementById('syncdesc'); if(sd) sd.textContent=en?'Your progress fits in a code: it is emailed to you and you keep it. On another phone, paste the code here and all your progress comes back. No cloud in between. You can also send it or bring it back as a file with the two buttons below.':'Tu progreso cabe en un código: se manda a tu correo y lo guardas ahí. En otro teléfono, pega el código aquí y todo tu progreso vuelve. Sin nube de por medio. También puedes enviarlo o traerlo como archivo con los dos botones de abajo.';
   const ln=document.getElementById('langname'); if(ln) ln.textContent=en?'Language':'Idioma';
   const LV=['es','mix','en'], lv=Math.max(0,LV.indexOf(S.ul));
   const lsl=document.getElementById('langslider'); if(lsl) lsl.value=lv;
   document.querySelectorAll('.langmarks span').forEach(function(n,i){ n.classList.toggle('on',i===lv); });
   const ld=document.getElementById('langdesc'); if(ld) ld.textContent=(en?['All labels in Spanish. Lessons stay in Spanish.','Mix of Spanish and English labels. Lessons stay in Spanish.','All labels in English. Lessons stay in Spanish.']:['Etiquetas de la app en español. Las lecciones quedan en español.','Mezcla: etiquetas en español e inglés. Las lecciones quedan en español.','Todo en inglés. Las lecciones quedan en español.'])[lv];
-  const I18N={t_startlesson:['Empezar la lección','Start the lesson'],t_pickother:['elegir otra categoría →','pick another category →'],t_songs:['Songs · Canciones','Songs','Canciones'],t_games:['Games · Juegos','Games','Juegos'],t_phrases:['Frases','Phrases'],t_all:['todas','all'],t_none:['ninguna','none'],t_start:['Empezar','Start'],t_sync:['Sincronización','Sync'],t_sendcode:['Enviar código','Send code'],t_restore:['Restaurar','Restore'],t_settings:['Ajustes','Settings'],t_vibration:['Vibración','Vibration'],t_eraseprogress:['Borrar progreso','Erase progress'],t_erase:['Borrar','Erase'],t_band_b:['BEGINNER','BEGINNER','PRINCIPIANTE'],t_band_i:['INTERMEDIATE','INTERMEDIATE','INTERMEDIO'],t_band_e:['EXPERT','EXPERT','EXPERTO'],t_bdesc_b:['First words — greetings, food, markets, getting around.','First words — greetings, food, markets, getting around.','Primeras palabras — saludos, comida, mercados, cómo moverte.'],t_bdesc_i:['Real conversations — travel, work, stories, slang.','Real conversations — travel, work, stories, slang.','Conversaciones reales — viajes, trabajo, historias, jerga.'],t_bdesc_e:['Near-native — proverbs, literature, debate, nuance.','Near-native — proverbs, literature, debate, nuance.','Casi nativo — refranes, literatura, debate, matices.'],t_listenh:['LISTENING','LISTENING','Escuchar'],t_listsub:['Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · aparte del progreso de palabras'],t_listendesc:['Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Diálogos cortos — primero escucha, lee solo cuando lo necesites. Cada línea puede llevar tu propia voz grabada.'],t_frasdesc:['Real phrases for real places. Tap to hear each one.','Real phrases for real places. Tap to hear each one.','Frases reales para lugares reales. Toca para oír cada una.'],t_pathlink:['See the whole path →','See the whole path →','Ver todo el camino →'],t_standlink:['Read standards and sources →','Read standards and sources →','Leer estándares y fuentes →'],t_pathh:['Your path · El camino','Your path · El camino','El camino'],t_standh:['Standards & sources','Standards & sources','Estándares y fuentes'],t_hoydesc:['One lesson a day, one step at a time. Right three times = Known.','One lesson a day, one step at a time. Right three times = Known.','Una lección al día, un paso a la vez. Tres veces bien = Conocida.'],t_songsnote:['Folk tunes in your own voice when you record them.','Folk tunes in your own voice when you record them.','Canciones folclóricas con tu propia voz cuando las grabes.'],t_chipA1:['A1 · Beginner','A1 · Beginner','A1 · Principiante'],t_chipA2:['A2 · Beginner','A2 · Beginner','A2 · Principiante'],t_songdesc1:['The birthday song every Mexican knows by heart.','The birthday song every Mexican knows by heart.','La canción de cumpleaños que todo mexicano sabe de memoria.'],t_songdesc2:['The famous folk tune — one cockroach, one missing leg.','The famous folk tune — one cockroach, one missing leg.','La canción famosa — una cucaracha, una pata de menos.'],t_notstarted:['Not started','Not started','Sin empezar'],t_gamesnote:['Light practice — games only: no CEPE progress affected.','Light practice — games only: no CEPE progress affected.','Práctica ligera — solo juegos: no toca el progreso CEPE.'],t_lotedesc:['Mark your tabla — four in a line wins.','Mark your tabla — four in a line wins.','Marca tu tabla — cuatro en línea gana.'],t_pairsh:['Match Pairs','Match Pairs','Parejas'],t_pairsdesc:['Word and meaning, face down. Find the pairs.','Word and meaning, face down. Find the pairs.','Palabra y significado, boca abajo. Encuentra las parejas.'],t_picknote:['Tap the words you already know. Your lessons build from these.','Tap the words you already know. Your lessons build from these.','Toca las palabras que ya sabes. Con esas se arman tus lecciones.'],t_yourdata:['Your app, your data. Everything here lives on this phone unless you copy it out.','Your app, your data. Everything here lives on this phone unless you copy it out.','Tu app, tus datos. Todo vive en este teléfono salvo que lo copies fuera.'],t_vibdesc:['Haptic taps on right and wrong answers.','Haptic taps on right and wrong answers.','Vibración al acertar y al fallar.'],t_wipedesc:['Wipes words, streaks and game scores on this phone.','Wipes words, streaks and game scores on this phone.','Borra palabras, rachas y puntajes en este teléfono.'],t_lv_es:['Español','Spanish','Español'],t_lv_mix:['Mezcla','Mix','Mezcla'],t_lv_en:['English','English','Inglés'],t_paste:['Pegar','Paste']};
+  const I18N={t_startlesson:['Empezar la lección','Start the lesson'],t_pickother:['elegir otra categoría →','pick another category →'],t_songs:['Songs · Canciones','Songs','Canciones'],t_games:['Games · Juegos','Games','Juegos'],t_phrases:['Frases','Phrases'],t_all:['todas','all'],t_none:['ninguna','none'],t_start:['Empezar','Start'],t_sync:['Sincronización','Sync'],t_sendcode:['Enviar código','Send code'],t_restore:['Restaurar','Restore'],t_settings:['Ajustes','Settings'],t_vibration:['Vibración','Vibration'],t_eraseprogress:['Borrar progreso','Erase progress'],t_erase:['Borrar','Erase'],t_band_b:['BEGINNER','BEGINNER','PRINCIPIANTE'],t_band_i:['INTERMEDIATE','INTERMEDIATE','INTERMEDIO'],t_band_e:['EXPERT','EXPERT','EXPERTO'],t_bdesc_b:['First words — greetings, food, markets, getting around.','First words — greetings, food, markets, getting around.','Primeras palabras — saludos, comida, mercados, cómo moverte.'],t_bdesc_i:['Real conversations — travel, work, stories, slang.','Real conversations — travel, work, stories, slang.','Conversaciones reales — viajes, trabajo, historias, jerga.'],t_bdesc_e:['Near-native — proverbs, literature, debate, nuance.','Near-native — proverbs, literature, debate, nuance.','Casi nativo — refranes, literatura, debate, matices.'],t_listenh:['LISTENING','LISTENING','Escuchar'],t_listsub:['Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · separate from word progress','Escuchar · 6 diálogos · aparte del progreso de palabras'],t_listendesc:['Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Short dialogues — listen first, read only when you need to. Every line can carry your own recorded voice.','Diálogos cortos — primero escucha, lee solo cuando lo necesites. Cada línea puede llevar tu propia voz grabada.'],t_frasdesc:['Real phrases for real places. Tap to hear each one.','Real phrases for real places. Tap to hear each one.','Frases reales para lugares reales. Toca para oír cada una.'],t_pathlink:['See the whole path →','See the whole path →','Ver todo el camino →'],t_standlink:['Read standards and sources →','Read standards and sources →','Leer estándares y fuentes →'],t_pathh:['Your path · El camino','Your path · El camino','El camino'],t_standh:['Standards & sources','Standards & sources','Estándares y fuentes'],t_hoydesc:['One lesson a day, one step at a time. Right three times = Known.','One lesson a day, one step at a time. Right three times = Known.','Una lección al día, un paso a la vez. Tres veces bien = Conocida.'],t_songsnote:['Folk tunes in your own voice when you record them.','Folk tunes in your own voice when you record them.','Canciones folclóricas con tu propia voz cuando las grabes.'],t_chipA1:['A1 · Beginner','A1 · Beginner','A1 · Principiante'],t_chipA2:['A2 · Beginner','A2 · Beginner','A2 · Principiante'],t_songdesc1:['The birthday song every Mexican knows by heart.','The birthday song every Mexican knows by heart.','La canción de cumpleaños que todo mexicano sabe de memoria.'],t_songdesc2:['The famous folk tune — one cockroach, one missing leg.','The famous folk tune — one cockroach, one missing leg.','La canción famosa — una cucaracha, una pata de menos.'],t_notstarted:['Not started','Not started','Sin empezar'],t_gamesnote:['Light practice — games only: no CEPE progress affected.','Light practice — games only: no CEPE progress affected.','Práctica ligera — solo juegos: no toca el progreso CEPE.'],t_lotedesc:['Mark your tabla — four in a line wins.','Mark your tabla — four in a line wins.','Marca tu tabla — cuatro en línea gana.'],t_pairsh:['Match Pairs','Match Pairs','Parejas'],t_pairsdesc:['Word and meaning, face down. Find the pairs.','Word and meaning, face down. Find the pairs.','Palabra y significado, boca abajo. Encuentra las parejas.'],t_picknote:['Tap the words you already know. Your lessons build from these.','Tap the words you already know. Your lessons build from these.','Toca las palabras que ya sabes. Con esas se arman tus lecciones.'],t_yourdata:['Your app, your data. Everything here lives on this phone unless you copy it out.','Your app, your data. Everything here lives on this phone unless you copy it out.','Tu app, tus datos. Todo vive en este teléfono salvo que lo copies fuera.'],t_vibdesc:['Haptic taps on right and wrong answers.','Haptic taps on right and wrong answers.','Vibración al acertar y al fallar.'],t_wipedesc:['Wipes words, streaks and game scores on this phone.','Wipes words, streaks and game scores on this phone.','Borra palabras, rachas y puntajes en este teléfono.'],t_lv_es:['Español','Spanish','Español'],t_lv_mix:['Mezcla','Mix','Mezcla'],t_lv_en:['English','English','Inglés'],t_paste:['Pegar','Paste'],t_sendbackup:['Enviar respaldo','Send backup'],t_openbackup:['Abrir respaldo','Open backup']};
   document.querySelectorAll('[data-i18n]').forEach(n=>{ const v=I18N[n.dataset.i18n]; if(!v) return; const want=en?v[1]:((S.ul==='es'&&v.length>2)?v[2]:v[0]); let tn=null; n.childNodes.forEach(c=>{ if(tn===null&&c.nodeType===3&&c.textContent.trim()) tn=c; }); if(tn) tn.textContent=want; else n.textContent=want; });
   const lch=document.querySelector('#listencard h2');
   if(lch){ let tn=null; lch.childNodes.forEach(c=>{ if(tn===null&&c.nodeType===3&&c.textContent.trim()) tn=c; }); if(tn) tn.textContent=en?' LISTENING ':(S.ul==='es'?' Escuchar ':' LISTENING '); }
@@ -6568,7 +6631,7 @@ const sl=document.getElementById('standlink'); if(sl) sl.onclick=renderStandards
 paintLang();
 try{ if(!S.splashDone){ goTab('palabras'); } else { paintProgress(); show('hoy'); } }catch(e){ document.getElementById('view-hoy').classList.add('active'); }
 </script>
-<script>const APP_VER = 75;
+<script>const APP_VER = 76;
 try{ const sv=document.querySelector('.setver'); if(sv) sv.textContent='CEPE Path · '+T('Versión ','Version ')+APP_VER; }catch(e){}
 if(!sessionStorage.getItem('cepeUpd')){
   fetch('./index.html',{cache:'no-store'}).then(r=>r.text()).then(t=>{
